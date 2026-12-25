@@ -138,6 +138,162 @@
  "hh:st_brownstone": {
   "sound": "stone"
  },
+ "hh:w_coral": {
+  "sound": "stone"
+ },
+ "hh:li_coral": {
+  "sound": "stone"
+ },
+ "hh:si_coral": {
+  "sound": "stone"
+ },
+ "hh:st_coral": {
+  "sound": "stone"
+ },
+ "hh:w_mint": {
+  "sound": "stone"
+ },
+ "hh:li_mint": {
+  "sound": "stone"
+ },
+ "hh:si_mint": {
+  "sound": "stone"
+ },
+ "hh:st_mint": {
+  "sound": "stone"
+ },
+ "hh:w_butter": {
+  "sound": "stone"
+ },
+ "hh:li_butter": {
+  "sound": "stone"
+ },
+ "hh:si_butter": {
+  "sound": "stone"
+ },
+ "hh:st_butter": {
+  "sound": "stone"
+ },
+ "hh:w_sky": {
+  "sound": "stone"
+ },
+ "hh:li_sky": {
+  "sound": "stone"
+ },
+ "hh:si_sky": {
+  "sound": "stone"
+ },
+ "hh:st_sky": {
+  "sound": "stone"
+ },
+ "hh:w_chalk": {
+  "sound": "stone"
+ },
+ "hh:li_chalk": {
+  "sound": "stone"
+ },
+ "hh:si_chalk": {
+  "sound": "stone"
+ },
+ "hh:st_chalk": {
+  "sound": "stone"
+ },
+ "hh:w_timber": {
+  "sound": "stone"
+ },
+ "hh:li_timber": {
+  "sound": "stone"
+ },
+ "hh:si_timber": {
+  "sound": "stone"
+ },
+ "hh:st_timber": {
+  "sound": "stone"
+ },
+ "hh:w_ochre": {
+  "sound": "stone"
+ },
+ "hh:li_ochre": {
+  "sound": "stone"
+ },
+ "hh:si_ochre": {
+  "sound": "stone"
+ },
+ "hh:st_ochre": {
+  "sound": "stone"
+ },
+ "hh:w_rust": {
+  "sound": "stone"
+ },
+ "hh:li_rust": {
+  "sound": "stone"
+ },
+ "hh:si_rust": {
+  "sound": "stone"
+ },
+ "hh:st_rust": {
+  "sound": "stone"
+ },
+ "hh:w_fjord": {
+  "sound": "stone"
+ },
+ "hh:li_fjord": {
+  "sound": "stone"
+ },
+ "hh:si_fjord": {
+  "sound": "stone"
+ },
+ "hh:st_fjord": {
+  "sound": "stone"
+ },
+ "hh:w_tilew": {
+  "sound": "stone"
+ },
+ "hh:li_tilew": {
+  "sound": "stone"
+ },
+ "hh:si_tilew": {
+  "sound": "stone"
+ },
+ "hh:st_tilew": {
+  "sound": "stone"
+ },
+ "hh:w_tileg": {
+  "sound": "stone"
+ },
+ "hh:li_tileg": {
+  "sound": "stone"
+ },
+ "hh:si_tileg": {
+  "sound": "stone"
+ },
+ "hh:st_tileg": {
+  "sound": "stone"
+ },
+ "hh:w_blush": {
+  "sound": "stone"
+ },
+ "hh:li_blush": {
+  "sound": "stone"
+ },
+ "hh:si_blush": {
+  "sound": "stone"
+ },
+ "hh:st_blush": {
+  "sound": "stone"
+ },
+ "hh:w_ink": {
+  "sound": "stone"
+ },
+ "hh:li_ink": {
+  "sound": "stone"
+ },
+ "hh:si_ink": {
+  "sound": "stone"
+ },
+ "hh:st_ink": {
+  "sound": "stone"
+ },
  "hh:winw_dt": {
   "sound": "glass"
  },
@@ -709,6 +865,39 @@
   "sound": "metal"
  },
  "hh:ac": {
+  "sound": "metal"
+ },
+ "hh:neon_b": {
+  "sound": "metal"
+ },
+ "hh:neon_g": {
+  "sound": "metal"
+ },
+ "hh:neon_y": {
+  "sound": "metal"
+ },
+ "hh:screens": {
+  "sound": "metal"
+ },
+ "hh:tube_a": {
+  "sound": "metal"
+ },
+ "hh:tube_a2": {
+  "sound": "metal"
+ },
+ "hh:tube_w": {
+  "sound": "metal"
+ },
+ "hh:tube_w2": {
+  "sound": "metal"
+ },
+ "hh:tube_d": {
+  "sound": "metal"
+ },
+ "hh:tube_d2": {
+  "sound": "metal"
+ },
+ "hh:rail": {
   "sound": "metal"
  },
  "hh:neon": {

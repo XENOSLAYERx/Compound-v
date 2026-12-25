@@ -9,7 +9,10 @@ T, M, LIGHTS, NAMES = {}, [], {}, {}
 def solid(c, var=.5, key=""):
     t = tones(c); n = value_noise(N, N, 3, (key, c)) + (rng((key, c, 1)).random((N, N)) - .5) * .5; o = np.zeros((N, N, 4)); o[..., 3] = 255; o[..., :3] = t[np.clip(np.round(2 + (n - .5) * 2 * var), 0, 4).astype(int)]; return o
 # walls: name -> (colour, stone trim, pattern)
-WALLS = dict(red=("#93402f", "#c9b48f", "brick"), brown=("#6d4334", "#a07a5c", "brick"), tan=("#b3946a", "#dccba4", "brick"), cream=("#cdbb96", "#e8dcc0", "brick"), soot=("#554a4c", "#8d8178", "brick"), white=("#c6c8c4", "#e6e6df", "brick"), lime=("#bdb39c", "#ddd3ba", "ashlar"), slate=("#6f747c", "#a3a8ad", "ashlar"), brownstone=("#7b4a36", "#9a6248", "ashlar"))
+WALLS = dict(red=("#93402f", "#c9b48f", "brick"), brown=("#6d4334", "#a07a5c", "brick"), tan=("#b3946a", "#dccba4", "brick"), cream=("#cdbb96", "#e8dcc0", "brick"), soot=("#554a4c", "#8d8178", "brick"), white=("#c6c8c4", "#e6e6df", "brick"), lime=("#bdb39c", "#ddd3ba", "ashlar"), slate=("#6f747c", "#a3a8ad", "ashlar"), brownstone=("#7b4a36", "#9a6248", "ashlar"),
+    coral=("#e08a74", "#f6e6d2", "stucco"), mint=("#8fcdb4", "#f2f0e2", "stucco"), butter=("#efcf86", "#fbf2dc", "stucco"), sky=("#8dbcd8", "#f2f4ee", "stucco"), chalk=("#ece7da", "#ffffff", "stucco"),
+    timber=("#e6d8b8", "#5a3a26", "timber"), ochre=("#c98a3c", "#ecdcb8", "stucco"), rust=("#a8482f", "#ecdcc4", "stucco"), fjord=("#4f6f86", "#dfe4e2", "stucco"),
+    tilew=("#dfe3e4", "#aab2b8", "tile"), tileg=("#8b939b", "#5d646c", "tile"), blush=("#d9b3ae", "#8a6a6c", "tile"), ink=("#3c4250", "#6d7686", "tile"))
 def wall(n):
     c, tr, pat = WALLS[n]; b = hexc(c); o = np.zeros((N, N, 4)); o[..., 3] = 255; r = rng(n)
     if pat == "brick":
@@ -21,6 +24,15 @@ def wall(n):
                 for y in range(3):
                     for x in range(7): 0 <= x0 + x < N and o.__setitem__((y0 + y, x0 + x, slice(0, 3)), mix(col, [255, 240, 210], .09) if y == 0 else mix(col, [0, 0, 0], .07) if y == 2 else col)
         m = o[..., :3].sum(-1) == 0; o[m, :3] = mix(b, [32, 24, 28], .3)
+    elif pat == "stucco":
+        o[..., :3] = solid(c, .28, n)[..., :3]; [px(o, int(r.integers(14)), int(r.integers(16)), mix(b, [255, 255, 255], .14), 2, 1) for _ in range(5)]; [px(o, int(r.integers(14)), int(r.integers(16)), mix(b, [40, 30, 40], .12), 2, 1) for _ in range(4)]
+    elif pat == "timber":
+        o[..., :3] = solid(c, .25, n)[..., :3]; t = tones(tr); px(o, 0, 0, t[2], 16, 2); px(o, 0, 0, t[3], 16, 1); px(o, 0, 0, t[2], 2, 16); px(o, 0, 0, t[3], 1, 16); [px(o, 2 + i, 15 - i, t[2], 2, 1) for i in range(13)]
+    elif pat == "tile":
+        o[..., :3] = b
+        for y in range(4):
+            for x in range(4): q = r.random(); px(o, x * 4, y * 4, mix(b, [255, 255, 255], .12) if q > .7 else mix(b, [0, 0, 0], .06) if q < .25 else b, 4, 4)
+        o[3::4, :, :3] = mix(b, [20, 26, 34], .2); o[:, 3::4, :3] = mix(b, [20, 26, 34], .2)
     else:
         o[..., :3] = solid(c, .35, n)[..., :3]
         for y in (7, 15): o[y, :, :3] = mix(b, [20, 18, 24], .32); o[(y + 1) % 16, :, :3] = mix(b, [255, 250, 230], .16)
@@ -132,6 +144,16 @@ def models():
     for n, a, b in (("red", "#b5281f", "#f0e6d0"), ("green", "#23663f", "#f0e6d0"), ("blue", "#23558f", "#f0e6d0"), ("black", "#26262d", "#26262d")):
         st = lambda c, o, a=a, b=b: [px(o, x, 0, tones(a if (x // 4) % 2 == 0 else b)[{"up": 3, "north": 2}.get(c["face"], 1)], 1, c["h"]) for x in range(c["w"])]; m = B("awn_" + n, ([-8, 8, 0], [16, 4, 8])); m.cube("b", (-8, 13, -9.5), (16, 1, 18.4), Mat(a, st), rot=(-28, 0, 0), pivot=(0, 14, 8)); m.box("b", 0, 2.4, -7.6, 16, 5, 1, Mat(a, st))
     m = B("ac", ([-6, 2, -2], [12, 8, 10])); W = Mat("#c9cac4", plate=True, noise=.3); m.box("b", 0, 1, 3, 12, 8, 10, W, faces={"north": W.but(decal=lambda c, o: [px(o, 1, y, "#6e7072", 10, 1) for y in range(1, 7, 2)])})
+    for nn, nc, nd in (("neon_b", "#3fb4ff", "#12283a"), ("neon_g", "#4dff9a", "#123224"), ("neon_y", "#ffd23f", "#3a2c10")):
+        m = B(nn, None, 11); m.box("b", 0, 0, 0, 2, 16, 12, Mat("#1a1a20", noise=.2)); [m.box("b", x, 1, 0, 1, 14, 9, Mat(nc, on(("east", "west"), lambda c, o, nd=nd: o.__setitem__((slice(4, 10), slice(2, 7)), hexc(nd).tolist() + [255])), glow=True, noise=0)) for x in (-1.4, 1.4)]
+    # laboratory pieces: a bank of screens and a three-block culture tube with a figure curled up inside
+    SC = Mat("#20262e", on("north", lambda c, o: (px(o, 1, 1, "#0f3a36", c["w"] - 2, c["h"] - 2, True), [px(o, 2 + i, 3 + int(2.4 + 2.2 * math.sin(i * 1.3)), "#7ff0c8", 1, 1, True) for i in range(c["w"] - 4)], px(o, 2, c["h"] - 3, "#ffb43a", 3, 1, True), px(o, 6, c["h"] - 3, "#ff4fae", 2, 1, True))), noise=.2)
+    m = B("screens", ([-8, 0, -4], [16, 16, 12]), 9); m.box("b", 0, 0, 2, 15, 6, 10, Mat("#3a424c", plate=True)); m.box("b", 0, 6, -1.6, 15, 1.2, 5, Mat("#59636e", on("up", lambda c, o: [px(o, x, y, ("#7ff0c8", "#ffb43a", "#e8ecf0")[(x + y) % 3]) for x in range(2, 13, 2) for y in (1, 3)]), plate=True)); m.box("b", -3.8, 7.4, 3, 7.4, 7, 1.4, SC, rot=(-8, 0, 0)); m.box("b", 3.8, 7.4, 3, 7.4, 7, 1.4, SC, rot=(-8, 0, 0))
+    for nn, cc, lt in (("tube_a", "#ffa62e", "#ffe2a0"), ("tube_w", "#ff4aae", "#7ff5e6"), ("tube_d", "#ff7a4a", "#ffe0b0")):
+        liq = lambda c, o, cc=cc, lt=lt: ([px(o, x, y, lt, 1, 1, a=190) for x, y in ((2, 3), (5, 9), (8, 5), (3, 13))]); FG = Mat("#2b2230", noise=.3)
+        m = B(nn, ([-7, 0, -7], [14, 16, 14]), 10); GLS = Mat(cc, liq, alpha=96, noise=0); BR = Mat("#b98a38", plate=True, noise=.3); m.box("b", 0, 0, 0, 14, 3, 14, BR); m.box("b", 0, 3, 0, 11, 13, 11, GLS); m.box("b", 0, 5, .6, 5, 9, 4, FG); m.box("b", 0, 6, -2.4, 5, 4, 4, FG); m.box("b", 0, 13, -.4, 5, 3, 5, FG)
+        m = B(nn + "2", ([-7, 0, -7], [14, 16, 14]), 10); m.box("b", 0, 0, 0, 11, 12, 11, GLS); m.box("b", 0, 0, -.6, 5, 3, 5, FG); m.box("b", 0, 12, 0, 14, 4, 14, BR); m.box("b", 4, 13, 0, 3, 3, 3, Mat(lt, glow=True))
+    m = B("rail", ([-8, 0, 5], [16, 16, 3])); [m.box("b", 0, y, 6.4, 16, 1.4, 1.4, P2) for P2 in (Mat("#5d8a7c", plate=True, noise=.2),) for y in (6, 13)]; [m.box("b", x, 0, 6.4, 1.6, 13, 1.6, Mat("#4a7264", plate=True, noise=.2)) for x in (-7, 0)]
     m = B("neon", None, 11); K = Mat("#1a1a20", noise=.2); m.box("b", 0, 0, 0, 2, 16, 12, K); R = Mat("#ff3a5c", glow=True, noise=0); [m.box("b", x, 1, 0, 1, 14, 9, Mat("#ff3a5c", on(("east", "west"), lambda c, o: o.__setitem__((slice(4, 10), slice(2, 7)), hexc("#2a1420").tolist() + [255])), glow=True, noise=0)) for x in (-1.4, 1.4)]
     # street furniture
     P = Mat("#5b6068", plate=True, noise=.2); m = B("pole", ([-1.5, 0, -1.5], [3, 16, 3])); m.box("b", 0, 0, 0, 2.4, 16, 2.4, P); m = B("pole_base", ([-3, 0, -3], [6, 16, 6])); m.box("b", 0, 0, 0, 7, 3, 7, P); m.box("b", 0, 3, 0, 4.6, 4, 4.6, P); m.box("b", 0, 7, 0, 2.4, 9, 2.4, P)

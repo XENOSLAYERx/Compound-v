@@ -2,7 +2,7 @@
 x runs west to east, z runs north to south. Avenues run north-south (24 wide), streets east-west (16 wide).
 G is the street surface; feet stand at G + 1. Proportions follow photographs: tall narrow windows set close, bracketed cornices,
 iron fire escapes over shopfronts, water tanks on every other roof."""
-import math, re
+import math, re, shutil
 from .core import *
 from . import nbt
 from .cityblocks import WALLS, SHOPS
@@ -16,20 +16,20 @@ SOFT = ("air", "ladder", "carpet", "lantern", "iron_bars", "_pane", "chain", "sl
 STONE_ST = tuple("hh:st_" + n for n in WALLS)
 def solidb(b): return b is not None and (b in STONE_ST or not any(b == k or k in b for k in SOFT) or b.startswith("grass"))
 class Grid:
-    def __init__(s, w, h, d): s.size = (w, h, d); s.a = np.zeros((w, h, d), np.int32); s.pal = [None]; s.ix = {None: 0}
+    def __init__(s, w, h, d, o=0): s.o = o; s.size = (w, h, d); s.a = np.zeros((w, h, d), np.int32); s.pal = [None]; s.ix = {None: 0}
     def id(s, b):
         if b not in s.ix: s.ix[b] = len(s.pal); s.pal.append(b)
         return s.ix[b]
-    def set(s, x, y, z, b): assert 0 <= x < s.size[0] and 0 <= y < s.size[1] and 0 <= z < s.size[2], (x, y, z, b); s.a[x, y, z] = s.id(b)
-    def get(s, x, y, z): return s.pal[s.a[x, y, z]] if 0 <= x < s.size[0] and 0 <= y < s.size[1] and 0 <= z < s.size[2] else None
-    def fill(s, x0, y0, z0, x1, y1, z1, b): s.a[min(x0, x1):max(x0, x1) + 1, min(y0, y1):max(y0, y1) + 1, min(z0, z1):max(z0, z1) + 1] = s.id(b)
+    def set(s, x, y, z, b): x, z = x + s.o, z + s.o; assert 0 <= x < s.size[0] and 0 <= y < s.size[1] and 0 <= z < s.size[2], (x, y, z, b); s.a[x, y, z] = s.id(b)
+    def get(s, x, y, z): x, z = x + s.o, z + s.o; return s.pal[s.a[x, y, z]] if 0 <= x < s.size[0] and 0 <= y < s.size[1] and 0 <= z < s.size[2] else None
+    def fill(s, x0, y0, z0, x1, y1, z1, b): o = s.o; x0, x1, z0, z1 = x0 + o, x1 + o, z0 + o, z1 + o; s.a[min(x0, x1):max(x0, x1) + 1, min(y0, y1):max(y0, y1) + 1, min(z0, z1):max(z0, z1) + 1] = s.id(b)
     def walls(s, x0, y0, z0, x1, y1, z1, b): s.fill(x0, y0, z0, x1, y1, z0, b); s.fill(x0, y0, z1, x1, y1, z1, b); s.fill(x0, y0, z0, x0, y1, z1, b); s.fill(x1, y0, z0, x1, y1, z1, b)
     def connect(s):
         """Panes, bars and fences store their connections as states since 1.26."""
         ids = [i for i, b in enumerate(s.pal) if b and b.split("[")[0].endswith(("_pane", "iron_bars", "_fence"))]
         for x, y, z in np.argwhere(np.isin(s.a, ids)):
             n = s.pal[s.a[x, y, z]].split("[")[0]; con = {}
-            for k, dx, dz in (("east", 1, 0), ("north", 0, -1), ("south", 0, 1), ("west", -1, 0)): q = s.get(x + dx, y, z + dz); con[k] = bool(q) and (q.split("[")[0].endswith(("_pane", "iron_bars", "_fence")) or solidb(q))
+            for k, dx, dz in (("east", 1, 0), ("north", 0, -1), ("south", 0, 1), ("west", -1, 0)): q = s.get(x + dx - s.o, y, z + dz - s.o); con[k] = bool(q) and (q.split("[")[0].endswith(("_pane", "iron_bars", "_fence")) or solidb(q))
             s.a[x, y, z] = s.id(n + "[" + ",".join(f"minecraft:connection_{k}={str(v).lower()}" for k, v in con.items()) + "]")
 def parse(b):
     m = re.match(r"([\w:]+)(?:\[(.*)\])?$", b); n = m[1] if ":" in m[1] else "minecraft:" + m[1]; st = {}
@@ -59,7 +59,7 @@ class F:
     def H(s, n, d="front"): return f"hh:{n}[minecraft:cardinal_direction={CARD[s.dir[d]]}]"
     def stair(s, k, up="back", flip=False): return f"{k}_stairs[weirdo_direction={dict(e=0, w=1, s=2, n=3)[s.dir[up]]},upside_down_bit={'true' if flip else 'false'}]"
     def ladder(s, out="front"): return f"ladder[facing_direction={dict(n=2, s=3, w=4, e=5)[s.dir[out]]}]"
-NODES, LINKS, PLACES, SPOTS = {}, [], {}, []
+NODES, LINKS, PLACES, SPOTS, KEEP = {}, [], {}, [], []
 def pt(fr, u, v, y=G + 1): x, z = fr.at(u, v); return (x, y, z)
 
 # ---- walls -----------------------------------------------------------------------------------------------------------
@@ -73,7 +73,18 @@ def upper(fr, u0, u1, y, floors, wall, frame="w", pat=2, r=None, top="", band=0)
         if band and f and f % band == 0: fr.fill(u0, b, 0, u1, b, 0, B)
     return cols
 def crown(fr, u0, u1, y, wall, cor):
-    """Bracketed cornice hung in front of the wall top, with a stone cap behind it."""
+    """Bracketed cornice hung in front of the wall top, with a stone cap behind it. Other cities use gables or a plain cap."""
+    if cor == "plain": fr.fill(u0, y, 0, u1, y + 1, 0, f"hh:st_{wall}"); return
+    if cor == "gable":
+        n = u1 - u0 + 1; h = min(9, (n + 1) // 2); k = n / 2; TL = "deepslate_tiles" if n % 2 else "brick_block"
+        for i in range(h):
+            a, b = u0 + round(i * k / h), u1 - round(i * k / h)
+            if a > b: break
+            fr.fill(a, y + i, 0, b, y + i, 0, f"hh:w_{wall}"); fr.set(a, y + i, 0, f"hh:st_{wall}"); fr.set(b, y + i, 0, f"hh:st_{wall}")
+            for u in (a, b): fr.fill(u, y + i, 1, u, y + i, min(fr.V - 1, 14), TL)
+        m = u0 + n // 2; fr.set(m, y + 1, 0, "hh:wink_lb"); fr.set(m, y + 2, 0, "hh:wink_lt"); fr.fill(u0, y, min(fr.V - 1, 14), u1, y, min(fr.V - 1, 14), f"hh:w_{wall}")
+        for i in range(1, h): a, b = u0 + round(i * k / h), u1 - round(i * k / h); a <= b and fr.fill(a, y + i, min(fr.V - 1, 14), b, y + i, min(fr.V - 1, 14), f"hh:w_{wall}")
+        return
     fr.fill(u0, y, 0, u1, y, 0, f"hh:w_{wall}"); fr.fill(u0, y + 1, 0, u1, y + 1, 0, f"hh:st_{wall}"); [fr.set(u, y, -1, fr.H("cor_" + cor)) for u in range(u0, u1 + 1)]
 def escape(fr, u0, y, floors, roof):
     """Zigzag fire escape, six wide, with a drop ladder to the pavement and a ladder on to the roof."""
@@ -113,7 +124,7 @@ def front(fr, u0, u1, shop, wall, trim="black", depth=10, inside=True, ladder_u=
     a = SHOPS[shop][3]; s0 = u0 + (n - 3) // 2; [fr.set(s0 + i, y + 4, 0, fr.H(f"sg_{shop}_{i}")) for i in range(3)]
     if a: [fr.set(u, y + 3, -1, fr.H("awn_" + a)) for u in range(u0, u1 + 1) if u != ladder_u]
     d = (da, da + dw - 1)
-    if inside: room(fr, u0, u1, depth, shop, d)
+    if inside: room(fr, u0, u1, depth, shop, d); KEEP.append([shop, *pt(fr, u1 - 1 if shop not in ("diner", "bar", "noodle", "pizza", "coffee", "bakery") else m, depth // 2 if shop not in ("diner", "bar", "noodle", "pizza", "coffee", "bakery") else depth - 1), fr.dir["left"] if shop not in ("diner", "bar", "noodle", "pizza", "coffee", "bakery") else fr.f])
     else: fr.fill(u0 + 1, y, 1, u1 - 1, y + 3, 1, "hh:w_soot")
     name = f"{shop}{sum(k.startswith(shop) for k in PLACES)}"; PLACES[name] = pt(fr, da, 2 if inside else -1); NODES[name + "_door"] = pt(fr, da, -1); inside and NODES.__setitem__(name, pt(fr, da, 2)); inside and LINKS.append((name + "_door", name)); return da
 def room(fr, u0, u1, V, k, door):
@@ -138,7 +149,7 @@ def entry(fr, u, wall, stoop=0):
     for i in range(stoop): fr.set(u, G + 1 + i, -stoop + i, fr.stair("brick" if wall == "red" else "nether_brick")); i and fr.fill(u, G + 1, -stoop + i, u, G + i, -stoop + i, f"hh:w_{wall}")
 
 # ---- buildings ------------------------------------------------------------------------------------------------------
-def building(g, x0, z0, x1, z1, faces, floors, wall, shops=(), cor="brown", frame="w", pat=2, fe=None, seed="", tank=None, trim="black", band=0, depth=10, inside=True, stoop=False):
+def building(g, x0, z0, x1, z1, faces, floors, wall, shops=(), cor="brown", frame="w", pat=2, fe=None, seed="", tank=None, trim="black", band=0, depth=10, inside=True, stoop=False, neon=False):
     """faces: street sides, main one first. Other sides are party walls with a few rear windows."""
     r = rng(("bld", x0, z0, seed)); y0 = G + 1; yt = y0 + GH + floors * FH; g.fill(x0, G - 1, z0, x1, G - 1, z1, "stone"); g.fill(x0, G, z0, x1, G, z1, "smooth_stone"); g.fill(x0 + 1, y0, z0 + 1, x1 - 1, yt, z1 - 1, AIR); g.walls(x0, y0, z0, x1, yt, z1, f"hh:w_{wall}")
     for f in "nsew":
@@ -175,6 +186,9 @@ def building(g, x0, z0, x1, z1, faces, floors, wall, shops=(), cor="brown", fram
             m = fr.U // 2; [entry(fr, u, wall) for u in (m, m + 1)]; [fr.set(u, y0 + 3, -1, fr.H("awn_green")) for u in (m, m + 1)]
             for u in range(2, fr.U - 2, 2):
                 if abs(u - m) > 2: k = "ldcb"[int(r.integers(4))]; fr.set(u, y0 + 1, 0, f"hh:si_{wall}"); fr.set(u, y0 + 2, 0, f"hh:win{frame}_{k}b"); fr.set(u, y0 + 3, 0, f"hh:win{frame}_{k}t"); fr.set(u, y0 + 4, 0, f"hh:li_{wall}")
+        if neon and floors > 2:
+            for u in ((0, fr.U - 1) if fr.U > 14 else (int(r.choice([0, fr.U - 1])),)):
+                nb = "neon" + str(r.choice(["", "_b", "_g", "_y"])); [fr.set(u, y, -1, fr.H(nb)) for y in range(y0 + GH, y0 + GH + min(floors * FH - 1, 6 + int(r.integers(0, 7))))]
         for q in range(floors):                                             # window air conditioners
             for u in range(1, fr.U - 1):
                 if r.random() < .05 and "win" in (fr.get(u, y0 + GH + q * FH + 1, 0) or "") and (fr.get(u, y0 + GH + q * FH + 1, -1) in (None, AIR)): fr.set(u, y0 + GH + q * FH + 1, -1, fr.H("ac"))
@@ -229,6 +243,7 @@ def board(fr, u, y, v, n):
 
 # ---- roads ----------------------------------------------------------------------------------------------------------
 def roads(g):
+    W, _, D = g.size
     r = rng("roads"); g.fill(0, G - 2, 0, W - 1, G - 1, D - 1, "stone"); g.fill(0, G, 0, W - 1, G, D - 1, "hh:sidewalk"); sw = np.argwhere(r.random((W, D)) < .12); k = g.id("hh:sidewalk2"); g.a[sw[:, 0], G, sw[:, 1]] = k
     for i, ax in enumerate(AVE):
         g.fill(ax + 4, G, 0, ax + 19, G, D - 1, "hh:asphalt"); g.fill(ax + 3, G, 0, ax + 3, G, D - 1, "hh:curb"); g.fill(ax + 20, G, 0, ax + 20, G, D - 1, "hh:curb"); g.fill(ax + 11, G, 0, ax + 11, G, D - 1, "hh:yellow_z")
@@ -246,19 +261,36 @@ def roads(g):
                 for c, d in ((0, 2), (13, 15)): g.fill(ax + a, G, sz + c, ax + b, G, sz + d, "hh:sidewalk")
             for c, d in ((0, 2), (13, 15)): g.fill(ax + 4, G, sz + c, ax + 19, G, sz + d, "hh:zebra_z")
             sz > 0 and g.fill(ax + 6, G, sz - 2, ax + 10, G, sz - 2, "hh:stop_x"); sz + 17 < D and g.fill(ax + 12, G, sz + 17, ax + 17, G, sz + 17, "hh:stop_x"); g.set(ax + 9, G, sz + 7, "hh:manhole")
-    for _ in range(90):
+    if D == 76: g.fill(6, G, D - 2, 10, G, D - 2, "hh:stop_x")          # a lone tile also carries the next crossing's stop line
+    for _ in range(max(8, W * D // 1365)):
         x, z = int(r.integers(W)), int(r.integers(D))
         if g.get(x, G, z) == "hh:asphalt": g.set(x, G, z, "hh:manhole" if r.random() < .3 else "hh:asphalt2")
+TREE = "oak"
+def leaf(g, x, y, z, b): 0 <= x < g.size[0] and 0 <= z < g.size[2] and g.get(x, y, z) in (None, AIR) and g.set(x, y, z, b)
 def tree(g, x, z, r, tall=0):
-    g.set(x, G, z, "grass_block"); h = 5 + int(r.integers(0, 3)) + tall; g.fill(x, G + 1, z, x, G + h, z, log("oak_log")); 
+    if TREE == "palm":
+        h = 7 + int(r.integers(0, 4)); g.set(x, G, z, "sand"); g.fill(x, G + 1, z, x, G + h, z, log("jungle_log")); L = "jungle_leaves[persistent_bit=true,update_bit=false]"; leaf(g, x, G + h + 1, z, L)
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+            for k, y in ((1, 1), (2, 1), (3, 0)) if dx * dz == 0 else ((1, 1), (2, 0)): leaf(g, x + dx * k, G + h + y, z + dz * k, L)
+        return
+    if TREE == "spruce":
+        h = 8 + int(r.integers(0, 4)); g.set(x, G, z, "grass_block"); g.fill(x, G + 1, z, x, G + h, z, log("spruce_log")); L = "spruce_leaves[persistent_bit=true,update_bit=false]"
+        for y in range(3, h + 2):
+            q = .4 + (h + 1 - y) * .32 + (.7 if (h - y) % 2 else 0)
+            for dx in range(-3, 4):
+                for dz in range(-3, 4): math.hypot(dx, dz) <= min(3, q) and leaf(g, x + dx, G + y, z + dz, L)
+        return
+    WD, LF = ("cherry_log", "cherry_leaves[persistent_bit=true,update_bit=false]") if TREE == "cherry" else ("oak_log", LEAF)
+    g.set(x, G, z, "grass_block"); h = 5 + int(r.integers(0, 3)) + tall; g.fill(x, G + 1, z, x, G + h, z, log(WD))
     for dx in range(-3, 4):
         for dz in range(-3, 4):
             for dy in range(h - 1, h + 4):
                 d = math.hypot(dx, dz) + abs(dy - h - .6) * .75
-                if d < 3 and r.random() < .93 and 0 <= x + dx < W and 0 <= z + dz < D and g.get(x + dx, G + dy, z + dz) in (None, AIR): g.set(x + dx, G + dy, z + dz, LEAF)
+                if d < 3 and r.random() < .93 and 0 <= x + dx < g.size[0] and 0 <= z + dz < g.size[2] and g.get(x + dx, G + dy, z + dz) in (None, AIR): g.set(x + dx, G + dy, z + dz, LF)
 H = lambda n, d: f"hh:{n}[minecraft:cardinal_direction={CARD[d]}]"
 def lamp(g, x, z, d):
     g.set(x, G + 1, z, H("pole_base", d)); [g.set(x, y, z, H("pole", d)) for y in range(G + 2, G + 7)]; g.set(x, G + 7, z, H("cobra", d))
+PAR = 0
 def signals(g):
     """Mast arms over every crossing: two for the avenue, one for the one-way street, with street names on the pole."""
     out = []
@@ -267,15 +299,16 @@ def signals(g):
             for x, z, d, step in ((ax + 3, sz + 13, "n", 1), (ax + 20, sz + 2, "s", -1)):          # facing avenue traffic
                 g.set(x, G + 1, z, H("pole_base", d)); [g.set(x, y, z, H("pole", d)) for y in range(G + 2, G + 7)]; g.set(x, G + 7, z, H("mast_end" if (d == "n") == (step < 0) else "mast_end_l", d))
                 for k in range(1, 6): g.set(x + k * step, G + 7, z, H("signal_g" if k == 5 else "mast", d))
-                out.append([x + 5 * step, G + 7, z, "a"]); g.set(x, G + 5, z, H("st_" + ANAME[i], "e")); g.set(x, G + 4, z, H("st_" + SNAME[j], d))
-            e = j % 2 == 0; x, z = (ax + 21, sz + 13) if e else (ax + 2, sz + 2); d = "w" if e else "e"; step = -1 if e else 1                                    # facing street traffic
+                out.append([x + 5 * step, G + 7, z, "a"]); g.set(x, G + 5, z, H("st_" + ANAME[i % 4], "e")); g.set(x, G + 4, z, H("st_" + SNAME[j % 5], d))
+            e = (j + PAR) % 2 == 0; x, z = (ax + 21, sz + 13) if e else (ax + 2, sz + 2); d = "w" if e else "e"; step = -1 if e else 1                                    # facing street traffic
             g.set(x, G + 1, z, H("pole_base", d)); [g.set(x, y, z, H("pole", d)) for y in range(G + 2, G + 7)]; g.set(x, G + 7, z, H("mast_end" if e else "mast_end", d)); g.set(x, G + 4, z, H("oneway", "n" if e else "s"))
             for k in range(1, 5): g.set(x, G + 7, z + k * step, H("signal_r" if k == 4 else "mast", d))
             out.append([x, G + 7, z + 4 * step, "s"])
     return out
+SEED = 0
 def furnish(g):
     """Lamps, trees and kerb clutter. Nothing stands on the walking line, one block in from the buildings."""
-    r = rng("furnish")
+    r = rng(("furnish", SEED))
     def put(x, z, b, y=G + 1):
         if g.get(x, y, z) in (None, AIR) and "sidewalk" in (g.get(x, G, z) or "") + ("sidewalk" if g.get(x, G, z) == "hh:curb" else ""): g.set(x, y, z, b); return True
     for sz in STR:
@@ -301,6 +334,7 @@ def furnish(g):
                     elif q < .62: put(x, z, H("bin", d))
                     elif q < .7: [put(x, z + i, H("bags", d)) for i in (0, 1)]
                     elif q < .8: put(x, z, H("mailbox", "w" if d == "e" else "e"))
+    if len(AVE) < 3: return
     for x, z in ((AVE[1] + 9, STR[1] + 28), (AVE[2] + 14, STR[3] + 30), (AVE[1] + 14, STR[2] + 40)): g.set(x, G + 1, z, H("steam_pipe", "n")); g.set(x, G + 2, z, H("steam_pipe", "n")); g.set(x, G + 3, z, H("steam_top", "n")); SPOTS.append(["steam", x + .5, G + 3.7, z + .5])
     for x, z in ((COL[0] + 30, STR[2] + 2), (COL[1] + 30, STR[1] + 13), (COL[2] + 60, STR[3] + 2)): g.set(x, G + 1, z, H("cart", "s" if z % 76 < 8 else "n")); g.set(x + 1, G + 1, z, H("lamp_post", "n")); g.set(x + 1, G + 2, z, H("lamp_post", "n")); g.set(x + 1, G + 3, z, H("umbrella", "n"))
 
@@ -436,6 +470,7 @@ def works(g, x, z):
     PLACES["yard"] = (A + 4, G + 1, z + 30); PLACES["yard_centre"] = (A + 24, G + 1, z + 30); NODES["yard_door"] = (A + 24, G + 1, z - 1); NODES["site_door"] = (x + 22, G + 1, z + 60)
 def unit9(g, x0, z0, x1, z1):
     """Your laboratory: a brick garage with a roof light. The door is wide enough to back a van up to and drag someone through."""
+    PLACES["lab_spawn"] = ((x0 + x1) // 2, G + 1, z0 + 21)
     y = G + 1; g.fill(x0, G, z0, x1, G, z1, "hh:clinic_tile"); g.fill(x0 + 1, y, z0 + 1, x1 - 1, y + 9, z1 - 1, AIR); g.walls(x0, y, z0, x1, y + 8, z1, "hh:w_soot"); g.walls(x0, y + 9, z0, x1, y + 9, z1, "hh:st_soot"); g.fill(x0 + 1, y + 8, z0 + 1, x1 - 1, y + 8, z1 - 1, "hh:roof_tar"); [g.fill(a, y + 8, z0 + 5, a + 7, y + 8, z1 - 5, "hh:glazing") for a in range(x0 + 4, x1 - 8, 12)]; fr = F(g, x0, z0, x1, z1, "n"); m = fr.U // 2
     fr.fill(m - 4, y, 0, m + 3, y + 4, 0, "hh:halcyon_brass"); fr.fill(m - 3, y, 0, m + 2, y + 3, 0, AIR); fr.fill(m - 3, y + 4, 0, m + 2, y + 4, 0, "hh:shutter"); [fr.set(m - 2 + i, y + 5, 0, fr.H(f"sg_lab_{i}")) for i in range(3)]; [fr.fill(u, y + 1, 0, u + 1, y + 3, 0, "hh:shutter_tag") for u in (4, 8, fr.U - 10, fr.U - 6)]; [upper(F(g, x0, z0, x1, z1, f), 2, 25, y + 3, 1, "soot", "k", 3, rng("u9")) for f in "ew"]
     S = lambda u, h, v, b: fr.set(u, y + h, v, b); fr.fill(m - 3, G, 1, m + 2, G, fr.V - 2, "hh:yard_floor"); [S(u, 7, v, "iron_chain[pillar_axis=y]") or S(u, 6, v, fr.H("lamp_lab")) for u in (8, 14, 25, 31) for v in (8, 16)]
@@ -443,10 +478,11 @@ def unit9(g, x0, z0, x1, z1):
     for u in (8, 14):                                                        # operating tables
         for v in (8, 16): S(u, 0, v, fr.H("table_foot")); S(u, 0, v + 1, fr.H("table_head")); S(u + 1, 0, v + 1, fr.H("drip")); x, z = fr.at(u, v); X, Z = fr.at(u, v + 1); tables.append([x + .5, y + .85, z + .5, X + .5, Z + .5])
     for u in range(14, 18): S(u, 0, fr.V - 2, fr.H("bench")); S(u, 1, fr.V - 2, AIR)
-    [S(u, 0, 4, fr.H("bench", "back")) for u in (4, 5, 6)]; S(7, 0, 4, fr.H("centrifuge", "back")); [S(1, 0, v, fr.H("planter", "right")) for v in range(4, 26, 2)]; [S(u, h, 23, "hh:halcyon_brass" if h in (0, 4) else f"{c}_froglight[pillar_axis=y]") for u, c in ((20, "ochre"), (22, "pearlescent"), (24, "verdant")) for h in range(5)]
+    [S(u, 0, 4, fr.H("bench", "back")) for u in (4, 5, 6)]; S(7, 0, 4, fr.H("centrifuge", "back")); [S(1, 0, v, fr.H("planter", "right")) for v in range(4, 26, 2)]; [(S(u, 0, 14, fr.H("tube_" + c)), S(u, 1, 14, fr.H("tube_" + c + "2"))) for u, c in ((24, "a"), (26, "w"), (28, "d"))]
     fr.fill(1, y, fr.V - 1, fr.U - 2, y + 1, fr.V - 1, "hh:halcyon_tile"); fr.fill(0, y, 1, 0, y + 1, fr.V - 2, "hh:halcyon_tile"); [fr.fill(u, y + 7, 1, u, y + 7, fr.V - 2, "hh:steel") for u in range(3, fr.U - 2, 6)]
-    for u, c in ((3, "ochre"), (6, "pearlescent"), (9, "verdant"), (12, "ochre")):   # culture tanks along the back wall
-        fr.fill(u, y + 3, fr.V - 3, u + 1, y + 3, fr.V - 2, "hh:halcyon_brass"); [fr.fill(u, y + h, fr.V - 3, u + 1, y + h, fr.V - 2, f"{c}_froglight[pillar_axis=y]") for h in (1, 2)]; fr.fill(u, y, fr.V - 3, u + 1, y, fr.V - 2, "hh:halcyon_brass")
+    for i, u in enumerate(range(3, 14, 2)): k = "awd"[i % 3]; S(u, 0, fr.V - 2, fr.H("tube_" + k)); S(u, 1, fr.V - 2, fr.H("tube_" + k + "2"))   # figures in culture tubes along the back wall
+    for u in range(m - 3, m + 3): S(u, 0, fr.V - 3, fr.H("screens"))                                                                                 # control desk facing the door
+    [S(1, h, v, fr.H("rack", "right")) for v in range(27, 29) for h in (0, 1)]
     for u in range(1, 5): S(u, 0, 1, fr.H("rack")); S(u, 1, 1, fr.H("rack"))
     for u in range(fr.U - 14, fr.U - 9): S(u, 0, 1, "barrel[facing_direction=1,open_bit=false]"); u % 2 and S(u, 1, 1, "barrel[facing_direction=3,open_bit=false]")
     cells = []                                                               # holding cells along the east wall
@@ -518,16 +554,4 @@ def check(g):
             y = q
     return bad
 def build():
-    NODES.clear(); LINKS.clear(); PLACES.clear(); SPOTS.clear(); g = Grid(W, HT, D); roads(g); blocks(g); sig = signals(g); lanes, nxt, bays = routes(g); furnish(g); return g, sig, lanes, nxt, bays
-def emit():
-    g, sig, lanes, nxt, bays = build(); bad = check(g); g.connect(); T = 64; parts, size = [], 0
-    for tx in range(0, W, T):
-        for tz in range(0, D, T):
-            for y0 in range(0, HT, 48):
-                a = g.a[tx:tx + T, y0:y0 + 48, tz:tz + T]; q = np.argwhere(a)
-                if not len(q): continue
-                lo, hi = q.min(0), q.max(0) + 1; n = f"c_{tx // T}_{tz // T}_{y0 // 48}"; size += save(a[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]], g.pal, n); parts.append([n, int(tx + lo[0]), int(y0 + lo[1]), int(tz + lo[2]), *[int(v) for v in hi - lo]])
-    f = lambda v: [round(q + .5, 2) if i != 1 else q for i, q in enumerate(v)] if isinstance(v, tuple) else v
-    yc = PLACES["yard_centre"]; data = {"size": [W, HT, D], "ground": G, "tile": T, "parts": parts, "nodes": {k: f(v) for k, v in NODES.items()}, "links": LINKS, "places": {k: f(v) for k, v in PLACES.items()}, "spots": SPOTS, "signals": sig, "lanes": lanes, "next": nxt, "bays": bays, "dummies": [[yc[0] + a + .5, G + 1, yc[2] + b + .5] for a, b in ((-4, -4), (0, -4), (4, -4), (0, 3), (-6, 5), (6, 5), (-14, 0), (14, 0))]}
-    p = ROOT / "tools" / "scripts" / "data" / "city.js"; p.parent.mkdir(parents=True, exist_ok=True); p.write_text("// Generated by tools/hh/city.py. Do not edit.\nexport const CITY = " + json.dumps(data, separators=(",", ":")) + ";\n")
-    return dict(parts=len(parts), megabytes=round(size / 1e6, 1), blocks=int((g.a > 0).sum()), kinds=len(g.pal), links=len(LINKS), lanes=len(lanes), bad=bad), g
+    NODES.clear(); LINKS.clear(); PLACES.clear(); SPOTS.clear(); KEEP.clear(); g = Grid(W, HT, D); roads(g); blocks(g); sig = signals(g); lanes, nxt, bays = routes(g); furnish(g); return g, sig, lanes, nxt, bays

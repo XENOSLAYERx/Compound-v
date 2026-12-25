@@ -41,6 +41,21 @@
       },
       {
        "surrender": "query.property('hh:act') == 'surrender'"
+      },
+      {
+       "out": "query.property('hh:act') == 'out'"
+      },
+      {
+       "drag": "query.property('hh:act') == 'drag'"
+      },
+      {
+       "table": "query.property('hh:act') == 'table'"
+      },
+      {
+       "change": "query.property('hh:act') == 'change'"
+      },
+      {
+       "ride": "query.property('hh:act') == 'ride'"
       }
      ],
      "blend_transition": 0.2
@@ -152,6 +167,121 @@
      "transitions": [
       {
        "move": "query.property('hh:act') != 'surrender'"
+      }
+     ],
+     "blend_transition": 0.22
+    },
+    "out": {
+     "animations": [
+      "out"
+     ],
+     "transitions": [
+      {
+       "drag": "query.property('hh:act') == 'drag'"
+      },
+      {
+       "table": "query.property('hh:act') == 'table'"
+      },
+      {
+       "change": "query.property('hh:act') == 'change'"
+      },
+      {
+       "ride": "query.property('hh:act') == 'ride'"
+      },
+      {
+       "move": "query.property('hh:act') != 'out'"
+      }
+     ],
+     "blend_transition": 0.22
+    },
+    "drag": {
+     "animations": [
+      "drag"
+     ],
+     "transitions": [
+      {
+       "out": "query.property('hh:act') == 'out'"
+      },
+      {
+       "table": "query.property('hh:act') == 'table'"
+      },
+      {
+       "change": "query.property('hh:act') == 'change'"
+      },
+      {
+       "ride": "query.property('hh:act') == 'ride'"
+      },
+      {
+       "move": "query.property('hh:act') != 'drag'"
+      }
+     ],
+     "blend_transition": 0.22
+    },
+    "table": {
+     "animations": [
+      "table"
+     ],
+     "transitions": [
+      {
+       "out": "query.property('hh:act') == 'out'"
+      },
+      {
+       "drag": "query.property('hh:act') == 'drag'"
+      },
+      {
+       "change": "query.property('hh:act') == 'change'"
+      },
+      {
+       "ride": "query.property('hh:act') == 'ride'"
+      },
+      {
+       "move": "query.property('hh:act') != 'table'"
+      }
+     ],
+     "blend_transition": 0.22
+    },
+    "change": {
+     "animations": [
+      "change"
+     ],
+     "transitions": [
+      {
+       "out": "query.property('hh:act') == 'out'"
+      },
+      {
+       "drag": "query.property('hh:act') == 'drag'"
+      },
+      {
+       "table": "query.property('hh:act') == 'table'"
+      },
+      {
+       "ride": "query.property('hh:act') == 'ride'"
+      },
+      {
+       "move": "query.property('hh:act') != 'change'"
+      }
+     ],
+     "blend_transition": 0.22
+    },
+    "ride": {
+     "animations": [
+      "ride"
+     ],
+     "transitions": [
+      {
+       "out": "query.property('hh:act') == 'out'"
+      },
+      {
+       "drag": "query.property('hh:act') == 'drag'"
+      },
+      {
+       "table": "query.property('hh:act') == 'table'"
+      },
+      {
+       "change": "query.property('hh:act') == 'change'"
+      },
+      {
+       "move": "query.property('hh:act') != 'ride'"
       }
      ],
      "blend_transition": 0.22

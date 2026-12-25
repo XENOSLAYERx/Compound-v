@@ -135,13 +135,45 @@ def fx():
     A("dummy.hit", .9, spring=(None, None, {0: [1, 1, 1], .06: [1.2, .7, 1.2], .2: [.92, 1.16, .92], .4: [1.05, .95, 1.05], .9: [1, 1, 1]}), body={0: Z, .07: [-24, 6, 0], .24: [16, -4, 0], .44: [-9, 0, 0], .66: [4, 0, 0], .9: Z}, head={0: Z, .1: [-26, 0, 10], .3: [18, 0, -6], .9: Z})
 
 CTRL = {}
+def captives():
+    """Knocked out, dragged by the wrists, strapped to a table, slumped in a car, and the three changed people."""
+    lie = lambda y, extra=None: ([-90, 0, 0], [0, y, 0])
+    A("npc.out", 3.2, True, root=([-90, 0, 0], [0, 2, 12]), body=[S(112, 1.2), 0, 0], head=[S(112, 1.5, 40, -4), 0, 24], rightArm=[8, 0, 58], rightForearm=[-14, 0, 30], leftArm=[4, 0, -24], leftForearm=[-34, 0, -10], rightLeg=[-4, 0, 16], leftLeg=[-22, 8, -4], leftShin=[34, 0, 0])
+    A("npc.ko", .7, root=({0: Z, .12: [10, 0, 0], .42: [-94, 0, 0], .52: [-84, 0, 0], .7: [-90, 0, 0]}, {0: Z, .12: [0, -1, 0], .42: [0, 2, 10], .7: [0, 2, 12]}), head={0: Z, .08: [30, 30, 0], .42: [-20, 0, 20], .7: [-4, 0, 24]}, rightArm={0: Z, .2: [-110, 0, 40], .42: [30, 0, 80], .7: [8, 0, 58]}, leftArm={0: Z, .2: [-90, 0, -40], .42: [30, 0, -60], .7: [4, 0, -24]}, rightLeg={0: Z, .3: [-40, 0, 10], .7: [-4, 0, 16]}, leftLeg={0: Z, .3: [-60, 0, -6], .7: [-22, 8, -4]}, leftShin={0: Z, .7: [34, 0, 0]})
+    w = "query.modified_distance_moved"; J = lambda a, ph=0, o=0, f=140: f"{o} + math.sin({w} * {f} + {ph}) * {a}"
+    A("npc.drag", None, True, root=([-62, J(3), 0], [0, 5, 7]), body=[J(2, 40, -4), 0, J(3, 90)], head=[J(4, 0, -34), 0, J(12, 60)], rightArm=([-196, 0, 10], [0, 2, 0]), leftArm=([-196, 0, -10], [0, 2, 0]), rightForearm=[-6, 0, -6], leftForearm=[-6, 0, 6], rightLeg=[J(4, 0, -26), 0, J(4, 0, 9)], leftLeg=[J(4, 120, -30), 0, J(4, 50, -5)], rightShin=[J(5, 70, 8), 0, 0], leftShin=[J(5, 200, 12), 0, 0])
+    A("npc.table", 2.6, True, root=([-90, 0, 0], [0, 2, 16]), body=[S(138, 1.4), 0, S(277, 1.6)], head=[S(138, 5, 0, -6), S(277, 14), S(138, 5)], rightArm=[0, 0, "10 + math.random(-2, 2)"], leftArm=[0, 0, "-10 + math.random(-2, 2)"], rightForearm=[S(415, 7, 0, -9), 0, 0], leftForearm=[S(415, 7, 120, -9), 0, 0], rightLeg=[0, 0, 3], leftLeg=[S(277, 3, 0, -3), 0, -3], leftShin=[S(277, 4, 0, 5), 0, 0])
+    A("npc.change", 1.5, root=([-90, 0, 0], {0: [0, 2, 16], .5: [0, 5, 16], 1.0: [0, 9, 16], 1.5: [0, 12, 16]}), body={0: Z, .4: [-22, 0, 0], .8: [-30, 0, 6], 1.5: [-36, 0, 0]}, head={0: Z, .4: [-30, 0, 0], 1.5: [-40, 0, 0]}, rightArm={0: Z, .4: [0, 0, 60], 1.5: [10, 0, 86]}, leftArm={0: Z, .4: [0, 0, -60], 1.5: [10, 0, -86]}, rightLeg={0: Z, 1.5: [20, 0, 12]}, leftLeg={0: Z, 1.5: [20, 0, -12]})
+    A("npc.ride", 3, True, body=[S(120, 1.5, 0, 14), 0, 6], head=[S(120, 3, 0, 34), 0, 14], rightArm=[-12, 0, 5], leftArm=[-12, 0, -5], rightForearm=[-20, 0, 0], leftForearm=[-20, 0, 0], rightLeg=[-84, 8, 0], leftLeg=[-84, -8, 0], rightShin=[62, 0, 0], leftShin=[62, 0, 0])
+    A("player.drag", None, True, body=[G(3, 0, 13), 0, 0], head=[-10, 0, 0], rightArm=[G(4, 0, 50), 0, 10], leftArm=[G(4, 180, 50), 0, -10], root=(None, [0, -.6, 0]))
+    A("player.grab", .4, body={0: Z, .16: [52, 0, 0], .4: [13, 0, 0]}, rightArm={0: Z, .16: [-44, 0, 0], .4: [50, 0, 10]}, leftArm={0: Z, .16: [-44, 0, 0], .4: [50, 0, -10]}, root=(None, {0: Z, .16: [0, -4, 0], .4: Z})); A("player.none", .1, root=Z)
+    # --- Ironwood: the arm is so heavy the rest of the body follows it
+    A("oak.idle", 3.4, True, body=[S(106, 2, 0, 8), 0, S(106, 1, 0, -6)], head=[-6, 6, 4], rightArm=[S(106, 3, 0, -6), 0, 8], leftArm=[S(106, 3), 0, -8], leftForearm=[-22, 0, 0], rightLeg=[-6, 0, 6], leftLeg=[6, 0, -6])
+    A("oak.walk", None, True, body=[8, G(8), G(4, 0, -5)], head=[-6, 0, 0], rightArm=[G(16, 180, -8), 0, 8], leftArm=[G(34), 0, -8], leftForearm=[-30, 0, 0], rightLeg=[G(30), 0, 4], leftLeg=[G(30, 180), 0, -4], rightShin=[G(-18, 70, 18), 0, 0], leftShin=[G(-18, 250, 18), 0, 0])
+    A("oak.slam", .9, rightArm={0: Z, .3: [-172, 0, 14], .4: [-180, 0, 10], .5: [-38, 0, 0], .66: [-34, 0, 0], .9: Z}, body={0: [8, 0, 0], .3: [-20, 22, 0], .5: [48, -14, 0], .66: [44, -12, 0], .9: [8, 0, 0]}, leftArm={0: Z, .3: [-30, 0, -40], .5: [40, 0, -50], .9: Z}, rightLeg={0: Z, .5: [26, 0, 0], .9: Z}, leftLeg={0: Z, .5: [-44, 0, 0], .9: Z}, root=(None, {0: Z, .3: [0, 1, 0], .5: [0, -3.4, 0], .66: [0, -3, 0], .9: Z}))
+    # --- Shatter: never still, never symmetrical
+    A("shatter.idle", 1.6, True, body=[16, S(225, 5, 0, 12), S(675, 1.5)], head=["-8 + math.random(-3, 3)", "math.random(-8, 8)", S(225, 10, 0, 8)], leftArm=[S(225, 6, 0, -22), 0, -22], leftForearm=[S(450, 5, 0, -12), 0, 0], rightArm=[S(450, 8, 0, -30), 0, 14], rightForearm=[-70, 0, "math.random(-6, 6)"], rightLeg=[-22, 0, 8], leftLeg=[14, 0, -8], root=(None, [0, -1.4, 0]))
+    A("shatter.walk", None, True, body=[24, G(16, 0, 8), 0], head=["-16 + math.random(-3, 3)", 0, G(12)], leftArm=[G(22, 0, 30), 0, -34], leftForearm=[-10, 0, 0], rightArm=[G(54, 180), 0, 12], rightForearm=[-60, 0, 0], rightLeg=[G(52, 0, -6), 0, 4], leftLeg=[G(52, 180, -6), 0, -4], rightShin=[G(-36, 60, 36), 0, 0], leftShin=[G(-36, 240, 36), 0, 0])
+    A("shatter.slash", .55, leftArm={0: Z, .14: [-60, 0, -96], .26: [-96, 74, 0], .4: [-70, 84, 0], .55: Z}, body={0: Z, .14: [6, 46, 0], .26: [18, -52, 0], .55: Z}, rightArm={0: Z, .26: [44, 0, 30], .55: Z}, rightLeg={0: Z, .26: [-34, 0, 0], .55: Z}, leftLeg={0: Z, .26: [30, 0, 0], .55: Z})
+    # --- Candle: weightless, arms trailing fire
+    f = dict(flame=(["math.sin(query.life_time * 520) * 5", 0, "math.sin(query.life_time * 410) * 6"], None, ["1 + math.sin(query.life_time * 760) * .07", "1 + math.sin(query.life_time * 900) * .16", "1 + math.sin(query.life_time * 760) * .07"])); ff = (None, None, [1, "1 + math.sin(query.life_time * 830 + 60) * .2", 1])
+    A("candle.fire", 1, True, **f, rightFlame=ff, leftFlame=ff)
+    A("candle.idle", 2.2, True, root=(None, [0, S(164, 1.1, 0, 1.6), 0]), body=[-4, 0, 0], head=[S(164, 4, 0, -8), 0, 0], rightArm=[S(164, 5, 0, 8), 0, S(164, 6, 0, 24)], leftArm=[S(164, 5, 90, 8), 0, S(164, -6, 0, -24)], rightForearm=[-20, 0, 0], leftForearm=[-20, 0, 0], rightLeg=[8, 0, 3], leftLeg=[-10, 0, -3], leftShin=[18, 0, 0])
+    A("candle.run", None, True, root=(None, [0, 1.2, 0]), body=[30, 0, 0], head=[-24, 0, 0], rightArm=[62, 0, 18], leftArm=[62, 0, -18], rightForearm=[-14, 0, 0], leftForearm=[-14, 0, 0], rightLeg=[G(64, 0, -14), 0, 0], leftLeg=[G(64, 180, -14), 0, 0], rightShin=[G(-40, 60, 44), 0, 0], leftShin=[G(-40, 240, 44), 0, 0])
+    A("candle.strike", .5, rightArm={0: Z, .12: [50, 0, 40], .22: [-104, -10, 0], .34: [-96, -8, 0], .5: Z}, leftArm={0: Z, .12: [50, 0, -40], .22: [-104, 10, 0], .34: [-96, 8, 0], .5: Z}, body={0: Z, .12: [-20, 0, 0], .22: [30, 0, 0], .5: Z}, head={0: Z, .22: [-26, 0, 0], .5: Z})
+def vehicles():
+    from .vehicles import SPEC
+    v = "query.property('hh:speed')"; st = "query.property('hh:steer')"; roll = {f"wheel{i}{s}": ["variable.roll", 0, 0] for i in (0, 1) for s in "RL"}
+    A("vehicle.drive", None, True, **roll, steerR=[0, f"-{st}", 0], steerL=[0, f"-{st}", 0], body=([f"math.clamp(variable.surge, -1, 1) * -1.6", 0, f"{st} * {v} * -.16"], [0, f"math.sin(query.life_time * 2600) * .05 + math.sin(query.life_time * 700) * math.clamp({v}, 0, .5) * .3", 0]))
+    on = lambda ph: (None, None, [f"math.mod(query.life_time * 3 + {ph}, 1) < .5 ? 1 : .55"] * 3); A("vehicle.siren", 1, True, lightR=on(0), lightB=on(.5))
+CAPT = ("out", "drag", "table", "change", "ride")
 def controllers():
     def ctrl(n, initial, states): CTRL[f"controller.animation.{NS}.{n}"] = {"initial_state": initial, "states": states}
     act = "query.property('hh:act')"
-    st = {"move": dict(animations=["idle", {"walk": "query.modified_move_speed > 0.05 && query.modified_move_speed <= 0.75"}, {"run": "query.modified_move_speed > 0.75"}], transitions=[{s: f"{act} == '{s}'"} for s in ("work", "talk", "cower", "flee", "down", "treat", "arrest", "cheer", "surrender")], blend_transition=.2)}
-    for s in ("work", "talk", "cower", "down", "treat", "arrest", "cheer", "surrender"):
+    st = {"move": dict(animations=["idle", {"walk": "query.modified_move_speed > 0.05 && query.modified_move_speed <= 0.75"}, {"run": "query.modified_move_speed > 0.75"}], transitions=[{s: f"{act} == '{s}'"} for s in ("work", "talk", "cower", "flee", "down", "treat", "arrest", "cheer", "surrender", "out", "drag", "table", "change", "ride")], blend_transition=.2)}
+    for s in ("work", "talk", "cower", "down", "treat", "arrest", "cheer", "surrender", "out", "drag", "table", "change", "ride"):
         an = [s] if s != "work" else [{f"work{i}": f"query.property('hh:job') == {i}"} for i in range(8)]
-        st[s] = dict(animations=an, transitions=[{"move": f"{act} != '{s}'"}], blend_transition=.22)
+        st[s] = dict(animations=an, transitions=[{q: f"{act} == '{q}'"} for q in CAPT if s in CAPT and q != s] + [{"move": f"{act} != '{s}'"}], blend_transition=.22)
     st["flee"] = dict(animations=[{"flee": "query.modified_move_speed > 0.05"}, {"cower": "query.modified_move_speed <= 0.05"}], transitions=[{"move": f"{act} != 'flee'"}], blend_transition=.15)
     ctrl("citizen", "move", st)
     ctrl("hurt", "ok", {"ok": dict(transitions=[{"hit": "query.hurt_time > 0"}]), "hit": dict(animations=["hurt"], transitions=[{"ok": "query.all_animations_finished"}], blend_transition=.08)})
@@ -151,7 +183,7 @@ def controllers():
     ctrl("aim", "idle", {"idle": dict(transitions=[{"aim": "query.has_target"}]), "aim": dict(animations=["aim"], transitions=[{"idle": "!query.has_target"}], blend_transition=.2)})
 
 def emit():
-    OUT.clear(); CTRL.clear(); player(); people(); creatures(); fx(); controllers()
+    OUT.clear(); CTRL.clear(); player(); people(); creatures(); fx(); captives(); vehicles(); controllers()
     groups = {}
     for k, v in OUT.items(): groups.setdefault(k.split(".")[2], {})[k] = v
     for g, a in groups.items(): write_json(RP / "animations" / f"{g}.animation.json", {"format_version": "1.8.0", "animations": a})

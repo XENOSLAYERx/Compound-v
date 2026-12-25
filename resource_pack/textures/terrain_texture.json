@@ -148,6 +148,162 @@
   "hh_st_brownstone": {
    "textures": "textures/hh/blocks/st_brownstone"
   },
+  "hh_w_coral": {
+   "textures": "textures/hh/blocks/w_coral"
+  },
+  "hh_li_coral": {
+   "textures": "textures/hh/blocks/li_coral"
+  },
+  "hh_si_coral": {
+   "textures": "textures/hh/blocks/si_coral"
+  },
+  "hh_st_coral": {
+   "textures": "textures/hh/blocks/st_coral"
+  },
+  "hh_w_mint": {
+   "textures": "textures/hh/blocks/w_mint"
+  },
+  "hh_li_mint": {
+   "textures": "textures/hh/blocks/li_mint"
+  },
+  "hh_si_mint": {
+   "textures": "textures/hh/blocks/si_mint"
+  },
+  "hh_st_mint": {
+   "textures": "textures/hh/blocks/st_mint"
+  },
+  "hh_w_butter": {
+   "textures": "textures/hh/blocks/w_butter"
+  },
+  "hh_li_butter": {
+   "textures": "textures/hh/blocks/li_butter"
+  },
+  "hh_si_butter": {
+   "textures": "textures/hh/blocks/si_butter"
+  },
+  "hh_st_butter": {
+   "textures": "textures/hh/blocks/st_butter"
+  },
+  "hh_w_sky": {
+   "textures": "textures/hh/blocks/w_sky"
+  },
+  "hh_li_sky": {
+   "textures": "textures/hh/blocks/li_sky"
+  },
+  "hh_si_sky": {
+   "textures": "textures/hh/blocks/si_sky"
+  },
+  "hh_st_sky": {
+   "textures": "textures/hh/blocks/st_sky"
+  },
+  "hh_w_chalk": {
+   "textures": "textures/hh/blocks/w_chalk"
+  },
+  "hh_li_chalk": {
+   "textures": "textures/hh/blocks/li_chalk"
+  },
+  "hh_si_chalk": {
+   "textures": "textures/hh/blocks/si_chalk"
+  },
+  "hh_st_chalk": {
+   "textures": "textures/hh/blocks/st_chalk"
+  },
+  "hh_w_timber": {
+   "textures": "textures/hh/blocks/w_timber"
+  },
+  "hh_li_timber": {
+   "textures": "textures/hh/blocks/li_timber"
+  },
+  "hh_si_timber": {
+   "textures": "textures/hh/blocks/si_timber"
+  },
+  "hh_st_timber": {
+   "textures": "textures/hh/blocks/st_timber"
+  },
+  "hh_w_ochre": {
+   "textures": "textures/hh/blocks/w_ochre"
+  },
+  "hh_li_ochre": {
+   "textures": "textures/hh/blocks/li_ochre"
+  },
+  "hh_si_ochre": {
+   "textures": "textures/hh/blocks/si_ochre"
+  },
+  "hh_st_ochre": {
+   "textures": "textures/hh/blocks/st_ochre"
+  },
+  "hh_w_rust": {
+   "textures": "textures/hh/blocks/w_rust"
+  },
+  "hh_li_rust": {
+   "textures": "textures/hh/blocks/li_rust"
+  },
+  "hh_si_rust": {
+   "textures": "textures/hh/blocks/si_rust"
+  },
+  "hh_st_rust": {
+   "textures": "textures/hh/blocks/st_rust"
+  },
+  "hh_w_fjord": {
+   "textures": "textures/hh/blocks/w_fjord"
+  },
+  "hh_li_fjord": {
+   "textures": "textures/hh/blocks/li_fjord"
+  },
+  "hh_si_fjord": {
+   "textures": "textures/hh/blocks/si_fjord"
+  },
+  "hh_st_fjord": {
+   "textures": "textures/hh/blocks/st_fjord"
+  },
+  "hh_w_tilew": {
+   "textures": "textures/hh/blocks/w_tilew"
+  },
+  "hh_li_tilew": {
+   "textures": "textures/hh/blocks/li_tilew"
+  },
+  "hh_si_tilew": {
+   "textures": "textures/hh/blocks/si_tilew"
+  },
+  "hh_st_tilew": {
+   "textures": "textures/hh/blocks/st_tilew"
+  },
+  "hh_w_tileg": {
+   "textures": "textures/hh/blocks/w_tileg"
+  },
+  "hh_li_tileg": {
+   "textures": "textures/hh/blocks/li_tileg"
+  },
+  "hh_si_tileg": {
+   "textures": "textures/hh/blocks/si_tileg"
+  },
+  "hh_st_tileg": {
+   "textures": "textures/hh/blocks/st_tileg"
+  },
+  "hh_w_blush": {
+   "textures": "textures/hh/blocks/w_blush"
+  },
+  "hh_li_blush": {
+   "textures": "textures/hh/blocks/li_blush"
+  },
+  "hh_si_blush": {
+   "textures": "textures/hh/blocks/si_blush"
+  },
+  "hh_st_blush": {
+   "textures": "textures/hh/blocks/st_blush"
+  },
+  "hh_w_ink": {
+   "textures": "textures/hh/blocks/w_ink"
+  },
+  "hh_li_ink": {
+   "textures": "textures/hh/blocks/li_ink"
+  },
+  "hh_si_ink": {
+   "textures": "textures/hh/blocks/si_ink"
+  },
+  "hh_st_ink": {
+   "textures": "textures/hh/blocks/st_ink"
+  },
   "hh_winw_dt": {
    "textures": "textures/hh/blocks/winw_dt"
   },
@@ -720,6 +876,39 @@
   },
   "hh_ac": {
    "textures": "textures/hh/blocks/ac"
+  },
+  "hh_neon_b": {
+   "textures": "textures/hh/blocks/neon_b"
+  },
+  "hh_neon_g": {
+   "textures": "textures/hh/blocks/neon_g"
+  },
+  "hh_neon_y": {
+   "textures": "textures/hh/blocks/neon_y"
+  },
+  "hh_screens": {
+   "textures": "textures/hh/blocks/screens"
+  },
+  "hh_tube_a": {
+   "textures": "textures/hh/blocks/tube_a"
+  },
+  "hh_tube_a2": {
+   "textures": "textures/hh/blocks/tube_a2"
+  },
+  "hh_tube_w": {
+   "textures": "textures/hh/blocks/tube_w"
+  },
+  "hh_tube_w2": {
+   "textures": "textures/hh/blocks/tube_w2"
+  },
+  "hh_tube_d": {
+   "textures": "textures/hh/blocks/tube_d"
+  },
+  "hh_tube_d2": {
+   "textures": "textures/hh/blocks/tube_d2"
+  },
+  "hh_rail": {
+   "textures": "textures/hh/blocks/rail"
   },
   "hh_neon": {
    "textures": "textures/hh/blocks/neon"

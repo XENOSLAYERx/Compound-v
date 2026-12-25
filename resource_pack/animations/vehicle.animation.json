@@ -1,0 +1,84 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.hh.vehicle.drive": {
+   "bones": {
+    "wheel0R": {
+     "rotation": [
+      "variable.roll",
+      0,
+      0
+     ]
+    },
+    "wheel0L": {
+     "rotation": [
+      "variable.roll",
+      0,
+      0
+     ]
+    },
+    "wheel1R": {
+     "rotation": [
+      "variable.roll",
+      0,
+      0
+     ]
+    },
+    "wheel1L": {
+     "rotation": [
+      "variable.roll",
+      0,
+      0
+     ]
+    },
+    "steerR": {
+     "rotation": [
+      0,
+      "-query.property('hh:steer')",
+      0
+     ]
+    },
+    "steerL": {
+     "rotation": [
+      0,
+      "-query.property('hh:steer')",
+      0
+     ]
+    },
+    "body": {
+     "rotation": [
+      "math.clamp(variable.surge, -1, 1) * -1.6",
+      0,
+      "query.property('hh:steer') * query.property('hh:speed') * -0.16"
+     ],
+     "position": [
+      0,
+      "math.sin(query.life_time * 2600) * 0.05 + math.sin(query.life_time * 700) * math.clamp(query.property('hh:speed'), 0, 0.5) * 0.3",
+      0
+     ]
+    }
+   },
+   "loop": true
+  },
+  "animation.hh.vehicle.siren": {
+   "bones": {
+    "lightR": {
+     "scale": [
+      "math.mod(query.life_time * 3 + 0, 1) < 0.5 ? 1 : 0.55",
+      "math.mod(query.life_time * 3 + 0, 1) < 0.5 ? 1 : 0.55",
+      "math.mod(query.life_time * 3 + 0, 1) < 0.5 ? 1 : 0.55"
+     ]
+    },
+    "lightB": {
+     "scale": [
+      "math.mod(query.life_time * 3 + 0.5, 1) < 0.5 ? 1 : 0.55",
+      "math.mod(query.life_time * 3 + 0.5, 1) < 0.5 ? 1 : 0.55",
+      "math.mod(query.life_time * 3 + 0.5, 1) < 0.5 ? 1 : 0.55"
+     ]
+    }
+   },
+   "animation_length": 1,
+   "loop": true
+  }
+ }
+}

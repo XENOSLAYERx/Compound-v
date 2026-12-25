@@ -174,5 +174,5 @@ def props():
 
 def ALL():
     from . import mobs
-    from . import vehicles; vehicles.emit()
+    from . import vehicles, grafts; vehicles.emit(); [m.emit() for m in grafts.ALL()]
     return citizens() + heroes() + mobs.zombies() + mobs.wolves() + mobs.skeletons() + props()
