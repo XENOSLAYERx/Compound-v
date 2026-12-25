@@ -1,0 +1,179 @@
+{
+ "format_version": "1.16.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.hh.block.shelter",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 2,
+    "visible_bounds_height": 2,
+    "visible_bounds_offset": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "b",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -8.0,
+        12,
+        -13.0
+       ],
+       "size": [
+        16,
+        2,
+        26
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          27,
+          48
+         ],
+         "uv_size": [
+          16,
+          2
+         ]
+        },
+        "south": {
+         "uv": [
+          44,
+          48
+         ],
+         "uv_size": [
+          16,
+          2
+         ]
+        },
+        "east": {
+         "uv": [
+          16,
+          27
+         ],
+         "uv_size": [
+          26,
+          2
+         ]
+        },
+        "west": {
+         "uv": [
+          0,
+          48
+         ],
+         "uv_size": [
+          26,
+          2
+         ]
+        },
+        "up": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          16,
+          26
+         ]
+        },
+        "down": {
+         "uv": [
+          17,
+          0
+         ],
+         "uv_size": [
+          16,
+          26
+         ]
+        }
+       }
+      },
+      {
+       "origin": [
+        -7.5,
+        11.4,
+        -10.0
+       ],
+       "size": [
+        15,
+        0.7,
+        20
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          42,
+          51
+         ],
+         "uv_size": [
+          15,
+          1
+         ]
+        },
+        "south": {
+         "uv": [
+          0,
+          53
+         ],
+         "uv_size": [
+          15,
+          1
+         ]
+        },
+        "east": {
+         "uv": [
+          0,
+          51
+         ],
+         "uv_size": [
+          20,
+          1
+         ]
+        },
+        "west": {
+         "uv": [
+          21,
+          51
+         ],
+         "uv_size": [
+          20,
+          1
+         ]
+        },
+        "up": {
+         "uv": [
+          34,
+          0
+         ],
+         "uv_size": [
+          15,
+          20
+         ]
+        },
+        "down": {
+         "uv": [
+          0,
+          27
+         ],
+         "uv_size": [
+          15,
+          20
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

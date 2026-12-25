@@ -1,0 +1,64 @@
+{
+ "format_version": 2,
+ "header": {
+  "name": "HOTHOUSE (behaviour)",
+  "description": "An original superpowered New York. Turn on together with the HOTHOUSE resources.",
+  "uuid": "6b0f4a52-6f0e-4d1c-9a87-3f3b5f1c7a11",
+  "version": [
+   0,
+   1,
+   0
+  ],
+  "min_engine_version": [
+   1,
+   26,
+   70
+  ]
+ },
+ "modules": [
+  {
+   "type": "data",
+   "uuid": "b1f3e6b8-0a64-4f7e-8a39-54c7d2f0e912",
+   "version": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "type": "script",
+   "language": "javascript",
+   "uuid": "0f6de1c4-8b7a-4b52-a1d3-92e6b7c4d813",
+   "version": [
+    0,
+    1,
+    0
+   ],
+   "entry": "scripts/main.js"
+  }
+ ],
+ "dependencies": [
+  {
+   "uuid": "d94a1f0b-27c5-4e8d-b6f2-1a7e8c3d5f14",
+   "version": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "module_name": "@minecraft/server",
+   "version": "2.12.0"
+  },
+  {
+   "module_name": "@minecraft/server-ui",
+   "version": "2.4.0"
+  }
+ ],
+ "metadata": {
+  "authors": [
+   "HOTHOUSE"
+  ],
+  "license": "All rights reserved"
+ }
+}

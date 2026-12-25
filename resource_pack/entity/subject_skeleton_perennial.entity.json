@@ -1,0 +1,44 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "hh:subject_skeleton_perennial",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/hh/entity/subject_skeleton_perennial"
+   },
+   "geometry": {
+    "default": "geometry.hh.subject.skeleton_perennial"
+   },
+   "animations": {
+    "idle": "animation.hh.skel.idle",
+    "walk": "animation.hh.npc.walk",
+    "attack": "animation.hh.skel.strike",
+    "aim": "animation.hh.skel.aim",
+    "look": "animation.hh.npc.look",
+    "c_gait": "controller.animation.hh.gait",
+    "c_strike": "controller.animation.hh.strike",
+    "more": "animation.hh.skel.core",
+    "c_aim": "controller.animation.hh.aim"
+   },
+   "scripts": {
+    "animate": [
+     "look",
+     "c_gait",
+     "c_strike",
+     "more",
+     "c_aim"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.hh.basic"
+   ],
+   "spawn_egg": {
+    "base_color": "#E2DDCC",
+    "overlay_color": "#E88A1C"
+   }
+  }
+ }
+}

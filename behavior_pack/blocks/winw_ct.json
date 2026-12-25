@@ -1,0 +1,26 @@
+{
+ "format_version": "1.21.80",
+ "minecraft:block": {
+  "description": {
+   "identifier": "hh:winw_ct",
+   "menu_category": {
+    "category": "construction"
+   }
+  },
+  "components": {
+   "minecraft:geometry": "minecraft:geometry.full_block",
+   "minecraft:material_instances": {
+    "*": {
+     "texture": "hh_winw_ct",
+     "render_method": "opaque"
+    }
+   },
+   "minecraft:destructible_by_mining": {
+    "seconds_to_destroy": 1.5
+   },
+   "minecraft:destructible_by_explosion": {
+    "explosion_resistance": 6
+   }
+  }
+ }
+}

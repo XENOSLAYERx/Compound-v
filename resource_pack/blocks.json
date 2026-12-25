@@ -1,35 +1,5 @@
 {
  "format_version": "1.21.40",
- "hh:asphalt": {
-  "sound": "stone"
- },
- "hh:lane": {
-  "sound": "stone"
- },
- "hh:crossing": {
-  "sound": "stone"
- },
- "hh:sidewalk": {
-  "sound": "stone"
- },
- "hh:curb": {
-  "sound": "stone"
- },
- "hh:brownstone": {
-  "sound": "stone"
- },
- "hh:brownstone_trim": {
-  "sound": "stone"
- },
- "hh:brick_red": {
-  "sound": "stone"
- },
- "hh:brick_cream": {
-  "sound": "stone"
- },
- "hh:brick_soot": {
-  "sound": "stone"
- },
  "hh:halcyon_tile": {
   "sound": "stone"
  },
@@ -42,9 +12,6 @@
  "hh:lichen": {
   "sound": "stone"
  },
- "hh:tar": {
-  "sound": "stone"
- },
  "hh:deli_shelf": {
   "sound": "stone"
  },
@@ -52,36 +19,6 @@
   "sound": "stone"
  },
  "hh:washer": {
-  "sound": "stone"
- },
- "hh:awning_deli": {
-  "sound": "stone"
- },
- "hh:awning_suds": {
-  "sound": "stone"
- },
- "hh:sign_halcyon": {
-  "sound": "stone"
- },
- "hh:sign_engine": {
-  "sound": "stone"
- },
- "hh:sign_deli_l": {
-  "sound": "stone"
- },
- "hh:sign_deli_r": {
-  "sound": "stone"
- },
- "hh:sign_suds_l": {
-  "sound": "stone"
- },
- "hh:sign_suds_r": {
-  "sound": "stone"
- },
- "hh:sign_subway_l": {
-  "sound": "stone"
- },
- "hh:sign_subway_r": {
   "sound": "stone"
  },
  "hh:boards": {
@@ -93,8 +30,791 @@
  "hh:yard_ring": {
   "sound": "stone"
  },
- "hh:mark": {
+ "hh:w_red": {
   "sound": "stone"
+ },
+ "hh:li_red": {
+  "sound": "stone"
+ },
+ "hh:si_red": {
+  "sound": "stone"
+ },
+ "hh:st_red": {
+  "sound": "stone"
+ },
+ "hh:w_brown": {
+  "sound": "stone"
+ },
+ "hh:li_brown": {
+  "sound": "stone"
+ },
+ "hh:si_brown": {
+  "sound": "stone"
+ },
+ "hh:st_brown": {
+  "sound": "stone"
+ },
+ "hh:w_tan": {
+  "sound": "stone"
+ },
+ "hh:li_tan": {
+  "sound": "stone"
+ },
+ "hh:si_tan": {
+  "sound": "stone"
+ },
+ "hh:st_tan": {
+  "sound": "stone"
+ },
+ "hh:w_cream": {
+  "sound": "stone"
+ },
+ "hh:li_cream": {
+  "sound": "stone"
+ },
+ "hh:si_cream": {
+  "sound": "stone"
+ },
+ "hh:st_cream": {
+  "sound": "stone"
+ },
+ "hh:w_soot": {
+  "sound": "stone"
+ },
+ "hh:li_soot": {
+  "sound": "stone"
+ },
+ "hh:si_soot": {
+  "sound": "stone"
+ },
+ "hh:st_soot": {
+  "sound": "stone"
+ },
+ "hh:w_white": {
+  "sound": "stone"
+ },
+ "hh:li_white": {
+  "sound": "stone"
+ },
+ "hh:si_white": {
+  "sound": "stone"
+ },
+ "hh:st_white": {
+  "sound": "stone"
+ },
+ "hh:w_lime": {
+  "sound": "stone"
+ },
+ "hh:li_lime": {
+  "sound": "stone"
+ },
+ "hh:si_lime": {
+  "sound": "stone"
+ },
+ "hh:st_lime": {
+  "sound": "stone"
+ },
+ "hh:w_slate": {
+  "sound": "stone"
+ },
+ "hh:li_slate": {
+  "sound": "stone"
+ },
+ "hh:si_slate": {
+  "sound": "stone"
+ },
+ "hh:st_slate": {
+  "sound": "stone"
+ },
+ "hh:w_brownstone": {
+  "sound": "stone"
+ },
+ "hh:li_brownstone": {
+  "sound": "stone"
+ },
+ "hh:si_brownstone": {
+  "sound": "stone"
+ },
+ "hh:st_brownstone": {
+  "sound": "stone"
+ },
+ "hh:winw_dt": {
+  "sound": "glass"
+ },
+ "hh:winw_db": {
+  "sound": "glass"
+ },
+ "hh:winw_lt": {
+  "sound": "glass"
+ },
+ "hh:winw_lb": {
+  "sound": "glass"
+ },
+ "hh:winw_ct": {
+  "sound": "glass"
+ },
+ "hh:winw_cb": {
+  "sound": "glass"
+ },
+ "hh:winw_bt": {
+  "sound": "glass"
+ },
+ "hh:winw_bb": {
+  "sound": "glass"
+ },
+ "hh:wink_dt": {
+  "sound": "glass"
+ },
+ "hh:wink_db": {
+  "sound": "glass"
+ },
+ "hh:wink_lt": {
+  "sound": "glass"
+ },
+ "hh:wink_lb": {
+  "sound": "glass"
+ },
+ "hh:wink_ct": {
+  "sound": "glass"
+ },
+ "hh:wink_cb": {
+  "sound": "glass"
+ },
+ "hh:wink_bt": {
+  "sound": "glass"
+ },
+ "hh:wink_bb": {
+  "sound": "glass"
+ },
+ "hh:cw_blue_v": {
+  "sound": "glass"
+ },
+ "hh:cw_blue_s": {
+  "sound": "glass"
+ },
+ "hh:cw_blue_l": {
+  "sound": "glass"
+ },
+ "hh:cw_green_v": {
+  "sound": "glass"
+ },
+ "hh:cw_green_s": {
+  "sound": "glass"
+ },
+ "hh:cw_green_l": {
+  "sound": "glass"
+ },
+ "hh:cw_bronze_v": {
+  "sound": "glass"
+ },
+ "hh:cw_bronze_s": {
+  "sound": "glass"
+ },
+ "hh:cw_bronze_l": {
+  "sound": "glass"
+ },
+ "hh:deco": {
+  "sound": "stone"
+ },
+ "hh:asphalt": {
+  "sound": "stone"
+ },
+ "hh:asphalt2": {
+  "sound": "stone"
+ },
+ "hh:yellow_x": {
+  "sound": "stone"
+ },
+ "hh:yellow_z": {
+  "sound": "stone"
+ },
+ "hh:dash_x": {
+  "sound": "stone"
+ },
+ "hh:dash_z": {
+  "sound": "stone"
+ },
+ "hh:edge_x": {
+  "sound": "stone"
+ },
+ "hh:edge_z": {
+  "sound": "stone"
+ },
+ "hh:zebra_x": {
+  "sound": "stone"
+ },
+ "hh:zebra_z": {
+  "sound": "stone"
+ },
+ "hh:stop_x": {
+  "sound": "stone"
+ },
+ "hh:stop_z": {
+  "sound": "stone"
+ },
+ "hh:manhole": {
+  "sound": "stone"
+ },
+ "hh:sidewalk": {
+  "sound": "stone"
+ },
+ "hh:sidewalk2": {
+  "sound": "stone"
+ },
+ "hh:curb": {
+  "sound": "stone"
+ },
+ "hh:grating": {
+  "sound": "metal"
+ },
+ "hh:roof_tar": {
+  "sound": "stone"
+ },
+ "hh:roof_silver": {
+  "sound": "stone"
+ },
+ "hh:paver": {
+  "sound": "stone"
+ },
+ "hh:tank": {
+  "sound": "wood"
+ },
+ "hh:shutter": {
+  "sound": "metal"
+ },
+ "hh:shutter_tag": {
+  "sound": "metal"
+ },
+ "hh:shed": {
+  "sound": "wood"
+ },
+ "hh:door_b": {
+  "sound": "wood"
+ },
+ "hh:door_t": {
+  "sound": "wood"
+ },
+ "hh:steel": {
+  "sound": "metal"
+ },
+ "hh:glazing": {
+  "sound": "glass"
+ },
+ "hh:bb_halcyon_00": {
+  "sound": "stone"
+ },
+ "hh:bb_halcyon_10": {
+  "sound": "stone"
+ },
+ "hh:bb_halcyon_20": {
+  "sound": "stone"
+ },
+ "hh:bb_halcyon_30": {
+  "sound": "stone"
+ },
+ "hh:bb_halcyon_01": {
+  "sound": "stone"
+ },
+ "hh:bb_halcyon_11": {
+  "sound": "stone"
+ },
+ "hh:bb_halcyon_21": {
+  "sound": "stone"
+ },
+ "hh:bb_halcyon_31": {
+  "sound": "stone"
+ },
+ "hh:bb_halcyon_02": {
+  "sound": "stone"
+ },
+ "hh:bb_halcyon_12": {
+  "sound": "stone"
+ },
+ "hh:bb_halcyon_22": {
+  "sound": "stone"
+ },
+ "hh:bb_halcyon_32": {
+  "sound": "stone"
+ },
+ "hh:bb_cola_00": {
+  "sound": "stone"
+ },
+ "hh:bb_cola_10": {
+  "sound": "stone"
+ },
+ "hh:bb_cola_20": {
+  "sound": "stone"
+ },
+ "hh:bb_cola_30": {
+  "sound": "stone"
+ },
+ "hh:bb_cola_01": {
+  "sound": "stone"
+ },
+ "hh:bb_cola_11": {
+  "sound": "stone"
+ },
+ "hh:bb_cola_21": {
+  "sound": "stone"
+ },
+ "hh:bb_cola_31": {
+  "sound": "stone"
+ },
+ "hh:bb_cola_02": {
+  "sound": "stone"
+ },
+ "hh:bb_cola_12": {
+  "sound": "stone"
+ },
+ "hh:bb_cola_22": {
+  "sound": "stone"
+ },
+ "hh:bb_cola_32": {
+  "sound": "stone"
+ },
+ "hh:bb_news_00": {
+  "sound": "stone"
+ },
+ "hh:bb_news_10": {
+  "sound": "stone"
+ },
+ "hh:bb_news_20": {
+  "sound": "stone"
+ },
+ "hh:bb_news_30": {
+  "sound": "stone"
+ },
+ "hh:bb_news_01": {
+  "sound": "stone"
+ },
+ "hh:bb_news_11": {
+  "sound": "stone"
+ },
+ "hh:bb_news_21": {
+  "sound": "stone"
+ },
+ "hh:bb_news_31": {
+  "sound": "stone"
+ },
+ "hh:bb_news_02": {
+  "sound": "stone"
+ },
+ "hh:bb_news_12": {
+  "sound": "stone"
+ },
+ "hh:bb_news_22": {
+  "sound": "stone"
+ },
+ "hh:bb_news_32": {
+  "sound": "stone"
+ },
+ "hh:bb_show_00": {
+  "sound": "stone"
+ },
+ "hh:bb_show_10": {
+  "sound": "stone"
+ },
+ "hh:bb_show_20": {
+  "sound": "stone"
+ },
+ "hh:bb_show_30": {
+  "sound": "stone"
+ },
+ "hh:bb_show_01": {
+  "sound": "stone"
+ },
+ "hh:bb_show_11": {
+  "sound": "stone"
+ },
+ "hh:bb_show_21": {
+  "sound": "stone"
+ },
+ "hh:bb_show_31": {
+  "sound": "stone"
+ },
+ "hh:bb_show_02": {
+  "sound": "stone"
+ },
+ "hh:bb_show_12": {
+  "sound": "stone"
+ },
+ "hh:bb_show_22": {
+  "sound": "stone"
+ },
+ "hh:bb_show_32": {
+  "sound": "stone"
+ },
+ "hh:sg_deli_0": {
+  "sound": "stone"
+ },
+ "hh:sg_deli_1": {
+  "sound": "stone"
+ },
+ "hh:sg_deli_2": {
+  "sound": "stone"
+ },
+ "hh:sg_suds_0": {
+  "sound": "stone"
+ },
+ "hh:sg_suds_1": {
+  "sound": "stone"
+ },
+ "hh:sg_suds_2": {
+  "sound": "stone"
+ },
+ "hh:sg_pizza_0": {
+  "sound": "stone"
+ },
+ "hh:sg_pizza_1": {
+  "sound": "stone"
+ },
+ "hh:sg_pizza_2": {
+  "sound": "stone"
+ },
+ "hh:sg_books_0": {
+  "sound": "stone"
+ },
+ "hh:sg_books_1": {
+  "sound": "stone"
+ },
+ "hh:sg_books_2": {
+  "sound": "stone"
+ },
+ "hh:sg_diner_0": {
+  "sound": "stone"
+ },
+ "hh:sg_diner_1": {
+  "sound": "stone"
+ },
+ "hh:sg_diner_2": {
+  "sound": "stone"
+ },
+ "hh:sg_barber_0": {
+  "sound": "stone"
+ },
+ "hh:sg_barber_1": {
+  "sound": "stone"
+ },
+ "hh:sg_barber_2": {
+  "sound": "stone"
+ },
+ "hh:sg_pharm_0": {
+  "sound": "stone"
+ },
+ "hh:sg_pharm_1": {
+  "sound": "stone"
+ },
+ "hh:sg_pharm_2": {
+  "sound": "stone"
+ },
+ "hh:sg_flower_0": {
+  "sound": "stone"
+ },
+ "hh:sg_flower_1": {
+  "sound": "stone"
+ },
+ "hh:sg_flower_2": {
+  "sound": "stone"
+ },
+ "hh:sg_tools_0": {
+  "sound": "stone"
+ },
+ "hh:sg_tools_1": {
+  "sound": "stone"
+ },
+ "hh:sg_tools_2": {
+  "sound": "stone"
+ },
+ "hh:sg_music_0": {
+  "sound": "stone"
+ },
+ "hh:sg_music_1": {
+  "sound": "stone"
+ },
+ "hh:sg_music_2": {
+  "sound": "stone"
+ },
+ "hh:sg_noodle_0": {
+  "sound": "stone"
+ },
+ "hh:sg_noodle_1": {
+  "sound": "stone"
+ },
+ "hh:sg_noodle_2": {
+  "sound": "stone"
+ },
+ "hh:sg_bar_0": {
+  "sound": "stone"
+ },
+ "hh:sg_bar_1": {
+  "sound": "stone"
+ },
+ "hh:sg_bar_2": {
+  "sound": "stone"
+ },
+ "hh:sg_coffee_0": {
+  "sound": "stone"
+ },
+ "hh:sg_coffee_1": {
+  "sound": "stone"
+ },
+ "hh:sg_coffee_2": {
+  "sound": "stone"
+ },
+ "hh:sg_bakery_0": {
+  "sound": "stone"
+ },
+ "hh:sg_bakery_1": {
+  "sound": "stone"
+ },
+ "hh:sg_bakery_2": {
+  "sound": "stone"
+ },
+ "hh:sg_halcyon_0": {
+  "sound": "stone"
+ },
+ "hh:sg_halcyon_1": {
+  "sound": "stone"
+ },
+ "hh:sg_halcyon_2": {
+  "sound": "stone"
+ },
+ "hh:sg_engine_0": {
+  "sound": "stone"
+ },
+ "hh:sg_engine_1": {
+  "sound": "stone"
+ },
+ "hh:sg_engine_2": {
+  "sound": "stone"
+ },
+ "hh:sg_police_0": {
+  "sound": "stone"
+ },
+ "hh:sg_police_1": {
+  "sound": "stone"
+ },
+ "hh:sg_police_2": {
+  "sound": "stone"
+ },
+ "hh:sg_hospital_0": {
+  "sound": "stone"
+ },
+ "hh:sg_hospital_1": {
+  "sound": "stone"
+ },
+ "hh:sg_hospital_2": {
+  "sound": "stone"
+ },
+ "hh:sg_subway_0": {
+  "sound": "stone"
+ },
+ "hh:sg_subway_1": {
+  "sound": "stone"
+ },
+ "hh:sg_subway_2": {
+  "sound": "stone"
+ },
+ "hh:sg_theatre_0": {
+  "sound": "stone"
+ },
+ "hh:sg_theatre_1": {
+  "sound": "stone"
+ },
+ "hh:sg_theatre_2": {
+  "sound": "stone"
+ },
+ "hh:sg_hotel_0": {
+  "sound": "stone"
+ },
+ "hh:sg_hotel_1": {
+  "sound": "stone"
+ },
+ "hh:sg_hotel_2": {
+  "sound": "stone"
+ },
+ "hh:sg_lab_0": {
+  "sound": "stone"
+ },
+ "hh:sg_lab_1": {
+  "sound": "stone"
+ },
+ "hh:sg_lab_2": {
+  "sound": "stone"
+ },
+ "hh:sg_bank_0": {
+  "sound": "stone"
+ },
+ "hh:sg_bank_1": {
+  "sound": "stone"
+ },
+ "hh:sg_bank_2": {
+  "sound": "stone"
+ },
+ "hh:sg_garage_0": {
+  "sound": "stone"
+ },
+ "hh:sg_garage_1": {
+  "sound": "stone"
+ },
+ "hh:sg_garage_2": {
+  "sound": "stone"
+ },
+ "hh:fe_deck": {
+  "sound": "metal"
+ },
+ "hh:fe_end_r": {
+  "sound": "metal"
+ },
+ "hh:fe_up_r": {
+  "sound": "metal"
+ },
+ "hh:fe_run_l": {
+  "sound": "metal"
+ },
+ "hh:fe_end_l": {
+  "sound": "metal"
+ },
+ "hh:fe_up_l": {
+  "sound": "metal"
+ },
+ "hh:fe_run_r": {
+  "sound": "metal"
+ },
+ "hh:fe_rail": {
+  "sound": "metal"
+ },
+ "hh:cor_brown": {
+  "sound": "metal"
+ },
+ "hh:cor_copper": {
+  "sound": "metal"
+ },
+ "hh:cor_cream": {
+  "sound": "metal"
+ },
+ "hh:cor_black": {
+  "sound": "metal"
+ },
+ "hh:awn_red": {
+  "sound": "metal"
+ },
+ "hh:awn_green": {
+  "sound": "metal"
+ },
+ "hh:awn_blue": {
+  "sound": "metal"
+ },
+ "hh:awn_black": {
+  "sound": "metal"
+ },
+ "hh:ac": {
+  "sound": "metal"
+ },
+ "hh:neon": {
+  "sound": "metal"
+ },
+ "hh:pole": {
+  "sound": "metal"
+ },
+ "hh:pole_base": {
+  "sound": "metal"
+ },
+ "hh:cobra": {
+  "sound": "metal"
+ },
+ "hh:mast": {
+  "sound": "metal"
+ },
+ "hh:mast_end": {
+  "sound": "metal"
+ },
+ "hh:mast_end_l": {
+  "sound": "metal"
+ },
+ "hh:signal_r": {
+  "sound": "metal"
+ },
+ "hh:signal_y": {
+  "sound": "metal"
+ },
+ "hh:signal_g": {
+  "sound": "metal"
+ },
+ "hh:st_orchard": {
+  "sound": "metal"
+ },
+ "hh:st_mercer": {
+  "sound": "metal"
+ },
+ "hh:st_greene": {
+  "sound": "metal"
+ },
+ "hh:st_canal": {
+  "sound": "metal"
+ },
+ "hh:st_vine": {
+  "sound": "metal"
+ },
+ "hh:st_1av": {
+  "sound": "metal"
+ },
+ "hh:st_2av": {
+  "sound": "metal"
+ },
+ "hh:st_parkav": {
+  "sound": "metal"
+ },
+ "hh:st_3av": {
+  "sound": "metal"
+ },
+ "hh:oneway": {
+  "sound": "metal"
+ },
+ "hh:hydrant": {
+  "sound": "metal"
+ },
+ "hh:mailbox": {
+  "sound": "metal"
+ },
+ "hh:steam_pipe": {
+  "sound": "metal"
+ },
+ "hh:steam_top": {
+  "sound": "metal"
+ },
+ "hh:globe": {
+  "sound": "metal"
+ },
+ "hh:seat": {
+  "sound": "metal"
+ },
+ "hh:shelter": {
+  "sound": "metal"
+ },
+ "hh:bags": {
+  "sound": "metal"
+ },
+ "hh:bin": {
+  "sound": "metal"
+ },
+ "hh:vent": {
+  "sound": "metal"
+ },
+ "hh:table_head": {
+  "sound": "metal"
+ },
+ "hh:table_foot": {
+  "sound": "metal"
+ },
+ "hh:drip": {
+  "sound": "metal"
+ },
+ "hh:lamp_lab": {
+  "sound": "metal"
+ },
+ "hh:neon_h": {
+  "sound": "metal"
  },
  "hh:lamp_post": {
   "sound": "metal"
@@ -103,15 +823,6 @@
   "sound": "metal"
  },
  "hh:lamp_head": {
-  "sound": "metal"
- },
- "hh:signal": {
-  "sound": "metal"
- },
- "hh:hydrant": {
-  "sound": "metal"
- },
- "hh:trash": {
   "sound": "metal"
  },
  "hh:newsbox": {

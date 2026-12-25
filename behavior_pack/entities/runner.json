@@ -1,0 +1,105 @@
+{
+ "format_version": "1.21.80",
+ "minecraft:entity": {
+  "description": {
+   "identifier": "hh:runner",
+   "is_spawnable": true,
+   "is_summonable": true,
+   "properties": {
+    "hh:act": {
+     "type": "enum",
+     "values": [
+      "move",
+      "work",
+      "talk",
+      "cower",
+      "flee",
+      "down",
+      "treat",
+      "arrest",
+      "cheer",
+      "surrender",
+      "air"
+     ],
+     "default": "move",
+     "client_sync": true
+    }
+   }
+  },
+  "components": {
+   "minecraft:type_family": {
+    "family": [
+     "runner",
+     "mob"
+    ]
+   },
+   "minecraft:health": {
+    "value": 30,
+    "max": 30
+   },
+   "minecraft:collision_box": {
+    "width": 0.6,
+    "height": 1.9
+   },
+   "minecraft:movement": {
+    "value": 0.3
+   },
+   "minecraft:physics": {},
+   "minecraft:pushable": {
+    "is_pushable": true,
+    "is_pushable_by_piston": true
+   },
+   "minecraft:knockback_resistance": {
+    "value": 0.3
+   },
+   "minecraft:persistent": {},
+   "minecraft:breathable": {
+    "total_supply": 15,
+    "suffocate_time": 0
+   },
+   "minecraft:nameable": {
+    "allow_name_tag_renaming": false,
+    "always_show": false
+   },
+   "minecraft:conditional_bandwidth_optimization": {},
+   "minecraft:loot": {
+    "table": "loot_tables/empty.json"
+   },
+   "minecraft:variable_max_auto_step": {
+    "base_value": 1.0625,
+    "controlled_value": 1.0625,
+    "jump_prevented_value": 0.5625
+   },
+   "minecraft:movement.basic": {},
+   "minecraft:navigation.walk": {
+    "can_path_over_water": false
+   },
+   "minecraft:damage_sensor": {
+    "triggers": [
+     {
+      "cause": "fall",
+      "deals_damage": "no"
+     },
+     {
+      "cause": "suffocation",
+      "deals_damage": "no"
+     }
+    ]
+   }
+  },
+  "component_groups": {
+   "hh:gone": {
+    "minecraft:instant_despawn": {}
+   }
+  },
+  "events": {
+   "hh:leave": {
+    "add": {
+     "component_groups": [
+      "hh:gone"
+     ]
+    }
+   }
+  }
+ }
+}

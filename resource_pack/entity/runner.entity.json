@@ -1,0 +1,57 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "hh:runner",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/hh/entity/runner"
+   },
+   "geometry": {
+    "default": "geometry.hh.runner"
+   },
+   "animations": {
+    "idle": "animation.hh.npc.idle",
+    "walk": "animation.hh.npc.walk",
+    "run": "animation.hh.npc.run",
+    "talk": "animation.hh.npc.talk",
+    "cower": "animation.hh.npc.cower",
+    "flee": "animation.hh.npc.flee",
+    "down": "animation.hh.npc.down",
+    "treat": "animation.hh.npc.treat",
+    "arrest": "animation.hh.npc.arrest",
+    "cheer": "animation.hh.npc.cheer",
+    "surrender": "animation.hh.npc.surrender",
+    "look": "animation.hh.npc.look",
+    "hurt": "animation.hh.npc.hurt",
+    "work0": "animation.hh.work.paramedic",
+    "work1": "animation.hh.work.firefighter",
+    "work2": "animation.hh.work.police",
+    "work3": "animation.hh.work.reporter",
+    "work4": "animation.hh.work.cook",
+    "work5": "animation.hh.work.courier",
+    "work6": "animation.hh.work.builder",
+    "work7": "animation.hh.work.clerk",
+    "c_main": "controller.animation.hh.citizen",
+    "c_hurt": "controller.animation.hh.hurt",
+    "punch": "animation.hh.npc.punch"
+   },
+   "scripts": {
+    "animate": [
+     "look",
+     "c_main",
+     "c_hurt"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.hh.basic"
+   ],
+   "spawn_egg": {
+    "base_color": "#5A7A3A",
+    "overlay_color": "#D8F09A"
+   }
+  }
+ }
+}

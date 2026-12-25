@@ -131,20 +131,41 @@
   },
   "animation.hh.skel.crown": {
    "bones": {
-    "ruff": {
+    "core": {
+     "scale": [
+      "1 + math.sin(query.anim_time * 420 + 0) * 0.05",
+      "1 + math.sin(query.anim_time * 420 + 0) * 0.05",
+      "1 + math.sin(query.anim_time * 420 + 0) * 0.05"
+     ]
+    },
+    "flame": {
      "rotation": [
+      "0 + math.sin(query.anim_time * 260 + 0) * 5",
       0,
-      "query.anim_time * 138.46",
-      0
+      "0 + math.sin(query.anim_time * 190 + 0) * 5"
      ],
      "scale": [
-      "1 + math.sin(query.anim_time * 138.46 + 0) * 0.12",
+      "1 + math.sin(query.anim_time * 520 + 0) * 0.07",
+      "1.05 + math.sin(query.anim_time * 610 + 40) * 0.16",
+      "1 + math.sin(query.anim_time * 520 + 90) * 0.07"
+     ]
+    },
+    "rightFlame": {
+     "scale": [
       1,
-      "1 + math.sin(query.anim_time * 138.46 + 0) * 0.12"
+      "1 + math.sin(query.anim_time * 700 + 0) * 0.22",
+      "1 + math.sin(query.anim_time * 560 + 60) * 0.2"
+     ]
+    },
+    "leftFlame": {
+     "scale": [
+      1,
+      "1 + math.sin(query.anim_time * 700 + 120) * 0.22",
+      "1 + math.sin(query.anim_time * 560 + 200) * 0.2"
      ]
     }
    },
-   "animation_length": 2.6,
+   "animation_length": 6,
    "loop": true
   },
   "animation.hh.skel.strike": {

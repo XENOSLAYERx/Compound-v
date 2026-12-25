@@ -1,0 +1,105 @@
+{
+ "format_version": "1.16.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.hh.block.steam_pipe",
+    "texture_width": 64,
+    "texture_height": 64,
+    "visible_bounds_width": 2,
+    "visible_bounds_height": 2,
+    "visible_bounds_offset": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "b",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -4.5,
+        0,
+        -4.5
+       ],
+       "size": [
+        9,
+        16,
+        9
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          9,
+          16
+         ]
+        },
+        "south": {
+         "uv": [
+          10,
+          0
+         ],
+         "uv_size": [
+          9,
+          16
+         ]
+        },
+        "east": {
+         "uv": [
+          20,
+          0
+         ],
+         "uv_size": [
+          9,
+          16
+         ]
+        },
+        "west": {
+         "uv": [
+          30,
+          0
+         ],
+         "uv_size": [
+          9,
+          16
+         ]
+        },
+        "up": {
+         "uv": [
+          40,
+          0
+         ],
+         "uv_size": [
+          9,
+          9
+         ]
+        },
+        "down": {
+         "uv": [
+          50,
+          0
+         ],
+         "uv_size": [
+          9,
+          9
+         ]
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

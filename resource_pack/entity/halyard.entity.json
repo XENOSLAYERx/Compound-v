@@ -1,0 +1,44 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "hh:halyard",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/hh/entity/halyard"
+   },
+   "geometry": {
+    "default": "geometry.hh.halyard"
+   },
+   "animations": {
+    "idle": "animation.hh.halyard.idle",
+    "walk": "animation.hh.halyard.walk",
+    "air": "animation.hh.halyard.swing",
+    "look": "animation.hh.npc.look",
+    "talk": "animation.hh.npc.talk",
+    "hurt": "animation.hh.npc.hurt",
+    "act1": "animation.hh.halyard.haul",
+    "c_main": "controller.animation.hh.adjuster",
+    "c_hurt": "controller.animation.hh.hurt"
+   },
+   "scripts": {
+    "animate": [
+     {
+      "look": "query.property('hh:act') != 'air'"
+     },
+     "c_main",
+     "c_hurt"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.hh.basic"
+   ],
+   "spawn_egg": {
+    "base_color": "#F27A1E",
+    "overlay_color": "#1F9A8C"
+   }
+  }
+ }
+}

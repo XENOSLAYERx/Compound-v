@@ -1,0 +1,41 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "hh:subject_skeleton_wildtype",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/hh/entity/subject_skeleton_wildtype"
+   },
+   "geometry": {
+    "default": "geometry.hh.subject.skeleton_wildtype"
+   },
+   "animations": {
+    "idle": "animation.hh.skel.idle",
+    "walk": "animation.hh.npc.walk",
+    "attack": "animation.hh.skel.strike",
+    "look": "animation.hh.npc.look",
+    "c_gait": "controller.animation.hh.gait",
+    "c_strike": "controller.animation.hh.strike",
+    "more": "animation.hh.skel.extra"
+   },
+   "scripts": {
+    "animate": [
+     "look",
+     "c_gait",
+     "c_strike",
+     "more"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.hh.basic"
+   ],
+   "spawn_egg": {
+    "base_color": "#E2DDCC",
+    "overlay_color": "#A83A98"
+   }
+  }
+ }
+}

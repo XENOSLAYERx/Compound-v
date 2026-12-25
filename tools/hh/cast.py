@@ -158,78 +158,6 @@ def heroes():
         m.box(n + "Item", s * 6, 10.8, 0, 2, 1.4, 2, Mat(FL, glow=True))
     m.box("head", 0, 31.4, -3, 8, 2.4, 3, Mat("#ece7d8", fold=.5), inflate=.4, rot=(-14, 0, 0)); boots(m, BR, 1); out.append(m); return out
 
-AMBER, GOLD, MAG, TEAL, CORAL, CREAM = "#ffa62e", "#ffe08a", "#ff4aac", "#2ee8d0", "#ff7a60", "#ffe9d6"
-def mobface(eye, teeth="#e8e0c4", dark="#1c2014"):
-    return lambda c, o: (px(o, 1, 4, dark, 2, 1), px(o, 5, 4, dark, 2, 1), px(o, 2, 4, eye, 1, 1, True), px(o, 5, 4, eye, 1, 1, True), px(o, 1, 3, mix(o[2, 2, :3], [0, 0, 0], .4), 2, 1), px(o, 5, 3, mix(o[2, 2, :3], [0, 0, 0], .4), 2, 1), px(o, 2, 6, dark, 4, 1), px(o, 2, 6, teeth), px(o, 5, 6, teeth))
-def petal_mat(): return Mat(CORAL, chain(rows(0, 1, CREAM), on(("north", "south"), lambda c, o: px(o, c["w"] // 2, 1, "#ffb49e", 1, c["h"] - 1))), noise=.5)
-def zombies():
-    out = []
-    # Rootbound: huge banded bark arms, amber in the seams
-    m = skeleton(Model("subject.zombie_perennial", 1, (4, 4, 1.4)), sh=8, hip=11); Z, BK, AM, LG = Mat("#74a052"), Mat("#80542e", plate=True), Mat("#80542e", veins(AMBER, .13)), Mat("#3f5a7a")
-    m.box("body", 0, 11, 0, 10, 6, 6, Z); m.box("body", 0, 17, 0, 14, 8, 8, AM); m.box("body", 0, 23, 0, 15, 3, 9, BK); m.box("body", 0, 15.6, 0, 11, 2, 7, BK); m.bone("mane", (0, 26, 3), "body")
-    for x, L in ((-5, 5), (-1, 8), (3.4, 6)): m.box("mane", x, 25, 3, 2, L, 2, BK, rot=(24, 0, x * 5))
-    m.box("head", 0, 22, -5, 8, 8, 8, Z, faces={"north": Z.but(decal=mobface(AMBER))}); m.box("head", 0, 28, -5, 9, 3, 9, BK); m.box("head", 0, 21, -6.4, 9, 2, 6, BK); [m.box("head", s * 4.4, 30, -5, 2, 5, 2, BK, rot=(0, 0, s * 22)) for s in (-1, 1)]
-    for s, n in BOTH:
-        m.box(n + "Arm", s * 10, 15, 0, 6, 9, 6, AM); m.box(n + "Arm", s * 10.4, 22.4, 0, 8, 4, 8, BK); m.box(n + "Forearm", s * 10, 5, 0, 6, 10, 6, Z); m.box(n + "Forearm", s * 10, 10.6, 0, 7, 3, 7, BK); m.box(n + "Forearm", s * 10, 7, 0, 7, 3, 7, AM); m.box(n + "Forearm", s * 10, 2.4, 0, 8, 4.4, 8, BK)
-        m.box(n + "Leg", s * 3, 5, 0, 5, 6, 5, LG); m.box(n + "Shin", s * 3, 0, 0, 6, 5, 6, BK)
-    out.append(m)
-    # Marrow Split: half teal, half magenta, one crystal-plated arm, a second head
-    m = skeleton(Model("subject.zombie_wildtype", 1, (4, 3.5, 1.3))); F, MC, TC = Mat("#7a8aa0"), Mat("#a83a98", gems([MAG], .16), plate=True), Mat("#248f94", gems([TEAL], .16), plate=True)
-    split = on("north", lambda c, o: [px(o, 3 + (y // 2) % 2, y, MAG if y % 4 < 2 else TEAL, 1, 1, True) for y in range(12)]); m.box("body", 0, 12, 0, 8, 12, 4, F.but(decal=split)); m.box("body", -2.6, 20, 0, 5, 5, 6, MC); m.box("body", 2.6, 12, 0, 4, 4, 5, TC)
-    m.box("head", 0, 24, 0, 8, 8, 8, F, faces={"north": F.but(decal=chain(mobface(TEAL), lambda c, o: px(o, 5, 3, MAG, 2, 2, True)))}); m.box("head", 2.4, 31, 1, 3, 5, 3, MC, rot=(0, 0, 16)); m.box("head", -1.4, 31.4, 2, 2, 4, 2, TC, rot=(0, 0, -14)); m.bone("bud", (-6, 25, 0), "body"); m.box("bud", -7, 25, 0, 5, 5, 5, F, faces={"north": F.but(decal=lambda c, o: (px(o, 0, 2, "#1c1424", 2, 1), px(o, 3, 2, "#1c1424", 2, 1), px(o, 1, 2, MAG, 1, 1, True), px(o, 3, 2, MAG, 1, 1, True), px(o, 1, 4, "#1c1424", 3, 1)))})
-    m.box("rightArm", -7, 16, 0, 5, 8, 5, F); m.box("rightArm", -7.4, 19, 0, 7, 4, 7, MC); m.box("rightForearm", -7.6, 5, 0, 6, 11, 6, F); m.box("rightForearm", -7.6, 11, 0, 7.6, 3.4, 7.6, TC); m.box("rightForearm", -7.6, 7, 0, 7.6, 3.4, 7.6, MC); m.box("rightForearm", -7.6, 2, 0, 9, 4.4, 9, TC); m.box("rightForearm", -11, 11, 0, 2, 6, 2, MC, rot=(0, 0, 26))
-    m.box("leftArm", 6, 18, 0, 4, 6, 4, F); m.box("leftForearm", 6, 12, 0, 4, 6, 4, F)
-    for s, n in BOTH: m.box(n + "Leg", s * 2, 6, 0, 4, 6, 4, Mat("#4a3f78")); m.box(n + "Shin", s * 2, 0, 0, 4, 6, 4, F)
-    m.box("leftShin", 2, 0, 0, 4, 4, 4, TC, inflate=.4); out.append(m)
-    # Bloomed: green, slender, a coral flower collar
-    m = skeleton(Model("subject.zombie_daylily", 1, (4, 3.5, 1.4))); ST, DK, PT = Mat("#8cc45a"), Mat("#4f8a3e", plate=True), petal_mat()
-    m.box("body", 0, 12, 0, 8, 12, 4, ST.but(decal=chain(rows(8, 1, "#4f8a3e"), dots("north", CORAL, [(2, 3), (5, 5), (3, 7)])))); m.box("body", 0, 11.6, 0, 8, 2, 4, DK, inflate=.4); skirt(m, DK.but(decal=hem(3), plate=False, fold=.6), 6, .5); m.box("head", 0, 24, 0, 8, 8, 8, ST, faces={"north": ST.but(decal=mobface(CORAL, "#ffe9d6", "#24381a"))}); m.bone("ruff", (0, 24, 0), "head")
-    for i in range(8): b = f"petal{i}"; m.bone(b, (0, 24, 0), "ruff", rot=[0, i * 45, 0]); m.cube(b, (-2.5, 24, -5), (5, 8 if i % 2 else 7, 1), PT, rot=(80 if i in (0, 1, 7) else 52, 0, 0), pivot=(0, 24, -4))
-    for x in (-2, 0, 2): m.box("head", x, 32, 0, 1, 4 - abs(x) / 2, 1, ST); m.box("head", x, 35.6 - abs(x) / 2, 0, 2, 2, 2, Mat("#ffd84a", glow=True))
-    for s, n in BOTH: m.box(n + "Arm", s * 6, 18, 0, 4, 6, 4, ST); m.box(n + "Forearm", s * 6, 12, 0, 4, 6, 4, ST); m.box(n + "Forearm", s * 6, 14, 0, 4, 2, 4, DK, inflate=.35); m.box(n + "Forearm", s * 6, 11, 0, 5, 2, 5, PT); m.box(n + "Leg", s * 2, 6, 0, 4, 6, 4, ST); m.box(n + "Shin", s * 2, 0, 0, 4, 6, 4, ST); m.box(n + "Shin", s * 2, 0, 0, 4, 2, 4, DK, inflate=.35)
-    out.append(m); return out
-
-def quad(name, bounds=(3, 2.5, .8)):
-    m = Model(name, 1, bounds); m.bone("root", (0, 0, 0)).bone("body", (0, 9, 0), "root").bone("head", (0, 11, -6), "body").bone("jaw", (0, 9.5, -9), "head").bone("tail", (0, 11, 7), "body")
-    for n, x, z in (("legFR", -2, -4), ("legFL", 2, -4), ("legBR", -2, 5), ("legBL", 2, 5)): m.bone(n, (x, 8, z), "root").bone(n + "2", (x, 4, z), n)
-    return m
-def wolves():
-    out = []
-    def base(m, fur, mane, sock, eye):
-        m.box("body", 0, 6, 2, 6, 6, 10, fur); m.box("body", 0, 5.4, -4, 8, 7.4, 6, mane)
-        ef = lambda c, o: (px(o, 0, 2, "#1a1418", 2, 1), px(o, 4, 2, "#1a1418", 2, 1), px(o, 1, 2, eye, 1, 1, True), px(o, 4, 2, eye, 1, 1, True))
-        m.box("head", 0, 9, -8.5, 6, 6, 5, fur, faces={"north": fur.but(decal=ef)}); m.box("head", 0, 10, -12.5, 3, 2, 4, sock, faces={"north": sock.but(decal=lambda c, o: px(o, 1, 0, "#1a1418"))}); m.box("jaw", 0, 9, -12.2, 3, 1, 4, sock); [m.box("head", s * 2, 15, -7.6, 2, 3, 1, mane) for s in (-1, 1)]
-        for n, x, z in (("legFR", -2, -4), ("legFL", 2, -4), ("legBR", -2, 5), ("legBL", 2, 5)): m.box(n, x, 4, z, 2.6, 4, 2.8, fur); m.box(n + "2", x, 0, z, 2.6, 4, 2.6, sock)
-    BK = Mat("#80542e", plate=True); m = quad("subject.wolf_perennial", (4, 3, 1)); base(m, Mat("#a8895e"), Mat("#80542e", veins(AMBER, .12)), Mat("#5a3a22"), AMBER)   # Antlered: bark plates, amber mane
-    for i, z in enumerate((-2, 1.5, 5)): m.box("body", 0, 11.6, z, 7, 1.6, 3, BK, rot=(-8, 0, 0))
-    for s in (-1, 1): m.box("head", s * 2.6, 16, -7, 1.4, 6, 1.4, BK, rot=(0, 0, s * 26)); m.box("head", s * 6, 19.6, -7, 1.4, 4, 1.4, BK, rot=(0, 0, s * -18)); m.box("head", s * 4, 19, -8.4, 1.4, 1.4, 3, BK)
-    m.box("tail", 0, 10, 10.4, 3, 3, 7, Mat("#80542e", veins(AMBER, .16)), rot=(-22, 0, 0), pivot=(0, 11, 7)); out.append(m)
-    m = quad("subject.wolf_wildtype", (4, 3, 1)); MC, TC = Mat("#a83a98", gems([MAG], .2), plate=True), Mat("#248f94", gems([TEAL], .2), plate=True); base(m, Mat("#4a4470"), Mat("#5a4a8a"), Mat("#2e2a4a"), MAG); m.bone("tail2", (0, 11, 7), "body")   # Two-Tail: crystal ridge
-    for i, z in enumerate((-5, -2, 1, 4)): m.box("body", 0, 11.6, z, 2.4, (6, 7, 5, 4)[i], 2.4, MC if i % 2 else TC, rot=(-20, 0, 12 if i % 2 else -12))
-    m.box("tail", -1.6, 10, 11, 2.4, 2.4, 9, MC, rot=(-26, -18, 0), pivot=(0, 11, 7)); m.box("tail2", 1.6, 10, 11, 2.4, 2.4, 9, TC, rot=(-26, 18, 0), pivot=(0, 11, 7)); [m.box("legF" + a + "2", x, 1, -4, 3.6, 2, 3.6, M_) for a, x, M_ in (("R", -2, MC), ("L", 2, TC))]; out.append(m)
-    m = quad("subject.wolf_daylily", (4, 3, 1)); PT = petal_mat(); base(m, Mat("#f4dcc0"), Mat("#fbeedd"), Mat("#d89a78"), CORAL); m.bone("ruff", (0, 11.5, -6), "body")   # Petal Hound: flower collar and tail
-    for i in range(8): m.cube("ruff", (-2, 12.4, -6.6), (4, 6 if i % 2 else 5, 1), PT, rot=(14, 0, i * 45), pivot=(0, 11, -6))
-    m.box("tail", 0, 10.4, 10, 1.6, 1.6, 7, Mat("#8cc45a"), rot=(-24, 0, 0), pivot=(0, 11, 7)); [m.cube("tail", (-1.5, 13.4, 13), (3, 4, 1), PT, rot=(-50, 0, i * 90), pivot=(0, 13.6, 13.4)) for i in range(4)]; m.box("tail", 0, 12.6, 13.4, 2, 2, 2, Mat("#ffd84a", glow=True)); out.append(m); return out
-
-def bones_subjects():
-    out = []; B = Mat("#e2ddcc", noise=.6)
-    def base(m, eye):
-        sk = lambda c, o: (px(o, 1, 4, "#2a2424", 2, 2), px(o, 5, 4, "#2a2424", 2, 2), px(o, 2, 4, eye, 1, 1, True), px(o, 5, 4, eye, 1, 1, True), px(o, 3, 5, "#8a8474", 2, 1), px(o, 1, 7, "#2a2424", 6, 1), [px(o, x, 7, "#e2ddcc") for x in (2, 4, 6)])
-        m.box("head", 0, 24, 0, 8, 8, 8, B, faces={"north": B.but(decal=sk)}); m.box("body", 0, 12, 1, 2, 12, 2, B); m.box("body", 0, 12, 0, 6, 2, 3, B); m.box("body", 0, 22, 0, 8, 2, 4, B)
-        for y in (15, 18): m.box("body", 0, y, 0, 8, 2, 4, B.but(plate=True))
-        for s, n in BOTH: m.box(n + "Arm", s * 5, 18, 0, 2, 6, 2, B); m.box(n + "Forearm", s * 5, 12, 0, 2, 6, 2, B); m.box(n + "Leg", s * 2, 6, 0, 2, 6, 2, B); m.box(n + "Shin", s * 2, 0, 0, 2, 6, 2, B)
-    m = skeleton(Model("subject.skeleton_perennial", 1, (3, 3.5, 1.3)), sh=4); base(m, AMBER); RS = Mat("#e88a1c", gems([GOLD], .16), plate=True); m.bone("core", (0, 17.5, 0), "body")   # Resin Archer
-    m.box("core", 0, 14, -1, 5, 7, 4, RS); m.box("core", 0, 16, -2.6, 3, 3, 1.4, Mat("#fff0b8", glow=True)); m.box("head", 0, 30.4, 0, 8, 2, 8, RS, inflate=.6); m.box("head", 0, 32.4, 0, 2, 3, 6, RS); pads(m, RS, 4.4, 3, 4.4); m.box("leftForearm", 5, 13, 0, 4, 3, 4, RS); [m.box(n + "Shin", s * 2, 1, 0, 3.4, 3, 3.4, RS) for s, n in BOTH]
-    m.box("rightItem", -5, 9, -1, 1.6, 8, 1.6, RS); m.box("rightItem", -5, 16, 0, 1.6, 5, 1.6, RS, rot=(-28, 0, 0)); m.box("rightItem", -5, 5, 0, 1.6, 5, 1.6, RS, rot=(28, 0, 0)); out.append(m)
-    m = skeleton(Model("subject.skeleton_wildtype", 1, (3.5, 3.5, 1.3)), sh=4); base(m, MAG); MC, TC = Mat("#a83a98", gems([MAG], .2), plate=True), Mat("#248f94", gems([TEAL], .2), plate=True)   # Four-Hand
-    for s, n, M_ in ((-1, "right", MC), (1, "left", TC)): m.bone(n + "Arm2", (s * 4, 18, 1), "body").bone(n + "Forearm2", (s * 5, 13, 1), n + "Arm2"); m.box(n + "Arm2", s * 5, 13, 1, 3, 5, 3, M_); m.box(n + "Forearm2", s * 5, 7, 1, 3, 6, 3, M_); m.box(n + "Forearm2", s * 5, 4, 0, 1.6, 4, 1.6, M_); m.box("head", s * 3, 31, 0, 2, 6, 2, M_, rot=(0, 0, s * 20)); m.box(n + "Arm", s * 5.6, 21.6, 0, 4, 3, 4, M_)
-    m.box("body", 0, 12, 0, 7, 2, 4, MC, inflate=.3); out.append(m)
-    m = skeleton(Model("subject.skeleton_daylily", 1, (3, 3.5, 1.3)), sh=4); base(m, CORAL); G, PT = Mat("#5fa046", plate=True), petal_mat(); m.bone("ruff", (0, 32, 0), "head")   # Garland
-    for i in range(6): m.cube("ruff", (-2, 32, -4), (4, 5, 1), PT, rot=(56, i * 60, 0), pivot=(0, 32, 0))
-    m.box("head", 0, 31.6, 0, 4, 2, 4, Mat("#ffd84a", glow=True)); m.box("body", 0, 14, 0, 9, 1.4, 5, G); m.box("body", 0, 20, 0, 9, 1.4, 5, G); m.box("body", 0, 12, 0, 7, 2, 4, G, inflate=.3)
-    for s, n in BOTH: m.box(n + "Forearm", s * 5, 14, 0, 3, 1.4, 3, G); m.box(n + "Shin", s * 2, 3, 0, 3, 1.4, 3, G); m.box(n + "Arm", s * 5.6, 22, 0, 4, 2, 4, PT)
-    m.box("rightItem", -5, 6, -1, 1, 13, 1, G); m.box("rightItem", -5, 18, -1, 4, 3, 4, PT); m.box("rightItem", -5, 20, -1, 2, 2, 2, Mat("#ffd84a", glow=True)); out.append(m); return out
-
 def props():
     out = []; m = skeleton(Model("fx.afterimage", 1, (3, 3, 1.2))); G = Mat("#7fe8ff", on(SIDES, lambda c, o: [px(o, 0, y, "#d9fbff", c["w"], 1, False, 170) for y in range(0, c["h"], 2)]), noise=0, alpha=130)
     m.box("head", 0, 24, 0, 8, 8, 8, G); m.box("body", 0, 12, 0, 8, 12, 4, G)
@@ -244,4 +172,7 @@ def props():
     m.box("root", 0, 0, 0, 14, 2, 14, Mat("#4a5558", plate=True)); m.box("root", 0, 2, 0, 9, 2, 9, BR); [m.box("spring", 0, 4 + i * 1.5, 0, 6 - i % 2 * 2, 1, 6 - i % 2 * 2, Mat(STEEL)) for i in range(3)]
     m.box("body", 0, 8, 0, 10, 16, 6, CV.but(decal=on("north", lambda c, o: [px(o, 5 - r, 8 - r, col, r * 2, r * 2) for r, col in ((4, "#cf2f26"), (3, "#f6efdf"), (2, "#cf2f26"), (1, "#ffe08a"))]))); m.box("body", 0, 9, 0, 10, 2, 6, BR, inflate=.4); m.box("body", 0, 20, 0, 18, 3, 3, Mat("#a8703a")); m.box("head", 0, 25, 0, 8, 8, 8, CV, faces={"north": CV.but(decal=lambda c, o: (px(o, 1, 3, "#33283a", 2, 2), px(o, 5, 3, "#33283a", 2, 2), px(o, 2, 6, "#33283a", 4, 1)))}); m.box("head", 0, 33, 0, 4, 2, 4, BR); out.append(m); return out
 
-ALL = lambda: citizens() + heroes() + zombies() + wolves() + bones_subjects() + props()
+def ALL():
+    from . import mobs
+    from . import vehicles; vehicles.emit()
+    return citizens() + heroes() + mobs.zombies() + mobs.wolves() + mobs.skeletons() + props()

@@ -1,0 +1,28 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "hh:afterimage",
+   "materials": {
+    "default": "entity_alphablend"
+   },
+   "textures": {
+    "default": "textures/hh/entity/fx_afterimage"
+   },
+   "geometry": {
+    "default": "geometry.hh.fx.afterimage"
+   },
+   "animations": {
+    "main": "animation.hh.fx.afterimage"
+   },
+   "scripts": {
+    "animate": [
+     "main"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.hh.prop"
+   ]
+  }
+ }
+}

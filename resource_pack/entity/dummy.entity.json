@@ -1,0 +1,30 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "hh:dummy",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/hh/entity/dummy"
+   },
+   "geometry": {
+    "default": "geometry.hh.dummy"
+   },
+   "animations": {
+    "hit": "animation.hh.dummy.hit"
+   },
+   "scripts": {
+    "animate": []
+   },
+   "render_controllers": [
+    "controller.render.hh.basic"
+   ],
+   "spawn_egg": {
+    "base_color": "#EAD9AE",
+    "overlay_color": "#CF2F26"
+   }
+  }
+ }
+}

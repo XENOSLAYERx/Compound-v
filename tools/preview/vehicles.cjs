@@ -1,0 +1,6 @@
+const shot=require('./shot.cjs'),out=process.argv[2];
+const fn=async({w,h,items,cam})=>{const {r,s}=stage(w,h);const c=new THREE.PerspectiveCamera(26,w/h,1,4000);c.position.set(...cam);c.lookAt(0,-20,0);
+ const all=[];for(const it of items){const g=await J(`/resource_pack/models/entity/${it.m.replace(/\./g,'_')}.geo.json`),t=await loadTex(`/resource_pack/textures/hh/entity/${it.t||it.m.replace(/\./g,'_')}.png`),m=build(g,t);const q=new THREE.Group();q.add(m.root);q.rotation.y=Math.PI+(it.r||0);q.position.set(it.x,it.y||0,it.z||0);s.add(q);
+  m.root.traverse(o=>{if(o.isMesh)o.renderOrder=0});const gl=m.bones.glass;gl&&gl.traverse(o=>{if(o.isMesh){o.renderOrder=5;o.material=o.material.clone();o.material.depthWrite=false}})}r.render(s,c)};
+const V=(r)=>[{m:'vehicle.taxi',x:-150,y:60,r},{m:'vehicle.police',x:-30,y:60,r},{m:'vehicle.sedan',t:'vehicle_sedan_red',x:85,y:60,r},{m:'vehicle.suv',x:190,y:60,r},{m:'vehicle.van',x:-130,y:-40,r},{m:'vehicle.ambulance',x:20,y:-40,r},{m:'vehicle.sedan',t:'vehicle_sedan_blue',x:150,y:-40,r},{m:'vehicle.engine',x:-105,y:-150,r},{m:'vehicle.bus',x:110,y:-150,r}];
+shot([{w:1400,h:950,fn,arg:{w:1400,h:950,cam:[0,150,900],items:V(1.05)},out:out+'/veh_a.png'},{w:1400,h:950,fn,arg:{w:1400,h:950,cam:[0,150,900],items:V(3.9)},out:out+'/veh_b.png'}]);

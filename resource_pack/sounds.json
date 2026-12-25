@@ -1,0 +1,158 @@
+{
+ "entity_sounds": {
+  "entities": {
+   "hh:citizen": {
+    "events": {
+     "hurt": "game.player.hurt",
+     "death": "game.player.die"
+    },
+    "pitch": [
+     0.85,
+     1.15
+    ],
+    "volume": 0.8
+   },
+   "hh:runner": {
+    "events": {
+     "hurt": "game.player.hurt",
+     "death": "game.player.die"
+    },
+    "pitch": [
+     0.85,
+     1.15
+    ],
+    "volume": 0.8
+   },
+   "hh:halyard": {
+    "events": {
+     "hurt": "game.player.hurt",
+     "death": "game.player.die"
+    },
+    "pitch": [
+     0.85,
+     1.15
+    ],
+    "volume": 0.8
+   },
+   "hh:tungsten": {
+    "events": {
+     "hurt": "game.player.hurt",
+     "death": "game.player.die"
+    },
+    "pitch": [
+     0.85,
+     1.15
+    ],
+    "volume": 0.8
+   },
+   "hh:subject_zombie_perennial": {
+    "events": {
+     "hurt": "mob.zombie.hurt",
+     "death": "mob.zombie.death",
+     "ambient": "hh.subject.rootbound"
+    },
+    "pitch": [
+     0.85,
+     1
+    ],
+    "volume": 0.7
+   },
+   "hh:subject_zombie_wildtype": {
+    "events": {
+     "hurt": "mob.zombie.hurt",
+     "death": "mob.zombie.death",
+     "ambient": "hh.subject.split"
+    },
+    "pitch": [
+     0.85,
+     1
+    ],
+    "volume": 0.7
+   },
+   "hh:subject_zombie_daylily": {
+    "events": {
+     "hurt": "mob.zombie.hurt",
+     "death": "mob.zombie.death",
+     "ambient": "hh.subject.bloomed"
+    },
+    "pitch": [
+     0.85,
+     1
+    ],
+    "volume": 0.7
+   },
+   "hh:subject_wolf_perennial": {
+    "events": {
+     "hurt": "mob.wolf.hurt",
+     "death": "mob.wolf.death",
+     "ambient": "hh.subject.rootbound"
+    },
+    "pitch": [
+     1.2,
+     1.4
+    ],
+    "volume": 0.7
+   },
+   "hh:subject_wolf_wildtype": {
+    "events": {
+     "hurt": "mob.wolf.hurt",
+     "death": "mob.wolf.death",
+     "ambient": "hh.subject.split"
+    },
+    "pitch": [
+     1.2,
+     1.4
+    ],
+    "volume": 0.7
+   },
+   "hh:subject_wolf_daylily": {
+    "events": {
+     "hurt": "mob.wolf.hurt",
+     "death": "mob.wolf.death",
+     "ambient": "hh.subject.bloomed"
+    },
+    "pitch": [
+     1.2,
+     1.4
+    ],
+    "volume": 0.7
+   },
+   "hh:subject_skeleton_perennial": {
+    "events": {
+     "hurt": "mob.skeleton.hurt",
+     "death": "mob.skeleton.death",
+     "ambient": "hh.subject.rootbound"
+    },
+    "pitch": [
+     1.05,
+     1.2
+    ],
+    "volume": 0.7
+   },
+   "hh:subject_skeleton_wildtype": {
+    "events": {
+     "hurt": "mob.skeleton.hurt",
+     "death": "mob.skeleton.death",
+     "ambient": "hh.subject.split"
+    },
+    "pitch": [
+     1.05,
+     1.2
+    ],
+    "volume": 0.7
+   },
+   "hh:subject_skeleton_daylily": {
+    "events": {
+     "hurt": "mob.skeleton.hurt",
+     "death": "mob.skeleton.death",
+     "ambient": "hh.subject.bloomed"
+    },
+    "pitch": [
+     1.05,
+     1.2
+    ],
+    "volume": 0.7
+   }
+  }
+ }
+}

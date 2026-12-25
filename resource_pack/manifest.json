@@ -1,0 +1,35 @@
+{
+ "format_version": 2,
+ "header": {
+  "name": "HOTHOUSE (resources)",
+  "description": "Models, animations, particles, textures and sound for HOTHOUSE.",
+  "uuid": "d94a1f0b-27c5-4e8d-b6f2-1a7e8c3d5f14",
+  "version": [
+   0,
+   1,
+   0
+  ],
+  "min_engine_version": [
+   1,
+   26,
+   70
+  ]
+ },
+ "modules": [
+  {
+   "type": "resources",
+   "uuid": "4c8e2b7d-93f1-4a06-8d5c-e7b1f2a9c615",
+   "version": [
+    0,
+    1,
+    0
+   ]
+  }
+ ],
+ "metadata": {
+  "authors": [
+   "HOTHOUSE"
+  ],
+  "license": "All rights reserved"
+ }
+}

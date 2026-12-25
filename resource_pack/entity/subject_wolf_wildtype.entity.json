@@ -1,0 +1,41 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "hh:subject_wolf_wildtype",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/hh/entity/subject_wolf_wildtype"
+   },
+   "geometry": {
+    "default": "geometry.hh.subject.wolf_wildtype"
+   },
+   "animations": {
+    "idle": "animation.hh.wolf.idle",
+    "walk": "animation.hh.wolf.bound",
+    "attack": "animation.hh.wolf.bite",
+    "look": "animation.hh.npc.look",
+    "c_gait": "controller.animation.hh.gait",
+    "c_strike": "controller.animation.hh.strike",
+    "more": "animation.hh.wolf.tails"
+   },
+   "scripts": {
+    "animate": [
+     "look",
+     "c_gait",
+     "c_strike",
+     "more"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.hh.basic"
+   ],
+   "spawn_egg": {
+    "base_color": "#4A4470",
+    "overlay_color": "#2EE8D0"
+   }
+  }
+ }
+}

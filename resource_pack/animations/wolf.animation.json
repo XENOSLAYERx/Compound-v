@@ -453,10 +453,22 @@
   "animation.hh.wolf.ruff": {
    "bones": {
     "ruff": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 300 + 0) * 4",
+      0,
+      0
+     ],
      "scale": [
-      "1 + math.sin(query.anim_time * 180 + 0) * 0.09",
-      "1 + math.sin(query.anim_time * 180 + 0) * 0.09",
-      1
+      "1 + math.sin(query.anim_time * 540 + 0) * 0.08",
+      "1.04 + math.sin(query.anim_time * 630 + 40) * 0.14",
+      "1 + math.sin(query.anim_time * 540 + 90) * 0.08"
+     ]
+    },
+    "tail": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 300 + 0) * 10",
+      "0 + math.sin(query.anim_time * 420 + 0) * 12",
+      0
      ]
     }
    },

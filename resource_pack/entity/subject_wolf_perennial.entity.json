@@ -1,0 +1,39 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "hh:subject_wolf_perennial",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/hh/entity/subject_wolf_perennial"
+   },
+   "geometry": {
+    "default": "geometry.hh.subject.wolf_perennial"
+   },
+   "animations": {
+    "idle": "animation.hh.wolf.idle",
+    "walk": "animation.hh.wolf.trot",
+    "attack": "animation.hh.wolf.bite",
+    "look": "animation.hh.npc.look",
+    "c_gait": "controller.animation.hh.gait",
+    "c_strike": "controller.animation.hh.strike"
+   },
+   "scripts": {
+    "animate": [
+     "look",
+     "c_gait",
+     "c_strike"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.hh.basic"
+   ],
+   "spawn_egg": {
+    "base_color": "#A8895E",
+    "overlay_color": "#FFA62E"
+   }
+  }
+ }
+}

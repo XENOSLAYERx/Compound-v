@@ -102,12 +102,13 @@ def creatures():
     A("split.idle", 1.6, True, body=["math.random(-1, 1)", 8, S(225, 3, 0, -7)], rightArm=[S(225, 5, 0, 6), 0, 8], leftArm=["-30 + math.random(-6, 6)", 0, -14], leftForearm=[-60, 0, 0], head=[S(450, 3), S(225, 16), "math.random(-3, 3)"], bud=[S(337, 9), S(225, -24), S(450, 6)])
     A("split.walk", None, True, body=[10, G(14, 90), G(9, 0, -9)], rightArm=[G(12, 180, 24), 0, 8], rightForearm=[-14, 0, 0], leftArm=[G(50), 0, -10], leftForearm=[-50, 0, 0], rightLeg=[G(18), 0, 0], leftLeg=[G(46, 180), 0, 0], leftShin=[G(-26, 250, 26), 0, 0], hips=(None, [0, G(1.2), 0]), bud=[S(500, 10), S(300, 20), 0])
     A("split.attack", .8, rightArm={0: Z, .3: [70, 0, 40], .44: [-120, -46, 0], .8: Z}, body={0: Z, .3: [10, 58, 0], .44: [10, -62, 0], .8: Z}, bud=(None, None, {0: [1, 1, 1], .44: [1.35, 1.35, 1.35], .8: [1, 1, 1]}))
-    # Bloomed: sways, ruff breathes; opens wide to attack
-    ruff = {f"petal{i}": [S(120, 7, i * 45), 0, 0] for i in range(8)}
-    A("bloomed.idle", 3, True, body=[S(120, 3), 0, S(120, 5, 90)], head=[S(120, 5, 30), 0, S(120, 7, 60)], rightArm=[S(120, 9, 0, -8), 0, 12], leftArm=[S(120, 9, 120, -8), 0, -12], **ruff)
-    A("bloomed.walk", None, True, rightLeg=[G(30), 0, 0], leftLeg=[G(30, 180), 0, 0], rightShin=[G(-26, 70, 26), 0, 0], leftShin=[G(-26, 250, 26), 0, 0], body=[4, 0, G(8)], head=[0, 0, G(-10)], rightArm=[G(20, 90, -70), 0, 10], leftArm=[G(20, 270, -70), 0, -10])
-    A("bloomed.attack", .7, body={0: Z, .25: [-22, 0, 0], .36: [30, 0, 0], .7: Z}, rightArm={0: Z, .25: [-170, 0, 30], .36: [-60, 0, 0], .7: Z}, leftArm={0: Z, .25: [-170, 0, -30], .36: [-60, 0, 0], .7: Z}, **{f"petal{i}": {0: Z, .25: [-52, 0, 0], .36: [40, 0, 0], .7: Z} for i in range(8)})
-    A("bloomed.wither", 1.4, "hold_on_last_frame", body={0: Z, 1.4: [40, 0, 0]}, head={0: Z, 1.4: [60, 0, 0]}, rightArm={0: Z, 1.4: [-40, 0, 0]}, leftArm={0: Z, 1.4: [-40, 0, 0]}, root=(None, None, {0: [1, 1, 1], 1.4: [.86, .7, .86]}))
+    # Cinder: never still; the fire leads and the body follows
+    fire = dict(flame=([S(260, 5), 0, S(190, 5)], None, [S(520, .07, 0, 1), S(610, .16, 40, 1.05), S(520, .07, 90, 1)]), rightFlame=(None, None, [1, S(700, .22, 0, 1), S(560, .2, 60, 1)]), leftFlame=(None, None, [1, S(700, .22, 120, 1), S(560, .2, 200, 1)]))
+    A("bloomed.idle", 3, True, body=[S(240, 2), 0, S(120, 3, 90)], head=[S(120, 4, 30), S(240, 6), S(120, 4, 60)], rightArm=[S(240, 6, 0, -14), 0, 14], leftArm=[S(240, 6, 120, -14), 0, -14], rightForearm=[-30, 0, 0], leftForearm=[-30, 0, 0])
+    A("bloomed.fire", 6, True, **fire)
+    A("bloomed.walk", None, True, rightLeg=[G(34), 0, 0], leftLeg=[G(34, 180), 0, 0], rightShin=[G(-26, 70, 26), 0, 0], leftShin=[G(-26, 250, 26), 0, 0], body=[8, 0, G(5)], head=[-6, 0, G(-6)], rightArm=[G(20, 90, 24), 0, 16], leftArm=[G(20, 270, 24), 0, -16], rightForearm=[-24, 0, 0], leftForearm=[-24, 0, 0])
+    A("bloomed.attack", .7, body={0: Z, .25: [-22, 0, 0], .36: [30, 0, 0], .7: Z}, rightArm={0: Z, .25: [-170, 0, 30], .36: [-60, 0, 0], .7: Z}, leftArm={0: Z, .25: [-170, 0, -30], .36: [-60, 0, 0], .7: Z}, head={0: Z, .25: [20, 0, 0], .36: [-24, 0, 0], .7: Z})
+    A("bloomed.wither", 1.4, "hold_on_last_frame", body={0: Z, 1.4: [40, 0, 0]}, head={0: Z, 1.4: [60, 0, 0]}, rightArm={0: Z, 1.4: [-40, 0, 0]}, leftArm={0: Z, 1.4: [-40, 0, 0]}, flame=(None, None, {0: [1, 1, 1], .8: [.5, .2, .5], 1.4: [0, 0, 0]}), root=(None, None, {0: [1, 1, 1], 1.4: [.86, .7, .86]}))
     # wolves: three gaits
     def gait(n, f, amp, phases, bodyrot, lift):
         d = {}
@@ -118,13 +119,13 @@ def creatures():
     gait("wolf.prance", 46, 40, (0, 180, 90, 270), [G(3, 0, 0, 46), 0, G(5, 0, 0, 46)], 1)
     A("wolf.idle", 4, True, head=[S(90, 3), S(45, 12), 0], tail=[-16, S(270, 12), 0], body=(None, [0, S(90, .15), 0]), jaw=[S(720, 3, 0, 4), 0, 0])
     A("wolf.bite", .45, head={0: Z, .14: [-24, 0, 0], .22: [26, 0, 0], .45: Z}, jaw={0: Z, .14: [44, 0, 0], .22: [0, 0, 0], .45: Z}, body=(None, {0: Z, .14: [0, 0, 1.6], .22: [0, 0, -3.4], .45: Z}))
-    A("wolf.tails", 1.2, True, tail=[S(300, 12), S(300, 18, 0, -10), 0], tail2=[S(300, 12, 90), S(300, -18, 90, 10), 0]); A("wolf.ruff", 2, True, ruff=(None, None, [S(180, .09, 0, 1), S(180, .09, 0, 1), 1]))
+    A("wolf.tails", 1.2, True, tail=[S(300, 12), S(300, 18, 0, -10), 0], tail2=[S(300, 12, 90), S(300, -18, 90, 10), 0]); A("wolf.ruff", 2, True, ruff=([S(300, 4), 0, 0], None, [S(540, .08, 0, 1), S(630, .14, 40, 1.04), S(540, .08, 90, 1)]), tail=([S(300, 10), S(420, 12), 0], None, None))
     # skeletons
     A("skel.idle", 3, True, body=[S(120, 1.5), 0, S(60, 2)], rightArm=[S(120, 3), 0, 4], leftArm=[S(120, 3, 90), 0, -4], rightForearm=[-14, 0, 0], leftForearm=[-14, 0, 0], head=[0, 0, "math.random(-.6, .6)"])
     A("skel.aim", None, True, rightArm=["query.target_x_rotation - 90", "query.target_y_rotation - 6", 0], leftArm=["query.target_x_rotation - 88", "query.target_y_rotation + 34", 0], leftForearm=[S(720, 3, 0, -26), 0, 0], body=[0, 10, 0])
     A("skel.core", 1.2, True, core=(None, None, [S(300, .07, 0, 1), S(300, .07, 0, 1), S(300, .07, 0, 1)]))
     A("skel.extra", 1.4, True, rightArm2=[S(257, 16, 0, -40), 0, S(257, 8, 0, 26)], leftArm2=[S(257, 16, 130, -40), 0, S(257, -8, 0, -26)], rightForearm2=[S(514, 14, 0, -56), 0, 0], leftForearm2=[S(514, 14, 90, -56), 0, 0])
-    A("skel.crown", 2.6, True, ruff=([0, "query.anim_time * 138.46", 0], None, [S(138.46, .12, 0, 1), 1, S(138.46, .12, 0, 1)]))
+    A("skel.crown", 6, True, core=(None, None, [S(420, .05, 0, 1), S(420, .05, 0, 1), S(420, .05, 0, 1)]), **fire)
     A("skel.strike", .6, rightArm={0: Z, .2: [-150, 0, 20], .3: [-50, -20, 0], .6: Z}, leftArm={0: Z, .2: [-60, 0, -40], .3: [20, 0, -20], .6: Z}, body={0: Z, .2: [-12, 24, 0], .3: [22, -24, 0], .6: Z})
 
 def fx():
