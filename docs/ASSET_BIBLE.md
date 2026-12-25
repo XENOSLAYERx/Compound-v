@@ -8,8 +8,8 @@ sampled or copied, and no reference picture is stored in this repository.
 - One bold idea per character, readable as a silhouette from 20 blocks.
 - Powered characters are drawn like Minecraft superhero skins: standard blocky bodies, flat colour in soft two-pixel
   patches, and a costume made of big plain shapes (collar, belt, gloves, boots, one chest mark).
-- Each sap is a team: **Perennial** green and gold strong heroes with capes, **Wildtype** black and violet villains with
-  one magenta and one teal hand, **Daylily** fire in place of hair and hands.
+- Each serum is a team: **Compound X** green and gold strong heroes with capes, **Wild** black and violet villains with
+  one magenta and one teal hand, **Flash** fire in place of hair and hands.
 - No extras. The owner turned down antlers, crowns, staffs, tanks and hats: "this is good" was the plain version.
 - An animal or monster stays itself first. The zombie is a green zombie, the skeleton shows its bones.
 - Skeleton faces are approved as they are. Do not redraw them.
@@ -25,8 +25,10 @@ sampled or copied, and no reference picture is stored in this repository.
 | Animations | `tools/hh/anims.py` |
 | Blocks, signs, street furniture | `tools/hh/blocks.py`, `cityblocks.py` |
 | Buildings, laboratory, cities | `tools/hh/city.py`, `metro.py` |
-| Particles | `tools/hh/particles.py` |
-| Sounds | `tools/hh/sounds.py`, from oscillators and filtered noise |
+| Particles | `tools/hh/particles.py`, sprites in `fxart.py`, shared parts in `fxkit.py` |
+| Player poses, glowing hands, injectors | `tools/hh/poses.py`, `attach.py` |
+| Icons | `tools/hh/items.py` |
+| Sounds | `tools/hh/sounds.py` and `powersounds.py`, from oscillators and filtered noise |
 
 ## What was looked at
 Studied for proportion, colour and layout only. None of it was traced or shipped.
@@ -41,10 +43,10 @@ Studied for proportion, colour and layout only. None of it was traced or shipped
 ## Budgets
 | What | Now | Limit |
 |---|---|---|
-| Texture memory | 11 MB | 32 MB |
+| Texture memory | 24.9 MB | 32 MB |
 | Heaviest model (bus) | 696 faces | 1,000 |
 | Largest texture side | under 1,024 px | 1,024 px |
-| Add-on file | 2.3 MB | 10 MB |
+| Add-on file | 4.7 MB | 10 MB |
 
 ## Pictures in `docs/previews/`
 `cast`, `mobs`, `changed_people`, `skeletons`, `vehicles`, `city`, `cities`, `lab`. All come from `tools/preview/`, not the game.

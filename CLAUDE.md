@@ -4,7 +4,7 @@ Minecraft Bedrock add-on, mobile first. An original superpowered New York RPG.
 
 ## Setting (read this before writing any content)
 - The game is **HOTHOUSE**, an original world defined in `docs/WORLD_BIBLE.md`. Names, characters, costumes,
-  organisations, serums and story all come from that file.
+  organisations, serums and story all come from that file. The serum is called **Compound X** (with Wild and Flash versions).
 - `docs/brief/` holds the owner's original brief, unedited. Follow it for **systems, scope, quality bar and process**.
   Do not follow it for setting: do not add characters, logos, costumes, props, places or plots from *The Boys* or any
   other existing franchise, renamed or not.

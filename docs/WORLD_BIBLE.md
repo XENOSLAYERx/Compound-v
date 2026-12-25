@@ -19,28 +19,41 @@ The tone is dry, humane and uneasy: paperwork against miracles. The horror is ad
 | The Glasshouse | A rooftop growing room and laboratory |
 | Cutting | An illegal, unlicensed graft |
 
-## The three saps
-| Sap | Lasts | Look | Behaviour |
-|---|---|---|---|
-| **Perennial** | For good | Amber resin with a gold seed, in a brass ampoule | One power. Published odds by tier |
-| **Wildtype** | For good, unstable | Magenta and teal that never mix, in a wired jar | A power plus a mutation, good or bad |
-| **Daylily** | Four minutes | Coral petals in clear fluid, in a paper-capped vial | A power that wilts. Repeat doses bring *Wilt* |
+## Compound X
+What Halcyon refines from the lichen's sap. The growers still call the three strains Perennial, Wildtype and Daylily, and
+the files use those names; everyone else, and everything a player reads, says Compound X.
 
-## Five powers (Phase 1)
-| Power | Idea | Loop |
+| Serum | Lasts | Look | Behaviour |
+|---|---|---|---|
+| **Compound X** | For good | Amber resin with a gold seed, in a brass pistol injector | One power. Published odds by tier |
+| **Compound X Wild** | For good, unstable | Magenta and teal that never mix, in a caged twin chamber | A power plus a mutation, good or bad |
+| **Compound X Flash** | Four minutes | Coral, in a slim pen | A power that wilts. Repeat doses hurt more each time |
+
+## Twenty powers
+Each has a tap, a hold and a sneak move, and its own colours, motion and sounds.
+
+| Common | Rare | Epic and legendary |
 |---|---|---|
-| **Kiln** | Heat stored in ceramic-hard palms | Build heat, pour it out, vent before it cracks you |
-| **Express** | The body keeps a timetable | Chain dashes without stopping; momentum is damage |
-| **Mooring** | Pull on things as if roped to them | Catch, hold, throw one problem into another |
-| **Circuit** | Current looking for a way home | Tag targets, then close the loop through all of them |
-| **Piledriver** | Weight on demand | Light, light, heavy; or go up and come down |
+| Ice | Phasing | Gravity Control |
+| Fire | Duplication | Teleportation |
+| Super Speed | Shapeshifting | Heat Vision |
+| Super Strength | Lightning | Flight |
+| Metal Skin | Telekinesis | Energy Blast (legendary) |
+| Healing | Invisibility |  |
+| Force Field |  |  |
+| Sonic Scream |  |  |
+| Super Senses |  |  |
+
+## Bare hands
+Everybody can fight: a three-hit combo, a block that turns into a counter, a dodge and a throw.
 
 ## People of Phase 1
 - **Halyard**, Odalys Brandt. Adjuster, Harbor Division, former tug deckhand. Orange oilskin, rope harness, cork float
-  collar. Uses Mooring. Helps first and files later. Halcyon finds her expensive.
+  collar. Has Telekinesis. Helps first and files later. Halcyon finds her expensive.
 - **Tungsten**, Teodor Quill. Adjuster, Grid Division, former lighting salesman. Copper long coat, smoked-glass welding
-  collar, ribbed ceramic gloves. Uses Circuit. Superb in front of a camera. Checks your cover before your pulse.
-- **The Glazier.** Runs the Orchard Street Glasshouse. Heard, not met, in Phase 1.
+  collar, ribbed ceramic gloves. Has Lightning. Superb in front of a camera. Checks your cover before your pulse.
+- **The Glazier.** Runs the Orchard Street Glasshouse. Not in the game yet.
+- **Bindweed.** A loose crew of runners who rob shops for whoever pays. Moss hoods, knit masks, quick feet, quick to surrender.
 
 ## Place
 **Orchard Street, Lower East Side.** One block: a corner bodega, a laundromat under a walk-up tenement, a Halcyon branch
@@ -59,7 +72,7 @@ Every city meets the next across a river. Neighbours never share a style.
 | Neon | Shin-Akari, Hoshi Bay, Kiyotaka, Lumen Ward, Sakurazaka | Tile towers, neon |
 
 ## Subjects
-| | Perennial | Wildtype | Daylily |
+| | Compound X | Wild | Flash |
 |---|---|---|---|
 | Zombie | Bulwark | Breach | Cinder |
 | Wolf | Direhide | Splitback | Emberhound |

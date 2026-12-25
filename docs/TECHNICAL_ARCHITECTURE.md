@@ -21,12 +21,26 @@ experiments need switching on.
 | `plan.js` | Pure arithmetic: which city, street and building belongs where |
 | `world.js` | Places the city around players, laboratories, travel |
 | `people.js` | Citizens: walking, fear, knock-outs, police |
-| `captive.js` | Dragging, tables, cells, cars, using saps on people |
+| `captive.js` | Dragging, tables, cells, cars, using serums on people |
 | `subjects.js` | The 12 outcomes and what each does |
 | `traffic.js`, `signals.js` | Driving, moving and parked cars, lights |
+| `powers/index.js` | Buttons, energy, cooldowns and the display for all powers |
+| `powers/{beams,elements,body,mind,space}.js` | The twenty powers; `kit.js` is their toolbox, `fists.js` bare hands |
+| `saps.js` | Compound X on yourself: odds, scene, mutations, running out |
+| `fame.js` | Reputation, wanted level, Halcyon standing, credit, power levels |
+| `talk.js` | Names, tempers, hours of the day, lines |
+| `heroes.js` | Halyard and Tungsten |
+| `events.js` | Robbery, fire, runaway graft, emergency vehicles and crews |
+| `jobs.js`, `cinema.js` | Contracts; the arrival film |
+| `yard.js` | Training yard, effect theatre, developer desk, `/scriptevent hh:dev` |
 | `casebook.js` | Menus |
 
-`powers/`, `saps.js` and `menu.js` are drafts. The build leaves out anything `main.js` does not reach.
+The build leaves out anything `main.js` does not reach.
+
+## Effects
+`fxkit.py` turns short descriptions into particle files, `fxart.py` draws the sprites, `particles.py` holds the 306 effects.
+Every effect scales its count by the player's preset (`variable.q`). Each player also has an allowance of emitters per tick:
+18 on Low, 36 on Medium, 80 on High. Effects marked extra are dropped first.
 
 ## The endless city
 - A **tile** is 120 x 76 blocks: one avenue, one street, one block of buildings. A **city** is 8 x 10 tiles with a river on
@@ -43,4 +57,7 @@ experiments need switching on.
 - An unconscious person needs a low, wide touch box, otherwise a tap on the body misses.
 - Touches arrive as an interact event, or through the entity's own `hh:touch` event. Both lead to `touch()`, which ignores
   the second.
+- A particle's direction mode is `custom` or `derive_from_velocity`. Anything else is silently ignored.
+- A player whose movement is locked for a scene cannot get into a vehicle either.
+- Servers started side by side share `server.properties`, so `bds.py` starts them one after another.
 - Simulated players do not keep far chunks loaded, so tests add their own ticking area.
