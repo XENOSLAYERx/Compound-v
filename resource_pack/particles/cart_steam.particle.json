@@ -5,7 +5,7 @@
    "identifier": "hh:cart_steam",
    "basic_render_parameters": {
     "material": "particles_blend",
-    "texture": "textures/hh/particle/sheet"
+    "texture": "textures/hh/particle/city"
    }
   },
   "components": {
@@ -16,7 +16,7 @@
     "active_time": 0.05
    },
    "minecraft:emitter_rate_instant": {
-    "num_particles": "math.ceil(3 * variable.q)"
+    "num_particles": "math.ceil((3) * variable.q)"
    },
    "minecraft:emitter_shape_sphere": {
     "radius": 0.08,
@@ -42,28 +42,28 @@
    },
    "minecraft:particle_appearance_billboard": {
     "size": [
-     "math.lerp(0.08, 0.32, (variable.particle_age / variable.particle_lifetime))",
-     "math.lerp(0.08, 0.32, (variable.particle_age / variable.particle_lifetime))"
+     "math.lerp(0.1, 0.42, (variable.particle_age / variable.particle_lifetime))",
+     "math.lerp(0.1, 0.42, (variable.particle_age / variable.particle_lifetime))"
     ],
     "facing_camera_mode": "lookat_xyz",
     "uv": {
-     "texture_width": 256,
-     "texture_height": 256,
+     "texture_width": 512,
+     "texture_height": 512,
      "flipbook": {
       "base_UV": [
-       64,
-       32
+       0,
+       128
       ],
       "size_UV": [
-       32,
-       32
+       64,
+       64
       ],
       "step_UV": [
-       32,
+       64,
        0
       ],
       "frames_per_second": 8,
-      "max_frame": 4,
+      "max_frame": 8,
       "stretch_to_lifetime": true,
       "loop": false
      }
@@ -74,7 +74,7 @@
      1,
      1,
      1,
-     0.6
+     0.7
     ]
    }
   }

@@ -90,6 +90,32 @@
       "deals_damage": "no"
      }
     ]
+   },
+   "minecraft:interact": {
+    "interactions": [
+     {
+      "on_interact": {
+       "filters": {
+        "all_of": [
+         {
+          "test": "is_family",
+          "subject": "other",
+          "value": "player"
+         },
+         {
+          "test": "enum_property",
+          "subject": "self",
+          "domain": "hh:act",
+          "value": "surrender"
+         }
+        ]
+       },
+       "event": "hh:touch",
+       "target": "self"
+      },
+      "interact_text": "action.hh.decide"
+     }
+    ]
    }
   },
   "component_groups": {

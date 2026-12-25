@@ -1,5 +1,6 @@
 """Animation set. Times in seconds. Negative x swings a limb forward. Every action has anticipation, hit and recovery."""
 from .core import *
+from . import attach
 OUT = {}
 def K(d, smooth=True):
     if not isinstance(d, dict): return d
@@ -35,30 +36,7 @@ def player():
       rightArm={0: Z, .5: [-48, 0, -34], 1.2: [-12, 0, 74], 2.3: [16, 0, 92], 2.6: [-20, 0, 26], 3.2: Z}, leftArm={0: Z, .5: [-48, 0, 34], 1.2: [-12, 0, -74], 2.3: [16, 0, -92], 2.6: [-20, 0, -26], 3.2: Z},
       rightLeg={0: Z, .5: [-26, 0, 0], 1.2: [6, 0, 5], 2.3: [16, 0, 8], 2.6: [-30, 0, 0], 3.2: Z}, leftLeg={0: Z, .5: [14, 0, 0], 1.2: [2, 0, -5], 2.3: [6, 0, -8], 2.6: [22, 0, 0], 3.2: Z})
     A("player.wilt", 1.9, body={0: Z, .5: [16, 0, 4], 1.2: [34, 0, -4], 1.9: Z}, head={0: Z, .5: [26, 10, 0], 1.2: [46, -8, 0], 1.9: Z}, rightArm={0: Z, .7: [-34, 0, 10], 1.3: [-52, 0, 4], 1.9: Z}, leftArm={0: Z, .7: [10, 0, -8], 1.3: [-46, 0, -4], 1.9: Z}, rightLeg={0: Z, 1.2: [-34, 0, 0], 1.9: Z}, leftLeg={0: Z, 1.2: [24, 0, 0], 1.9: Z}, root=(None, {0: Z, 1.2: [0, -3, 0], 1.9: Z}))
-    # --- Kiln: both palms work a bellows, then pour ---
-    A("player.kiln_charge", .8, True, rightArm=[S(450, 5, 0, -44), S(450, 6, 90, -34), 8], leftArm=[S(450, 5, 0, -44), S(450, -6, 90, 34), -8], body=[S(450, 1.5, 0, 9), 0, 0], head=[-6, 0, 0], rightLeg=[8, 0, 4], leftLeg=[-14, 0, -4], root=(None, [0, -1, 0]))
-    A("player.kiln_beam", .4, True, rightArm=["query.target_x_rotation - 88 + math.random(-1.5, 1.5)", -14, 0], leftArm=["query.target_x_rotation - 88 + math.random(-1.5, 1.5)", 14, 0], body=[S(900, 1, 0, -7), 0, 0], rightLeg=[26, 0, 6], leftLeg=[-24, 0, -6], root=(None, [0, -1.6, S(1800, .25, 0, .8)]))
-    A("player.kiln_vent", 1.1, rightArm={0: [-88, -14, 0], .14: [42, 0, 38], .7: [30, 0, 30], 1.1: Z}, leftArm={0: [-88, 14, 0], .14: [42, 0, -38], .7: [30, 0, -30], 1.1: Z}, body={0: [-7, 0, 0], .16: [24, 0, 0], .7: [15, 0, 0], 1.1: Z}, head={0: Z, .16: [30, 0, 0], .5: [-24, 0, 0], 1.1: Z})
-    # --- Express: starting blocks, knife run, heel brake ---
-    A("player.express_set", .25, "hold_on_last_frame", body={0: Z, .16: [52, 0, 0], .25: [60, 0, 0]}, rightArm={0: Z, .25: [-30, 0, 6]}, leftArm={0: Z, .25: [62, 0, -8]}, rightLeg={0: Z, .25: [-62, 0, 0]}, leftLeg={0: Z, .25: [46, 0, 0]}, head={0: Z, .25: [-34, 0, 0]}, root=(None, {0: Z, .25: [0, -4, 2]}))
-    A("player.express_dash", .35, body={0: [60, 0, 0], .06: [38, 0, 0], .35: [30, 0, 0]}, rightArm={0: [-30, 0, 6], .07: [70, 0, 14], .35: [58, 0, 12]}, leftArm={0: [62, 0, -8], .07: [74, 0, -14], .35: [58, 0, -12]}, rightLeg={0: [-62, 0, 0], .06: [54, 0, 0], .16: [-60, 0, 0], .26: [54, 0, 0], .35: [-30, 0, 0]}, leftLeg={0: [46, 0, 0], .06: [-62, 0, 0], .16: [54, 0, 0], .26: [-60, 0, 0], .35: [30, 0, 0]}, head={0: [-34, 0, 0], .35: [-20, 0, 0]})
-    A("player.express_brake", .55, body={0: [30, 0, 0], .1: [-26, 24, 0], .32: [-16, 16, 0], .55: Z}, rightArm={0: [58, 0, 12], .1: [-40, 0, 66], .55: Z}, leftArm={0: [58, 0, -12], .1: [-24, 0, -74], .55: Z}, rightLeg={0: Z, .1: [-48, 0, 8], .34: [-34, 0, 6], .55: Z}, leftLeg={0: Z, .1: [22, 0, -8], .55: Z}, root=(None, {0: Z, .1: [0, -2.4, 1.5], .55: Z}))
-    # --- Mooring: a deckhand on a line ---
-    A("player.mooring_catch", .45, rightArm={0: Z, .1: [34, 0, 24], .2: [-98, 0, 0], .45: [-74, -10, 0]}, leftArm={0: Z, .2: [-40, 20, 0], .45: [-60, 26, 0]}, body={0: Z, .1: [0, 26, 0], .2: [6, -20, 0], .45: [-6, 0, 0]}, rightLeg={0: Z, .2: [-20, 0, 0], .45: [16, 0, 0]}, leftLeg={0: Z, .2: [22, 0, 0], .45: [-16, 0, 0]})
-    A("player.mooring_hold", 1.6, True, rightArm=["query.target_x_rotation - " + str(70) + " + math.sin(query.anim_time * 225) * 4", S(225, 5, 60, -12), 0], leftArm=["query.target_x_rotation - 48 + math.sin(query.anim_time * 225 + 90) * 6", 28, 0], body=[-7, S(225, 3), 0], rightLeg=[18, 0, 4], leftLeg=[-18, 0, -4], root=(None, [0, S(225, .3, 0, -.9), 0]))
-    A("player.mooring_throw", .55, body={0: [-7, 0, 0], .13: [-10, 48, 0], .24: [16, -42, 0], .55: Z}, rightArm={0: [-70, -12, 0], .13: [-86, 64, 0], .24: [-92, -36, 0], .36: [-60, -44, 0], .55: Z}, leftArm={0: [-48, 28, 0], .13: [-70, 60, 0], .24: [-50, -10, 0], .55: Z}, rightLeg={0: [18, 0, 0], .24: [-28, 0, 0], .55: Z}, leftLeg={0: [-18, 0, 0], .24: [26, 0, 0], .55: Z})
-    A("player.mooring_slam", .6, rightArm={0: [-70, -12, 0], .18: [-176, 0, 8], .28: [-30, 0, 0], .42: [-24, 0, 0], .6: Z}, leftArm={0: [-48, 28, 0], .18: [-170, 0, -8], .28: [-30, 0, 0], .42: [-24, 0, 0], .6: Z}, body={0: Z, .18: [-18, 0, 0], .28: [38, 0, 0], .42: [30, 0, 0], .6: Z}, root=(None, {0: Z, .18: [0, 1.6, 0], .28: [0, -2.4, 0], .6: Z}))
-    # --- Circuit: precise, fingertip, then a clap that closes the loop ---
-    A("player.circuit_tag", .32, rightArm={0: Z, .07: [-40, 34, 30], .13: [-96, -8, 0], .2: [-92, -6, 0], .32: Z}, body={0: Z, .07: [0, 14, 0], .13: [0, -16, 0], .32: Z}, head={0: Z, .13: [4, 8, 0], .32: Z})
-    A("player.circuit_charge", 1.0, True, rightArm=[S(360, 3, 0, -78), 0, "58 + math.random(-3, 3)"], leftArm=[S(360, 3, 90, -78), 0, "-58 + math.random(-3, 3)"], head=[S(360, 2, 0, -8), 0, 0], body=[-4, 0, 0], root=(None, [0, S(360, .4, 0, .6), 0]))
-    A("player.circuit_close", .7, rightArm={0: [-78, 0, 58], .08: [-70, 0, 78], .15: [-90, -34, 0], .4: [-86, -30, 0], .7: Z}, leftArm={0: [-78, 0, -58], .08: [-70, 0, -78], .15: [-90, 34, 0], .4: [-86, 30, 0], .7: Z}, body={0: [-4, 0, 0], .08: [-14, 0, 0], .15: [14, 0, 0], .7: Z}, head={0: Z, .15: [18, 0, 0], .3: [-12, 0, 0], .7: Z})
-    # --- Piledriver: weight, hips, follow-through ---
-    A("player.pile_jab_r", .3, rightArm={0: Z, .06: [38, 0, 16], .12: [-94, -14, 0], .18: [-90, -12, 0], .3: Z}, leftArm={0: Z, .12: [-52, 30, 0], .3: Z}, body={0: Z, .06: [0, 26, 0], .12: [6, -34, 0], .3: Z}, rightLeg={0: Z, .12: [20, 0, 0], .3: Z}, leftLeg={0: Z, .12: [-22, 0, 0], .3: Z})
-    A("player.pile_jab_l", .3, leftArm={0: Z, .06: [38, 0, -16], .12: [-94, 14, 0], .18: [-90, 12, 0], .3: Z}, rightArm={0: Z, .12: [-52, -30, 0], .3: Z}, body={0: Z, .06: [0, -26, 0], .12: [6, 34, 0], .3: Z}, leftLeg={0: Z, .12: [20, 0, 0], .3: Z}, rightLeg={0: Z, .12: [-22, 0, 0], .3: Z})
-    A("player.pile_hook", .62, rightArm={0: Z, .2: [52, 0, 48], .29: [-112, -40, 0], .4: [-138, -56, 0], .62: Z}, leftArm={0: Z, .2: [-60, 0, -10], .29: [26, 0, -26], .62: Z}, body={0: Z, .2: [18, 52, 0], .29: [-8, -52, 0], .4: [-12, -58, 0], .62: Z}, root=(None, {0: Z, .2: [0, -3, 0], .29: [0, 1.6, -2], .62: Z}), rightLeg={0: Z, .2: [-18, 0, 6], .29: [30, 0, 0], .62: Z}, leftLeg={0: Z, .2: [-30, 0, -6], .29: [-18, 0, 0], .62: Z})
-    A("player.pile_crouch", .5, True, body=[S(1440, .8, 0, 34), 0, 0], head=[-28, 0, 0], rightArm=[44, 0, 18], leftArm=[44, 0, -18], rightLeg=[-46, 0, 10], leftLeg=[-46, 0, -10], root=(None, [S(2880, .18), -4, 2]))
-    A("player.pile_leap", .5, "hold_on_last_frame", body={0: [34, 0, 0], .1: [-12, 0, 0], .5: [10, 0, 0]}, rightArm={0: [44, 0, 18], .1: [-172, 0, 10], .5: [-160, 0, 14]}, leftArm={0: [44, 0, -18], .1: [20, 0, -22], .5: [30, 0, -34]}, rightLeg={0: [-46, 0, 10], .1: [22, 0, 0], .5: [-56, 0, 0]}, leftLeg={0: [-46, 0, -10], .1: [30, 0, 0], .5: [24, 0, 0]})
-    A("player.pile_slam", .8, body={0: [10, 0, 0], .06: [58, 0, 0], .34: [54, 0, 0], .8: Z}, rightArm={0: [-160, 0, 0], .06: [-72, 0, 0], .34: [-70, 0, 0], .8: Z}, leftArm={0: [30, 0, -34], .06: [36, 0, -62], .34: [32, 0, -54], .8: Z}, rightLeg={0: Z, .06: [36, 0, 0], .34: [34, 0, 0], .8: Z}, leftLeg={0: Z, .06: [-78, 0, 0], .34: [-74, 0, 0], .8: Z}, root=(None, {0: Z, .06: [0, -6, 0], .34: [0, -5.6, 0], .8: Z}), head={0: Z, .06: [-20, 0, 0], .5: [-44, 0, 0], .8: Z})
+    from . import poses; poses.emit(A, S)
 
 def people():
     A("npc.look", None, True, head=["query.target_x_rotation", "query.target_y_rotation", 0])
@@ -132,6 +110,8 @@ def fx():
     A("fx.afterimage", .5, "hold_on_last_frame", root=(None, None, {0: [1, 1, 1], .5: [.55, 1, .1]}), body=[34, 0, 0], head=[-20, 0, 0], rightArm=[64, 0, 12], leftArm=[-56, 0, -8], leftForearm=[-70, 0, 0], rightForearm=[-30, 0, 0], rightLeg=[-58, 0, 0], rightShin=[44, 0, 0], leftLeg=[48, 0, 0], leftShin=[30, 0, 0])
     A("fx.rubble", 2.2, "hold_on_last_frame", **{f"slab{i}": ({0: [30, 0, 0], .08 + (i % 3) * .03: [-10, 0, 0], .3: Z, 1.5: Z, 2.2: [24, 0, 0]}, {0: [0, -9, 0], .08 + (i % 3) * .03: [0, 5, 0], .22 + (i % 3) * .03: [0, 0, 0], 1.5: Z, 2.2: [0, -12, 0]}) for i in range(12)})
     A("fx.cage", None, True, ring0=["query.life_time * 210", 0, 0], ring1=[90, "query.life_time * -260", 0], ring2=["query.life_time * 170", "query.life_time * 190", 45], root=(None, None, [S(400, .06, 0, 1), S(400, .06, 0, 1), S(400, .06, 0, 1)]))
+    A("fx.chunk", None, True, root=(["query.life_time * 34", "query.life_time * 52", "math.sin(query.life_time * 80) * 8"], None, ["math.min(1, .3 + query.life_time * 3)"] * 3))
+    A("fx.dome", None, True, root=([0, "query.life_time * 14", 0], None, ["math.min(1, .2 + query.life_time * 4) + math.sin(query.life_time * 300) * .012"] * 3))
     A("dummy.hit", .9, spring=(None, None, {0: [1, 1, 1], .06: [1.2, .7, 1.2], .2: [.92, 1.16, .92], .4: [1.05, .95, 1.05], .9: [1, 1, 1]}), body={0: Z, .07: [-24, 6, 0], .24: [16, -4, 0], .44: [-9, 0, 0], .66: [4, 0, 0], .9: Z}, head={0: Z, .1: [-26, 0, 10], .3: [18, 0, -6], .9: Z})
 
 CTRL = {}
@@ -183,7 +163,7 @@ def controllers():
     ctrl("aim", "idle", {"idle": dict(transitions=[{"aim": "query.has_target"}]), "aim": dict(animations=["aim"], transitions=[{"idle": "!query.has_target"}], blend_transition=.2)})
 
 def emit():
-    OUT.clear(); CTRL.clear(); player(); people(); creatures(); fx(); captives(); vehicles(); controllers()
+    OUT.clear(); CTRL.clear(); player(); people(); creatures(); fx(); captives(); vehicles(); attach.emit(A, S); controllers()
     groups = {}
     for k, v in OUT.items(): groups.setdefault(k.split(".")[2], {})[k] = v
     for g, a in groups.items(): write_json(RP / "animations" / f"{g}.animation.json", {"format_version": "1.8.0", "animations": a})

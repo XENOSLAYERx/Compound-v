@@ -1,0 +1,73 @@
+{
+ "format_version": "1.10.0",
+ "particle_effect": {
+  "description": {
+   "identifier": "hh:steel_lock",
+   "basic_render_parameters": {
+    "material": "particles_blend",
+    "texture": "textures/hh/particle/steel"
+   }
+  },
+  "components": {
+   "minecraft:emitter_initialization": {
+    "creation_expression": "variable.q = variable.q ?? 1;"
+   },
+   "minecraft:emitter_lifetime_once": {
+    "active_time": 0.05
+   },
+   "minecraft:emitter_rate_instant": {
+    "num_particles": "math.ceil((3) * variable.q)"
+   },
+   "minecraft:emitter_shape_box": {
+    "half_dimensions": [
+     0.35,
+     0.8,
+     0.3
+    ],
+    "direction": "outwards",
+    "offset": [
+     0,
+     0.95,
+     0
+    ]
+   },
+   "minecraft:particle_lifetime_expression": {
+    "max_lifetime": "math.random(0.12, 0.24)"
+   },
+   "minecraft:particle_initial_speed": 0,
+   "minecraft:particle_initial_spin": {
+    "rotation": "variable.particle_random_1 * 90",
+    "rotation_rate": 0
+   },
+   "minecraft:particle_appearance_billboard": {
+    "size": [
+     "math.random(0.3, 0.6)",
+     "math.random(0.3, 0.6)"
+    ],
+    "facing_camera_mode": "lookat_xyz",
+    "uv": {
+     "texture_width": 512,
+     "texture_height": 128,
+     "flipbook": {
+      "base_UV": [
+       256,
+       0
+      ],
+      "size_UV": [
+       64,
+       64
+      ],
+      "step_UV": [
+       64,
+       0
+      ],
+      "frames_per_second": 8,
+      "max_frame": 4,
+      "stretch_to_lifetime": true,
+      "loop": false
+     }
+    }
+   }
+  }
+ }
+}

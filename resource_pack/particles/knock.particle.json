@@ -5,7 +5,7 @@
    "identifier": "hh:knock",
    "basic_render_parameters": {
     "material": "particles_blend",
-    "texture": "textures/hh/particle/sheet"
+    "texture": "textures/hh/particle/city"
    }
   },
   "components": {
@@ -16,7 +16,7 @@
     "active_time": 0.05
    },
    "minecraft:emitter_rate_instant": {
-    "num_particles": "math.ceil(9 * variable.q)"
+    "num_particles": "math.ceil((9) * variable.q)"
    },
    "minecraft:emitter_shape_sphere": {
     "radius": 0.25,
@@ -46,20 +46,20 @@
    },
    "minecraft:particle_appearance_billboard": {
     "size": [
-     "0.22 * (1 - (variable.particle_age / variable.particle_lifetime) * 0.6)",
-     "0.22 * (1 - (variable.particle_age / variable.particle_lifetime) * 0.6)"
+     "math.lerp(0.24, 0.08, (variable.particle_age / variable.particle_lifetime))",
+     "math.lerp(0.24, 0.08, (variable.particle_age / variable.particle_lifetime))"
     ],
     "facing_camera_mode": "lookat_xyz",
     "uv": {
-     "texture_width": 256,
-     "texture_height": 256,
+     "texture_width": 512,
+     "texture_height": 512,
      "uv": [
-      192,
-      192
+      "0 + math.floor(variable.particle_random_4 * 1.99) * 64",
+      256
      ],
      "uv_size": [
-      32,
-      32
+      64,
+      64
      ]
     }
    }

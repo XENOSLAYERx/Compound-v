@@ -1167,6 +1167,40 @@
     }
    },
    "loop": true
+  },
+  "animation.hh.fx.chunk": {
+   "bones": {
+    "root": {
+     "rotation": [
+      "query.life_time * 34",
+      "query.life_time * 52",
+      "math.sin(query.life_time * 80) * 8"
+     ],
+     "scale": [
+      "math.min(1, 0.3 + query.life_time * 3)",
+      "math.min(1, 0.3 + query.life_time * 3)",
+      "math.min(1, 0.3 + query.life_time * 3)"
+     ]
+    }
+   },
+   "loop": true
+  },
+  "animation.hh.fx.dome": {
+   "bones": {
+    "root": {
+     "rotation": [
+      0,
+      "query.life_time * 14",
+      0
+     ],
+     "scale": [
+      "math.min(1, 0.2 + query.life_time * 4) + math.sin(query.life_time * 300) * 0.012",
+      "math.min(1, 0.2 + query.life_time * 4) + math.sin(query.life_time * 300) * 0.012",
+      "math.min(1, 0.2 + query.life_time * 4) + math.sin(query.life_time * 300) * 0.012"
+     ]
+    }
+   },
+   "loop": true
   }
  }
 }

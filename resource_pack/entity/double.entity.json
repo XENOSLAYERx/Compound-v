@@ -1,0 +1,39 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "hh:double",
+   "materials": {
+    "default": "entity_alphablend"
+   },
+   "textures": {
+    "t0": "textures/hh/entity/fx_ghost_gold",
+    "t1": "textures/hh/entity/fx_ghost_veil",
+    "t2": "textures/hh/entity/fx_ghost_pink",
+    "t3": "textures/hh/entity/fx_ghost_blue",
+    "t4": "textures/hh/entity/fx_ghost_phase"
+   },
+   "geometry": {
+    "default": "geometry.hh.fx.afterimage"
+   },
+   "animations": {
+    "idle": "animation.hh.npc.idle",
+    "walk": "animation.hh.npc.run",
+    "attack": "animation.hh.npc.punch",
+    "look": "animation.hh.npc.look",
+    "c_gait": "controller.animation.hh.gait",
+    "c_strike": "controller.animation.hh.strike"
+   },
+   "scripts": {
+    "animate": [
+     "look",
+     "c_gait",
+     "c_strike"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.hh.ghost"
+   ]
+  }
+ }
+}

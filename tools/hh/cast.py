@@ -162,9 +162,24 @@ def heroes():
     m.box("head", 0, 31.4, -3, 8, 2.4, 3, Mat("#ece7d8", fold=.5), inflate=.4, rot=(-14, 0, 0)); boots(m, BR, 1); out.append(m); return out
 
 def props():
-    out = []; m = skeleton(Model("fx.afterimage", 1, (3, 3, 1.2))); G = Mat("#7fe8ff", on(SIDES, lambda c, o: [px(o, 0, y, "#d9fbff", c["w"], 1, False, 170) for y in range(0, c["h"], 2)]), noise=0, alpha=130)
-    m.box("head", 0, 24, 0, 8, 8, 8, G); m.box("body", 0, 12, 0, 8, 12, 4, G)
+    out = []; m = skeleton(Model("fx.afterimage", 1, (3, 3, 1.2))); edge = on(SIDES, lambda c, o: [px(o, 0, 0, "#ffffff", c["w"], 1), px(o, 0, 0, "#e4e4e4", 1, c["h"]), px(o, c["w"] - 1, 0, "#6c6c6c", 1, c["h"])]); G = Mat("#a8a8a8", edge, noise=.9, alpha=200)
+    m.box("head", 0, 24, 0, 8, 8, 8, G, faces={"north": G.but(decal=lambda c, o: (edge(c, o), px(o, 1, 4, "#ffffff", 2, 1), px(o, 5, 4, "#ffffff", 2, 1), px(o, 3, 6, "#6c6c6c", 2, 1)))}); m.box("body", 0, 12, 0, 8, 12, 4, G)
     for s, n in BOTH: m.box(n + "Arm", s * 6, 18, 0, 4, 6, 4, G); m.box(n + "Forearm", s * 6, 12, 0, 4, 6, 4, G); m.box(n + "Leg", s * 2, 6, 0, 4, 6, 4, G); m.box(n + "Shin", s * 2, 0, 0, 4, 6, 4, G)
+    # a lump of street: asphalt on top, dirt below, a pipe sticking out
+    out.append(m); m = Model("fx.chunk", 1, (2, 2, .6)); m.bone("root", (0, 8, 0)); AS, DI, RB = Mat("#5a5d68", noise=1.4), Mat("#7a5a3c", noise=1.5), Mat("#9aa2aa", plate=True)
+    m.box("root", 0, 11, 0, 16, 5, 16, AS.but(decal=on("up", lambda c, o: px(o, 6, 0, "#f2cf3a", 3, 16)))); m.box("root", 1, 5, -1, 13, 6, 12, DI); m.box("root", -1, 1, 1, 8, 4, 8, DI.but(base="#66492f")); m.box("root", 7, 7, 3, 5, 6, 7, AS); m.box("root", -7, 8, -4, 4, 5, 6, DI); m.cube("root", (-11, 6, 4), (22, 2, 2), RB, rot=(0, 24, 8), pivot=(0, 7, 5))
+    # a dome of hexagon plates, 2.5 blocks in radius
+    def hexes(c, o):
+        h, w = o.shape[:2]; y, x = np.mgrid[0:h, 0:w]; best = np.full((h, w), 9e9); snd = best.copy()
+        for j in range(-1, h // 9 + 2):
+            for i in range(-1, w // 10 + 2):
+                d = np.hypot(x + .5 - (i * 10 + 5 * (j % 2)), (y + .5 - j * 9) * 1.02); snd = np.where(d < best, best, np.minimum(snd, d)); best = np.minimum(best, d)
+        line = snd - best < 1.25; o[..., :3] = np.where(line[..., None], hexc("#d6fff0"), o[..., :3]); o[..., 3] = np.where(line, 215, 62)
+    out.append(m); m = Model("fx.dome", 1, (6, 6, 1)); m.bone("root", (0, 0, 0)); H = Mat("#4ff0c0", hexes, noise=.6, alpha=70)
+    for ring, (lat, n) in enumerate(((0, 14), (28, 14), (56, 9), (80, 4))):
+        for i in range(n):
+            a = i * 360 / n; nx = 40 * math.cos(math.radians(lat)) if lat < 80 else 11; w = round(2 * math.pi * 40 * math.cos(math.radians(max(0, lat - 13))) / n) + 1; b = f"p{ring}_{i}"; m.bone(b, (0, 0, 0), "root", rot=[0, a, 0])
+            m.cube(b, (-w / 2, -10 if lat else -4, -40), (w, 20 if lat else 15, 0), H, rot=(-lat, 0, 0), pivot=(0, 0, 0))
     out.append(m); m = Model("fx.rubble", 1, (9, 3, .6)); m.bone("root", (0, 0, 0)); A = Mat("#5a5d68", noise=1.2)
     for i in range(12):
         a = math.radians(i * 30); r = 22 + (i % 3) * 5; b = f"slab{i}"; x, z = math.sin(a) * r, -math.cos(a) * r; m.bone(b, (x, 0, z), "root", rot=[0, i * 30, 0]); w = 9 + i % 4 * 2; m.cube(b, (x - w / 2, -9, z - 2), (w, 11 + (i * 5) % 7, 4), A if i % 4 else A.but(decal=rect("up", "#f2cf3a", 2, 0, 2, 4)), rot=(-24 - (i % 3) * 7, 0, (i % 2) * 10 - 5), pivot=(x, 0, z))

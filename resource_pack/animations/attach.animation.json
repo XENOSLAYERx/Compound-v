@@ -1,0 +1,218 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.hh.attach.power": {
+   "bones": {
+    "hh_fp": {
+     "rotation": [
+      0,
+      "query.main_hand_item_use_duration > 0 ? math.random(-0.25, 0.25) : 0",
+      0
+     ],
+     "position": [
+      "0",
+      "(query.main_hand_item_use_duration > 0 ? -3 : 0) + math.sin(query.life_time * 110) * 0.25",
+      "query.main_hand_item_use_duration > 0 ? math.random(-0.12, 0.12) : 0"
+     ],
+     "scale": [
+      "c.is_first_person ? 1 : 0",
+      "c.is_first_person ? 1 : 0",
+      "c.is_first_person ? 1 : 0"
+     ]
+    },
+    "hh_eyes": {
+     "scale": [
+      "c.is_first_person ? 0 : 1",
+      "c.is_first_person ? 0 : 1",
+      "c.is_first_person ? 0 : 1"
+     ]
+    },
+    "hh_right0": {
+     "scale": [
+      "(math.mod(math.floor(query.life_time * 11), 3) == 0) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0",
+      "(math.mod(math.floor(query.life_time * 11), 3) == 0) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0",
+      "(math.mod(math.floor(query.life_time * 11), 3) == 0) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0"
+     ]
+    },
+    "hh_right1": {
+     "scale": [
+      "(math.mod(math.floor(query.life_time * 11), 3) == 1) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0",
+      "(math.mod(math.floor(query.life_time * 11), 3) == 1) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0",
+      "(math.mod(math.floor(query.life_time * 11), 3) == 1) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0"
+     ]
+    },
+    "hh_right2": {
+     "scale": [
+      "(math.mod(math.floor(query.life_time * 11), 3) == 2) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0",
+      "(math.mod(math.floor(query.life_time * 11), 3) == 2) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0",
+      "(math.mod(math.floor(query.life_time * 11), 3) == 2) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0"
+     ]
+    },
+    "hh_left0": {
+     "scale": [
+      "(math.mod(math.floor(query.life_time * 11), 3) == 0 && !c.is_first_person) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0",
+      "(math.mod(math.floor(query.life_time * 11), 3) == 0 && !c.is_first_person) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0",
+      "(math.mod(math.floor(query.life_time * 11), 3) == 0 && !c.is_first_person) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0"
+     ]
+    },
+    "hh_left1": {
+     "scale": [
+      "(math.mod(math.floor(query.life_time * 11), 3) == 1 && !c.is_first_person) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0",
+      "(math.mod(math.floor(query.life_time * 11), 3) == 1 && !c.is_first_person) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0",
+      "(math.mod(math.floor(query.life_time * 11), 3) == 1 && !c.is_first_person) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0"
+     ]
+    },
+    "hh_left2": {
+     "scale": [
+      "(math.mod(math.floor(query.life_time * 11), 3) == 2 && !c.is_first_person) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0",
+      "(math.mod(math.floor(query.life_time * 11), 3) == 2 && !c.is_first_person) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0",
+      "(math.mod(math.floor(query.life_time * 11), 3) == 2 && !c.is_first_person) ? ((query.main_hand_item_use_duration > 0) ? 1.16 : 1) : 0"
+     ]
+    }
+   },
+   "loop": true
+  },
+  "animation.hh.attach.plates": {
+   "bones": {
+    "hh_full_body": {
+     "scale": [
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0",
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0",
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0"
+     ]
+    },
+    "hh_full_head": {
+     "scale": [
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0",
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0",
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0"
+     ]
+    },
+    "hh_full_rightArm": {
+     "scale": [
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0",
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0",
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0"
+     ]
+    },
+    "hh_full_leftArm": {
+     "scale": [
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0",
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0",
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0"
+     ]
+    },
+    "hh_full_rightLeg": {
+     "scale": [
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0",
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0",
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0"
+     ]
+    },
+    "hh_full_leftLeg": {
+     "scale": [
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0",
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0",
+      "(query.main_hand_item_use_duration > 0 && !c.is_first_person) ? 1 : 0"
+     ]
+    }
+   },
+   "loop": true
+  },
+  "animation.hh.attach.form": {
+   "bones": {
+    "hh_fp": {
+     "rotation": [
+      0,
+      "query.main_hand_item_use_duration > 0 ? math.random(-0.25, 0.25) : 0",
+      0
+     ],
+     "position": [
+      "0",
+      "(query.main_hand_item_use_duration > 0 ? -3 : 0) + math.sin(query.life_time * 110) * 0.25",
+      "query.main_hand_item_use_duration > 0 ? math.random(-0.12, 0.12) : 0"
+     ],
+     "scale": [
+      "c.is_first_person ? 1 : 0",
+      "c.is_first_person ? 1 : 0",
+      "c.is_first_person ? 1 : 0"
+     ]
+    },
+    "hh_full_body": {
+     "scale": [
+      "c.is_first_person ? 0 : 1",
+      "c.is_first_person ? 0 : 1",
+      "c.is_first_person ? 0 : 1"
+     ]
+    },
+    "hh_full_head": {
+     "scale": [
+      "c.is_first_person ? 0 : 1",
+      "c.is_first_person ? 0 : 1",
+      "c.is_first_person ? 0 : 1"
+     ]
+    },
+    "hh_full_rightArm": {
+     "scale": [
+      "c.is_first_person ? 0 : 1",
+      "c.is_first_person ? 0 : 1",
+      "c.is_first_person ? 0 : 1"
+     ]
+    },
+    "hh_full_leftArm": {
+     "scale": [
+      "c.is_first_person ? 0 : 1",
+      "c.is_first_person ? 0 : 1",
+      "c.is_first_person ? 0 : 1"
+     ]
+    },
+    "hh_full_rightLeg": {
+     "scale": [
+      "c.is_first_person ? 0 : 1",
+      "c.is_first_person ? 0 : 1",
+      "c.is_first_person ? 0 : 1"
+     ]
+    },
+    "hh_full_leftLeg": {
+     "scale": [
+      "c.is_first_person ? 0 : 1",
+      "c.is_first_person ? 0 : 1",
+      "c.is_first_person ? 0 : 1"
+     ]
+    }
+   },
+   "loop": true
+  },
+  "animation.hh.attach.injector": {
+   "bones": {
+    "hh_kit": {
+     "rotation": [
+      "c.is_first_person ? -20 : 0",
+      0,
+      0
+     ],
+     "position": [
+      0,
+      "0 + math.sin(query.anim_time * 110 + 0) * 0.15",
+      0
+     ]
+    },
+    "hh_fill": {
+     "scale": [
+      "1 + math.sin(query.anim_time * 200 + 0) * 0.03",
+      "1 + math.sin(query.anim_time * 260 + 0) * 0.05",
+      1
+     ]
+    },
+    "hh_plunge": {
+     "position": [
+      0,
+      0,
+      "query.main_hand_item_use_duration > 0 ? 0 : 1.6"
+     ]
+    }
+   },
+   "loop": true
+  }
+ }
+}

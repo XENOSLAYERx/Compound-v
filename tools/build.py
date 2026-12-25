@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hh import anims, blocks, cast, metro, core, entities, items, pack, particles, sounds
 import shutil
 fast = "--fast" in sys.argv and (core.RP / "sounds" / "sound_definitions.json").exists(); t = time.time()
-for p, ds in ((core.RP, ["models", "animations", "animation_controllers", "entity", "render_controllers", "textures/hh"]), (core.BP, ["entities", "blocks", "items", "loot_tables", "structures", "scripts"])):
+for p, ds in ((core.RP, ["models", "animations", "animation_controllers", "entity", "attachables", "render_controllers", "textures/hh"]), (core.BP, ["entities", "blocks", "items", "loot_tables", "structures", "scripts"])):
     for d in ds: shutil.rmtree(p / d, ignore_errors=True)
 def step(n, fn): r = fn(); print(f"{n:<12}{r}")
 step("models", lambda: len([m.emit() for m in cast.ALL()])); step("animations", lambda: len(anims.emit()))

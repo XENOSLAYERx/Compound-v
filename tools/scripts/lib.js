@@ -22,7 +22,10 @@ export function hand(p, side = 1, forward = 0.7) {
   return add(add(add(p.getHeadLocation(), v3(0, -0.35, 0)), r, 0.32 * side), d, forward);
 }
 export const alive = (e) => { try { return !!e && e.isValid; } catch { return false; } };
-export const attempt = (fn, fallback) => { try { return fn(); } catch { return fallback; } };
+/** Runs something that may fail because the world moved on (somebody left, a chunk unloaded). A mistake in the code is still written to the log, once. */
+export const attempt = (fn, fallback) => { try { return fn(); } catch (e) { fault(e); return fallback; } };
+const faults = new Set();
+export function fault(e) { if (!(e instanceof TypeError || e instanceof ReferenceError)) return; const t = `${e} ${String(e.stack ?? "").split("\n").slice(0, 3).join(" < ").trim()}`; if (faults.size < 40 && !faults.has(t)) { faults.add(t); console.warn("HH FAULT " + t); } }
 
 // ---- settings ----------------------------------------------------------------------------------------------------
 /** q scales particle counts inside each effect; budget caps emitters per tick; far is the draw distance in blocks. */
@@ -59,8 +62,8 @@ const near = (dim, at, r) => dim.getPlayers({ location: at, maxDistance: r });
 
 // ---- effects -----------------------------------------------------------------------------------------------------
 const spent = new Map();
-export const stats = { emitters: 0, dropped: 0, last: 0, lastDropped: 0 };
-system.runInterval(() => { stats.last = stats.emitters; stats.lastDropped = stats.dropped; stats.emitters = stats.dropped = 0; spent.clear(); }, 1);
+export const stats = { emitters: 0, dropped: 0, last: 0, lastDropped: 0, total: 0, peak: 0 };
+system.runInterval(() => { stats.last = stats.emitters; stats.total += stats.emitters; stats.peak = Math.max(stats.peak, stats.emitters); stats.lastDropped = stats.dropped; stats.emitters = stats.dropped = 0; spent.clear(); }, 1);
 /** Spawns an effect for each nearby player at that player's own quality. `extra` effects are the first to be dropped. */
 export function fx(dim, id, at, vars = {}, extra = false) {
   for (const p of near(dim, at, 64)) {
@@ -70,14 +73,14 @@ export function fx(dim, id, at, vars = {}, extra = false) {
     const m = new MolangVariableMap();
     m.setFloat("variable.q", Q.q);
     for (const k in vars) m.setFloat("variable." + k, vars[k]);
-    try { p.spawnParticle("hh:" + id, at, m); } catch { continue; }
+    try { p.spawnParticle("hh:" + id, at, m); } catch (e) { fault(e); continue; }
     spent.set(p.id, used + 1); stats.emitters++;
   }
 }
-const FLASHES = new Set(["circuit_flash", "shutter", "perennial_burst", "wildtype_burst", "daylily_burst"]);
+const FLASHES = new Set(["volt_flash", "volt_pillar", "nova_white", "tele_flash", "might_flash", "flame_flash", "rift_flash", "veil_flash", "shutter", "wildtype_shock"]);
 export const dir = (d) => ({ dx: d.x, dy: d.y, dz: d.z });
 /** A single stretched quad from a to b. */
-export function line(dim, id, a, b, vars = {}) { const d = sub(b, a), l = len(d); if (l > 0.2) fx(dim, id, a, { ...dir(norm(d)), len: l, ...vars }); }
+export function line(dim, id, a, b, vars = {}, extra = false) { const d = sub(b, a), l = len(d); if (l > 0.2) fx(dim, id, a, { ...dir(norm(d)), len: l, ...vars }, extra); }
 export const sound = (dim, id, at, pitch = 1, volume = 1) => attempt(() => dim.playSound("hh." + id, at, { pitch, volume }));
 export const ding = (p, id, pitch = 1, volume = 1) => attempt(() => p.playSound("hh." + id, { pitch, volume }));
 export function shake(dim, at, power, secs = 0.25, r = 14) {

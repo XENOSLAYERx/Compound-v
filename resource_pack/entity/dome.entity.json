@@ -1,0 +1,28 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "hh:dome",
+   "materials": {
+    "default": "entity_alphablend"
+   },
+   "textures": {
+    "default": "textures/hh/entity/fx_dome"
+   },
+   "geometry": {
+    "default": "geometry.hh.fx.dome"
+   },
+   "animations": {
+    "main": "animation.hh.fx.dome"
+   },
+   "scripts": {
+    "animate": [
+     "main"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.hh.prop"
+   ]
+  }
+ }
+}

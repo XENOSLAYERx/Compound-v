@@ -1,230 +1,358 @@
-"""Particle sheet (256x256, 32px cells) and effect definitions. No sprite is shared between two powers."""
-import math
-from .core import *
-C = 32; COLS = 8
-CELLS = {}
-def cell(name, frames=1):
-    def d(fn):
-        CELLS[name] = (sum(f for _, f, _ in ORDER), frames); ORDER.append((name, frames, fn)); return fn
-    return d
-ORDER = []
-yy, xx = np.mgrid[0:C, 0:C] + .5
-cx, cy = xx - C / 2, yy - C / 2
-rr, th = np.hypot(cx, cy) / (C / 2), np.arctan2(cy, cx)
-def lay(mask, *stops):
-    """Quantised colour bands from a 0..1 mask; reads as pixel art instead of a blurry blob."""
-    o = np.zeros((C, C, 4)); m = np.clip(mask, 0, 1)
-    for lo, col, a in stops:
-        q = m > lo; o[q, :3] = hexc(col); o[q, 3] = a
-    return o
-def nz(cellsize, key): return value_noise(C, C, cellsize, ("p", key))
+"""Effect definitions. Each power has its own staged set: gather, charge, release, trail, contact, ground, aftermath, shutdown.
+Variables a script can pass: d (direction), len, rad (radius), k (strength 0..1), size, r g b, q (quality)."""
+from .fxkit import *
+from . import fxart
+K, RAD, LEN = "variable.k", "variable.rad", "variable.len"
+flash = lambda c, a=1: ramp_t((0, c, a), (.4, c, a * .7), (1, c, 0))
+FLAT = "emitter_transform_xz"
+def orbit(r, h0, h1, turns=360, out=0):
+    """Points that circle the emitter as it ages; each particle keeps moving along the circle."""
+    a = f"{P1} * 360"; return {"minecraft:emitter_shape_custom": {"offset": [f"math.cos({a}) * {r}", f"math.lerp({h0}, {h1}, {P2})", f"math.sin({a}) * {r}"], "direction": [f"-math.sin({a}) + math.cos({a}) * {out}", 0, f"math.cos({a}) + math.sin({a}) * {out}"]}}
+def helix(ph, r, h, w=720): return custom([f"math.cos(variable.emitter_age * {w} + {ph}) * {r}", f"variable.emitter_age * {h}", f"math.sin(variable.emitter_age * {w} + {ph}) * {r}"], [0, 1, 0])
+def burst(up=(.4, 1.6), side=1): return [f"math.random(-{side}, {side})", rand(*up), f"math.random(-{side}, {side})"]
 
-@cell("glow")
-def _(f): return lay(1 - rr, (.04, "#ffffff", 26), (.22, "#ffffff", 60), (.42, "#ffffff", 120), (.62, "#ffffff", 200), (.78, "#ffffff", 255))
-@cell("ember", 2)
-def _(f): return lay((1 - np.maximum(np.abs(cx * .9 + cy * .4), np.abs(cy * .8 - cx * .3)) / (9 - f * 3)), (0, "#a8260c", 255), (.3, "#ff6a18", 255), (.6, "#ffc04a", 255), (.82, "#fff6d2", 255))
-@cell("kcore")
-def _(f): return lay(1 - np.abs(cy) / 9 + (nz(4, "kc") - .5) * .16, (0, "#ff7a1c", 220), (.25, "#ffb03a", 255), (.5, "#ffe08a", 255), (.72, "#fffbe8", 255))
-@cell("kedge")
-def _(f):
-    w = 9 + 5 * np.sin(xx / C * 2 * np.pi * 2) * .5 + 4 * np.sin(xx / C * 2 * np.pi * 5 + 1) * .5
-    return lay(1 - np.abs(np.abs(cy) - 7) / (w * .45), (0, "#8c1f0a", 170), (.35, "#e2480f", 220), (.7, "#ff9b2b", 255))
-@cell("slag")
-def _(f): return lay(1 - np.hypot(cx, np.where(cy > 0, cy * 1.1, cy * .55)) / 9, (0, "#5a1408", 255), (.25, "#d9430f", 255), (.5, "#ff9a2e", 255), (.76, "#fff0b8", 255))
-@cell("smoke", 4)
-def _(f): return lay(1 - rr * (1 + f * .05) + (nz(7 - f, ("s", f)) - .5) * (.9 + f * .22) - f * .08, (.18, "#2b2628", 150 - f * 22), (.36, "#4a4142", 190 - f * 26), (.6, "#76696a", 210 - f * 30))
-@cell("steam", 4)
-def _(f):
-    s = np.abs(np.hypot(cx + 3 * np.sin(cy / 5 + f), cy * .8) / 13 - .55 - f * .06)
-    return lay(1 - s * 3.6 + (nz(5, ("v", f)) - .5) * .7, (.25, "#cfe0e4", 110 - f * 18), (.5, "#eef7f8", 170 - f * 26), (.8, "#ffffff", 220 - f * 34))
-@cell("scorch")
-def _(f): return lay(1.05 - rr + (nz(5, "sc") - .5) * .8, (.2, "#1a1210", 150), (.42, "#120c0b", 225), (.78, "#5a1c0c", 240), (.92, "#d8561a", 255))
-@cell("rail")
-def _(f): return lay((1 - np.abs(cy) / 2.6) * np.clip(xx / 26, 0, 1), (.05, "#1b6fa8", 120), (.3, "#47d0ff", 200), (.6, "#d9fbff", 255))
-@cell("lamp", 2)
-def _(f):
-    a, b = (("#0e6b3c", "#5dffa0"), ("#8a5a08", "#ffd24a"))[f]; o = lay(1 - rr * 1.25, (0, a, 90), (.2, a, 200), (.36, b, 255), (.7, "#ffffff", 255)); q = (np.abs(rr - .78) < .05); o[q, :3] = hexc(b); o[q, 3] = 170; return o
-@cell("wake")
-def _(f):
-    d = np.abs(np.abs(cy) - (C - xx) * .42); return lay((1 - d / 3.4) * np.clip(xx / 14, 0, 1), (.1, "#8fd8ea", 110), (.45, "#d8f6ff", 200), (.75, "#ffffff", 240))
-@cell("grit", 2)
-def _(f): return lay(1 - rr * 1.15 + (nz(4 + f, ("g", f)) - .5) * 1.3, (.35, "#8d8677", 170), (.55, "#b9b09b", 220), (.8, "#ddd5bf", 240))
-@cell("rope")
-def _(f): return lay(np.where(np.abs(cy) < 4.5, .5 + .5 * np.sin((xx + cy * 1.6) / C * 2 * np.pi * 4), 0) * (1 - np.abs(cy) / 9), (.04, "#a2561a", 255), (.3, "#ffb64a", 255), (.62, "#fff0c0", 255))
-@cell("knot")
-def _(f): return lay(1 - np.abs(rr - (.5 + .2 * np.cos(th * 3))) * 6, (.05, "#a2561a", 255), (.4, "#ffb64a", 255), (.75, "#fff0c0", 255))
-@cell("tide")
-def _(f): return lay(1 - np.abs(rr - .74 - .07 * np.sin(th * 7)) * 9, (.05, "#1f7f86", 130), (.4, "#5fe0d6", 210), (.75, "#e0fffb", 255))
-@cell("bubble")
-def _(f): return lay(1 - np.abs(rr - .5) * 7, (.1, "#2a98a0", 180), (.6, "#c8fffa", 255)) + lay(1 - np.hypot(cx + 3, cy + 3) / 3, (.2, "#ffffff", 255))
-def jag(key, amp, branch):
-    r = rng(("jag", key)); pts = np.concatenate([[0], np.cumsum(r.uniform(-1, 1, 7))]); pts -= np.linspace(pts[0], pts[-1], 8); pts *= amp
-    line = np.interp(xx[0], np.linspace(0, C, 8), pts); d = np.abs(cy - line[None, :])
-    if branch:
-        k = r.integers(8, 18); q = np.abs(cy - (line[k] + (xx - k) * r.choice([-1, 1]) * .8)); d = np.minimum(d, np.where((xx > k) & (xx < k + 9), q + .7, 99))
-    return d
-@cell("arc", 4)
-def _(f): return lay(1 - jag(f, 3.4, f % 2) / 3.4, (0, "#3a3fd8", 90), (.36, "#7f9dff", 220), (.68, "#ffffff", 255))
-@cell("node")
-def _(f): return lay(np.maximum(1 - (np.abs(cx) * np.abs(cy)) / 7 - rr * .55, 0), (.25, "#4a4fe8", 170), (.45, "#9db4ff", 235), (.62, "#ffffff", 255))
-@cell("filament", 2)
-def _(f): return lay(1 - np.abs(cy - 5 * np.sin(xx / C * 2 * np.pi * (3 + f))) / 2.4, (0, "#ff8a1e", 200), (.4, "#ffe08a", 255), (.75, "#ffffff", 255))
-@cell("thump")
-def _(f): return lay(1 - rr / (.55 + .4 * np.abs(np.cos(th * 4 + .4)) ** 3), (0, "#c7a56a", 220), (.25, "#ffe6ae", 255), (.55, "#ffffff", 255))
-@cell("chip", 3)
-def _(f):
-    a = (.3, 1.1, 2.0)[f]; u, v = cx * np.cos(a) + cy * np.sin(a), -cx * np.sin(a) + cy * np.cos(a); m = np.maximum(np.abs(u) / (8 - f), np.abs(v) / (5 + f)); o = lay(1 - m, (0, "#2f3036", 255), (.18, "#5a5b63", 255)); q = (m < .82) & (v < -1); o[q, :3] = hexc("#8b8c94"); return o
-@cell("quake")
-def _(f): return lay(1 - np.abs(rr - .8 + (nz(3, "q") - .5) * .22) * 8, (.1, "#6e5f49", 200), (.45, "#b9a27a", 235), (.8, "#f4e4bd", 255))
-@cell("crack")
-def _(f):
-    d = np.full((C, C), 9.)
-    for k in range(7):
-        a = k * 2 * np.pi / 7 + .3 * math.sin(k * 5); w = .28 * np.sin(rr * 9 + k * 2); d = np.minimum(d, np.abs(np.angle(np.exp(1j * (th - a - w)))) * rr * 16)
-    return lay((1.4 - d) * (rr < .97) * (1.1 - rr * .5), (.1, "#17161a", 170), (.5, "#0c0b0e", 245))
-@cell("column")
-def _(f): return lay((1 - np.abs(cy) / (5 + 4 * np.sin(xx / C * np.pi))) * np.sin(xx / C * np.pi), (.12, "#cfc4a8", 70), (.4, "#f2ead6", 130), (.75, "#ffffff", 190))
-@cell("seed")
-def _(f): return lay(1 - np.hypot(cx * 1.7, cy) / 10, (0, "#8a4a0c", 255), (.22, "#e08a1c", 255), (.5, "#ffc75a", 255), (.78, "#fff3cc", 255))
-@cell("resin")
-def _(f): return lay(1 - np.hypot(cx, np.where(cy > 0, cy, cy * .5)) / 9, (0, "#a85a10", 200), (.25, "#ff9d2e", 235), (.6, "#ffd98a", 255)) 
-@cell("shard", 2)
-def _(f): return lay(1 - (np.abs(cx) / 5 + np.abs(cy) / 13), *(((0, "#5a1246", 255), (.2, "#ff3fa4", 255), (.55, "#ffc4e4", 255)), ((0, "#0c4a48", 255), (.2, "#28e0c8", 255), (.55, "#d4fff8", 255)))[f])
-@cell("petal", 3)
-def _(f):
-    m = 1 - np.hypot(cx * (1.7 + f * .25) + np.sin(cy / 6) * (2 + f * 2), cy * .95) / 12; a, b, c = (("#b8432f", "#ff7f66", "#ffd9c8"), ("#c2523a", "#ff9a7d", "#ffe9d6"), ("#4e3420", "#8a6038", "#b98a54"))[f]; o = lay(m, (0, a, 255), (.18, b, 255), (.72, c, 255)); q = (np.abs(cx) < .8) & (m > .1); o[q, :3] = hexc(a); return o
-@cell("pulse")
-def _(f): return lay(1 - np.abs(rr - .82) * 12, (.1, "#ffffff", 110), (.55, "#ffffff", 235))
-@cell("spore")
-def _(f): return lay(1 - rr * 1.6, (0, "#2f8f86", 70), (.3, "#9ff0c8", 190), (.65, "#f4ffe9", 255))
-@cell("cross")
-def _(f): return lay(np.where((np.abs(cx) < 4) & (np.abs(cy) < 11) | (np.abs(cy) < 4) & (np.abs(cx) < 11), 1 - rr * .5, 0), (.2, "#2f9c6a", 255), (.62, "#a6ffd0", 255))
-@cell("bang")
-def _(f): return lay(np.where((np.abs(cx) < 3.4 - cy * .06) & (cy > -13) & (cy < 4) | (np.hypot(cx, cy - 10) < 3.4), 1., 0), (.5, "#ffcf3a", 255))
-@cell("beacon")
-def _(f): return lay(1 - rr + .5 * (np.abs(cy) < 1.6) * (1 - rr), (.06, "#ffffff", 40), (.3, "#ffffff", 110), (.6, "#ffffff", 220), (.85, "#ffffff", 255))
-@cell("shutter")
-def _(f): return lay(1 - rr * (.8 + .35 * np.cos(th * 6)), (.05, "#ffffff", 80), (.35, "#fffbe8", 200), (.7, "#ffffff", 255))
-@cell("bill", 2)
-def _(f): return lay(np.where((np.abs(cx + f * cy * .3) < 11) & (np.abs(cy) < 6), .5 + .4 * (np.hypot(cx, cy) < 3), 0), (.2, "#5f8a5a", 255), (.6, "#c9e2ae", 255))
+def heat():
+    P("heat_gather", "streak", 14, .34, [lerp(.05, .26), lerp(.012, .035)], shape=sphere(1.1, "inwards", True), speed=3, face="lookat_direction", tint=ramp_t((0, "#ff2a10", 0), (.5, "#ff6a1c", 1), (1, "#ffe08a", 1)), add=True)
+    P("heat_iris", "h_iris", 1, .1, f".07 + {K} * .24", rot="math.random(0, 45)", add=True)
+    P("heat_flare", "anam", 1, .12, [f".3 + {K} * .9", f".1 + {K} * .2"], tint=[1, .45, .2, .9], add=True)
+    P("heat_rise", "hot", 6, rand(.4, .8), lerp(.045, .005), shape=sphere(.35), speed=.2, acc=["math.sin(variable.particle_age * 700 + variable.particle_random_1 * 360) * 2", 1.8, 0], tint=ramp_t((0, "#ffd080", 1), (.5, "#ff5a1c", 1), (1, "#a8140a", 0)), add=True)
+    P("heat_muzzle", "h_splash", 1, .16, .42, flip=True, rot=f"{P1} * 360", add=True)
+    P("heat_core", "h_core", 1, .09, [f"{LEN} * .5", ".085 + math.random(0, .025)"], face="lookat_direction", dirv=D, shape=custom([f"variable.d{a} * {LEN} * .5" for a in "xyz"], D), add="yes")
+    P("heat_lick", "h_edge", f"{LEN} * 1.2 + 1", rand(.08, .15), [rand(.5, .9), rand(.12, .19)], shape=custom(along(.03), D), speed=6, face="lookat_direction", dirv=D, pick=True, add=True)
+    P("heat_haze", "streak", 1, .09, [f"{LEN} * .54", ".34"], face="lookat_direction", dirv=D, shape=custom([f"variable.d{a} * {LEN} * .5" for a in "xyz"], D), tint=[.85, .05, .02, .55])
+    P("heat_spit", "h_drop", f"{LEN} * .3", rand(.2, .45), rand(.02, .05), shape=custom(along(.05), burst((-.5, .9), .7)), speed=rand(1, 2.4), acc=[0, -7, 0], pick=True, add=True)
+    P("heat_splash", "h_splash", 2, .17, rand(.45, .8), flip=True, rot=f"{P1} * 360", add=True)
+    P("heat_bloom", "glow", 1, .14, rand(1, 1.35), tint=[1, .28, .08, .75], add=True)
+    P("heat_sparks", "streak", 12, rand(.25, .7), [lerp(.2, .06), lerp(.025, .008)], shape=cone(.8, -1), speed=rand(4, 10), acc=[0, -17, 0], face="lookat_direction", collide=.45, tint=ramp_t((0, "#fffbe0", 1), (.35, "#ffb83a", 1), (1, "#d92a0c", .6)), add=True)
+    P("heat_drip", "h_drop", 4, rand(.7, 1.3), rand(.05, .11), shape=cone(.55, -.35), speed=rand(.8, 2.4), acc=[0, -12, 0], collide=.02, pick=True)
+    P("heat_smoke", "h_smoke", 3, rand(.9, 1.6), lerp(.14, .55, "out"), shape=sphere(.2), speed=.5, acc=[0, 2, 0], drag=.8, rot=f"{P1} * 360", spin=rand(-40, 40), flip=True)
+    P("heat_scar", "h_scar", 1, 5, f".34 + {P1} * .16", face="direction_z", dirv=D, flip=True, rot=f"{P2} * 360", tint=ramp_t((0, "#ffffff", 1), (.8, "#ffffff", 1), (1, "#ffffff", 0)))
+    P("heat_erupt", "h_fire", 5, rand(.35, .6), [lerp(.3, .5), lerp(.6, 1.35, "out")], shape=box((.35, .1, .35), [0, 1, 0], (0, .55, 0)), speed=rand(.6, 1.8), flip=True, add=True)
+    P("heat_glob", "h_drop", 9, rand(.6, 1.1), rand(.06, .13), shape=custom([0, .1, 0], burst((1.2, 2.6), .8)), speed=rand(2.4, 4.2), acc=[0, -13, 0], collide=.1, pick=True, die="heat_ember")
+    P("heat_ember", "hot", 1, .5, lerp(.09, .02), tint=ramp_t((0, "#ff8a2a", 1), (1, "#7a0a08", 0)), add=True)
+    P("heat_pool", "glow", 1, .3, lerp(1.2, 1.7), face=FLAT, tint=ramp_t((0, "#ff5a1c", .7), (1, "#a8140a", 0)), add=True)
+    P("heat_wisp", "h_smoke", 2, rand(.7, 1.1), lerp(.05, .26), shape=sphere(.06), speed=.15, acc=[0, .9, 0], flip=True, rot=f"{P1} * 360", spin=50)
+def speed():
+    P("speed_swirl", "s_swirl", 1, .5, lerp(1.3, .45), face=FLAT, spin=-900, tint=ramp_t((0, "#fff2cf", 0), (.4, "#fff2cf", .8), (1, "#ffd05a", 0)), add=True)
+    P("speed_pull", "s_line", 9, .28, [lerp(.6, .2), .03], shape=custom([f"-variable.d{a} * -2 + math.random(-.9, .9)" if a != "y" else "math.random(.1, 1.7)" for a in "xyz"], [f"-variable.d{a}" for a in "xyz"]), speed=6, face="lookat_direction", add=True, tint=fade("#ffe9a0", .8))
+    P("speed_cone", "s_cone", 1, .3, lerp(.6, 2.1, "out"), face="direction_z", dirv=D, flip=True, add=True)
+    P("speed_lines", "s_line", 14, rand(.16, .34), [rand(.7, 1.5), rand(.015, .04)], shape=custom(["math.random(-.7, .7)", "math.random(.1, 1.9)", "math.random(-.7, .7)"], ["-variable.dx", "-variable.dy", "-variable.dz"]), speed=rand(5, 11), face="lookat_direction", dirv=D, pick=True, tint=fade("#ffffff", 1, .3), add=True)
+    P("speed_ribbon", "streak", 1, .42, [f"{LEN} * .62", lerp(.17, .02)], face="lookat_direction", dirv=D, shape=custom([f"variable.d{a} * {LEN} * .5" for a in "xyz"], D), tint=ramp_t((0, "#ffffff", 1), (.3, "#ffd84a", .95), (1, "#ff8a1c", 0)), add=True)
+    P("speed_dust", "s_dust", 4, rand(.45, .8), lerp(.12, .55, "out"), shape=cone(.55, -.5, (0, .1, 0)), speed=rand(1, 2.6), acc=[0, .7, 0], drag=2.4, flip=True, rot=f"{P1} * 360", spin=rand(-90, 90), light=True)
+    P("speed_step", "tail", 1, .5, [.5, .05], face=FLAT, rot="variable.yaw", tint=ramp_t((0, "#ffc23a", .9), (1, "#ff8a1c", 0)), add=True)
+    P("speed_slash", "s_slash", 3, rand(.14, .24), rand(.7, 1.15), flip=True, rot=f"{P1} * 360", add=True)
+    P("speed_burst", "s_spark", 16, rand(.2, .5), [lerp(.16, .02), lerp(.05, .01)], shape=sphere(.2), speed=rand(4, 9), drag=3, face="lookat_direction", pick=True, add=True)
+    P("speed_skid", "s_spark", 26, rand(.25, .6), [lerp(.14, .04), .022], "steady", 80, .32, cone(.5, 1, (0, .08, 0)), rand(3, 8), acc=[0, -14, 0], face="lookat_direction", collide=.5, pick=True, add=True)
+    P("speed_wall", "s_dust", 9, rand(.5, .95), lerp(.2, .85, "out"), shape=cone(.6, .7, (0, .3, 0)), speed=rand(2, 5), drag=2.2, acc=[0, .5, 0], flip=True, rot=f"{P1} * 360", spin=rand(-70, 70), light=True)
+    P("speed_whirl", "s_line", 26, rand(.2, .34), [rand(.8, 1.4), rand(.03, .07)], "steady", 90, .3, orbit(f"({RAD} * (.55 + {P2} * .5))", .1, 3.2, out=-.15), rand(8, 13), face="lookat_direction", pick=True, add=True)
+    P("speed_funnel", "s_dust", 14, rand(.4, .7), lerp(.25, .7), "steady", 45, .3, orbit(f"({RAD} * (.3 + {P2} * .6))", .1, 2.6), 6, acc=[0, 3, 0], flip=True, rot=f"{P1} * 360", light=True)
+def might():
+    P("might_jab", "m_pow", 1, .17, lerp(.28, .6, "out"), flip=True, rot=f"{P1} * 90")
+    P("might_hook", "m_pow", 1, .26, lerp(.6, 1.55, "out"), flip=True, rot=f"{P1} * 90")
+    P("might_lines", "m_speed", 1, .2, lerp(.5, 1.35, "out"), rot=f"{P1} * 90", tint=fade("#fff0d0", 1, .3), add=True)
+    P("might_air", "m_wave", 1, .3, lerp(.3, 1.8, "out"), face="direction_z", dirv=D, flip=True)
+    P("might_press", "m_dust", 6, rand(.35, .6), lerp(.45, .1), shape=disc(1.5, "inwards", True, (0, .1, 0)), speed=3, flip=True, rot=f"{P1} * 360", light=True)
+    P("might_lift", "m_rock", 6, rand(.5, .9), rand(.05, .13), shape=disc(1.2, [0, 1, 0]), speed=rand(.6, 1.7), rot=f"{P1} * 360", spin=rand(-160, 160), pick=True, light=True)
+    P("might_flash", "glow", 1, .16, lerp(2.4, 1), tint=[1, .86, .6, .9], add=True)
+    P("might_ring", "m_wave", 1, .5, lerp(.4, RAD, "out"), face=FLAT, flip=True)
+    P("might_ring2", "m_wave", 1, .8, lerp(.3, f"{RAD} * .8", "out"), face=FLAT, flip=True, tint=fade("#d8cdb4", .7, .4))
+    P("might_crack", "m_crack", 1, 6, f"{RAD} * .8", face=FLAT, rot=f"{P1} * 360", tint=ramp_t((0, "#ffffff", 1), (.8, "#ffffff", 1), (1, "#ffffff", 0)))
+    P("might_rocks", "m_rock", 26, rand(.9, 1.6), rand(.12, .4), shape=disc(f"{RAD} * .45", [f"math.cos({P1} * 360) * .75", rand(1, 2.6), f"math.sin({P1} * 360) * .75"]), speed=rand(3, 6.4), acc=[0, -16, 0], rot=f"{P2} * 360", spin=rand(-540, 540), collide=.3, pick=True, light=True, die="might_puff")
+    P("might_puff", "m_dust", 1, .5, lerp(.1, .4, "out"), flip=True, rot=f"{P1} * 360", light=True)
+    P("might_dust", "m_dust", 16, rand(.7, 1.3), lerp(.3, 1, "out"), shape=disc(.8, "outwards", True, (0, .25, 0)), speed=f"{RAD} * math.random(1.2, 2)", drag=3, acc=[0, .4, 0], rot=f"{P1} * 360", spin=rand(-60, 60), flip=True, light=True)
+    P("might_spout", "m_dust", 9, rand(.5, .9), lerp(.3, .9, "out"), shape=disc(.4, [0, 1, 0]), speed=rand(4, 9), drag=2.2, acc=[0, -6, 0], flip=True, rot=f"{P1} * 360", light=True)
+def tele():
+    P("tele_hand", "t_grip", 1, .12, ".16 + math.random(0, .05)", pick=True, rot="math.random(0, 360)", add=True)
+    P("tele_thread", "t_thread", f"{LEN} * .8 + 1", .12, [.75, ".05 + math.random(0, .09)"], shape=custom(along(.05), D), speed=3, face="lookat_direction", dirv=D, add=True)
+    P("tele_catch", "t_ripple", 2, rand(.3, .55), lerp(.3, 1.5, "out"), flip=True, add=True)
+    P("tele_grip", "t_grip", 2, .3, [f"{RAD} * 1.05", f"{RAD} * 1.05"], pick=True, rot=f"{P1} * 360", spin=rand(-240, 240), tint=fade("#ffffff", .85, .4), add=True)
+    P("tele_orbit", "t_rock", 7, rand(.5, .8), rand(.06, .15), shape=orbit(RAD, -.7, .8), speed=3, acc=[f"-math.cos({P1} * 360) * 7", 0, f"-math.sin({P1} * 360) * 7"], rot=f"{P2} * 360", spin=300, pick=True)
+    P("tele_mote", "t_mote", 8, rand(.6, 1.1), lerp(.09, .02), shape=disc(1.1), speed=.2, acc=[0, 2.2, 0], pick=True, tint=fade("#ffffff", 1, .7), add=True)
+    P("tele_push", "t_arc", 3, rand(.3, .45), lerp(.5, 2.2), shape=cone(.12, 1), speed=rand(11, 15), drag=1.5, face="lookat_direction", dirv=D, flip=True, add=True)
+    P("tele_wave", "t_ripple", 1, .4, lerp(.4, 2.4, "out"), face="direction_z", dirv=D, flip=True, add=True)
+    P("tele_throw", "t_ripple", 1, .32, lerp(.2, 1.5, "out"), face="direction_z", dirv=D, flip=True, add=True)
+    P("tele_trail", "t_mote", 5, rand(.3, .6), lerp(.13, .02), shape=sphere(.4), speed=.3, pick=True, add=True)
+    P("tele_hit", "t_rock", 18, rand(.7, 1.2), rand(.07, .2), shape=sphere(.3, burst((.3, 1.8), 1.2)), speed=rand(2.4, 5), acc=[0, -14, 0], rot=f"{P1} * 360", spin=rand(-500, 500), collide=.3, pick=True, light=True)
+    P("tele_flash", "glow", 1, .2, lerp(1.8, .7), tint=[.68, .36, 1, .9], add=True)
+    P("tele_floor", "t_ripple", 2, rand(.6, .9), lerp(.4, RAD, "out"), face=FLAT, flip=True, add=True)
+    P("tele_column", "t_thread", 4, rand(.4, .7), [1.1, .2], shape=disc(.35, [0, 1, 0]), speed=3, face="lookat_direction", dirv=[0, 1, 0], tint=fade("#ffffff", .8), add=True)
+def volt():
+    P("volt_seg", "v_bolt", 1, .09, [f"{LEN} * .56", "variable.w"], face="lookat_direction", dirv=D, shape=custom([f"variable.d{a} * {LEN} * .5" for a in "xyz"], D), pick=True, add=True)
+    P("volt_after", "streak", 1, .26, [f"{LEN} * .56", "variable.w * .3"], face="lookat_direction", dirv=D, shape=custom([f"variable.d{a} * {LEN} * .5" for a in "xyz"], D), tint=ramp_t((0, "#8a9cff", .8), (1, "#2a30c8", 0)), add=True)
+    P("volt_ball", "v_ball", 1, .08, f".12 + {K} * .42", pick=True, rot="math.random(0, 360)", add=True)
+    P("volt_halo", "glow", 1, .1, f".4 + {K} * 1.2", tint=[.4, .5, 1, .6], add=True)
+    P("volt_finger", "v_star", 1, .08, rand(.14, .3), pick=True, rot="math.random(0, 360)", add=True)
+    P("volt_star", "v_star", 2, .14, rand(.7, 1.3), pick=True, rot=f"{P1} * 360", add=True)
+    P("volt_flash", "hot", 1, .14, lerp(2.2, .5), tint=[.8, .88, 1, 1], add=True)
+    P("volt_sparks", "v_spark", 16, rand(.25, .7), [lerp(.16, .03), .02], shape=sphere(.2), speed=rand(3, 8), acc=[0, -13, 0], face="lookat_direction", collide=.55, pick=True, add=True)
+    P("volt_creep", "v_bolt", 6, rand(.1, .2), [rand(.4, .9), .12], shape=disc(RAD, off=(0, .05, 0)), face=FLAT, rot=f"{P1} * 360", pick=True, add=True)
+    P("volt_wrap", "v_bolt", 4, .1, [rand(.3, .5), .08], shape=box((.35, .8, .35)), rot=f"{P1} * 360", pick=True, add=True)
+    P("volt_pillar", "v_pillar", 1, .1, [2.2, .75], face="lookat_direction", dirv=[0, 1, 0], pick=True, add=True)
+    P("volt_burn", "v_burn", 1, 4.5, 1.1, face=FLAT, rot=f"{P1} * 360", tint=ramp_t((0, "#ffffff", 1), (.75, "#ffffff", 1), (1, "#ffffff", 0)))
+    P("volt_ring", "softring", 1, .3, lerp(.4, RAD, "out"), face=FLAT, tint=ramp_t((0, "#c8d4ff", .6), (.4, "#6a80ff", .5), (1, "#2a30c8", 0)), add=True)
+    P("volt_draw", "v_spark", 12, .32, [lerp(.05, .2), .018], shape=sphere(1.6, "inwards", True), speed=4.6, face="lookat_direction", pick=True, add=True)
+def air():
+    P("air_ring", "a_boom", 1, .5, lerp(.4, RAD, "out"), face=FLAT, flip=True, add=True)
+    P("air_boom", "a_boom", 1, .38, lerp(.4, 2.6, "out"), face="direction_z", dirv=D, flip=True, add=True)
+    P("air_puff", "a_vapour", 16, rand(.6, 1.1), lerp(.25, .95, "out"), shape=disc(.5, "outwards", True, (0, .15, 0)), speed=rand(2.6, 5), drag=2.6, flip=True, rot=f"{P1} * 360", spin=rand(-50, 50))
+    P("air_ribbon", "a_ribbon", 1, .6, [f"{LEN} * .7", lerp(.06, .15)], face="lookat_direction", dirv=D, shape=custom([f"variable.d{a} * {LEN} * .5" for a in "xyz"], D), tint=ramp_t((0, "#ffffff", .9), (1, "#c8e6fa", 0)), add=True)
+    P("air_wind", "a_wisp", 5, rand(.25, .4), [rand(.6, 1.1), .25], shape=custom(["math.random(-1.2, 1.2)", "math.random(-.6, 1.8)", "math.random(-1.2, 1.2)"], ["-variable.dx", "-variable.dy", "-variable.dz"]), speed=rand(6, 10), face="lookat_direction", dirv=D, pick=True, tint=fade("#ffffff", .7, .3), add=True)
+    P("air_hover", "a_wisp", 3, .5, [.45, .16], shape=orbit(.45, -.1, .1), speed=1.6, face="lookat_direction", pick=True, tint=fade("#dff2ff", .8), add=True)
+    P("air_down", "a_vapour", 3, rand(.35, .6), lerp(.1, .35), shape=disc(.2, [0, -1, 0]), speed=2.4, drag=2, flip=True, rot=f"{P1} * 360")
+    P("air_trail", "a_vapour", 1, rand(.5, .9), lerp(.12, .45, "out"), shape=sphere(.1), speed=.2, flip=True, rot=f"{P1} * 360", tint=[1, 1, 1, .7])
+    P("air_dive", "a_boom", 3, rand(.2, .34), lerp(1, .3), shape=custom([f"variable.d{a} * math.random(0, 1.4)" for a in "xyz"], D), speed=4, face="direction_z", dirv=D, flip=True, add=True)
+    P("air_streak", "streak", 10, rand(.2, .4), [rand(.6, 1.3), .02], shape=cone(.5, 1), speed=rand(8, 14), face="lookat_direction", tint=fade("#e8f8ff", .9, .3), add=True)
+def veil():
+    P("veil_tiles", "g_tile", 40, rand(.35, .8), lerp(.13, .02), shape=box((.42, .95, .3), "outwards", (0, .95, 0)), speed=rand(.2, 1.2), acc=[0, 1, 0], rot=f"{P1} * 90", spin=rand(-260, 260), pick=True)
+    P("veil_return", "g_tile", 40, rand(.3, .6), lerp(.02, .13), shape=box((1.2, 1.2, 1.1), "inwards", (0, .95, 0)), speed=rand(1.4, 2.2), rot=f"{P1} * 90", spin=rand(-260, 260), pick=True)
+    P("veil_lens", "g_lens", 2, rand(.35, .6), lerp(1.3, .3), rot=f"{P1} * 360", spin=200, add=True)
+    P("veil_bend", "g_lens", 1, .6, lerp(.4, .9), rot=f"{P1} * 360", tint=ramp_t((0, "#ffffff", 0), (.3, "#ffffff", .4), (1, "#ffffff", 0)), add=True)
+    P("veil_glitch", "g_glitch", 3, rand(.05, .16), [.6, .9], shape=box((.15, .3, .15), "outwards", (0, 1, 0)), pick=True)
+    P("veil_shards", "g_shard", 22, rand(.5, 1), rand(.1, .28), shape=sphere(.35, burst((-.2, 1.4), 1.3)), speed=rand(2, 5), acc=[0, -10, 0], rot=f"{P1} * 360", spin=rand(-600, 600), collide=.3, pick=True)
+    P("veil_flash", "glint", 1, .22, lerp(1.5, .3), rot=20, spin=160, tint=[.8, 1, .95, 1], add=True)
+    P("veil_step", "g_lens", 1, .7, lerp(.1, .55), face=FLAT, tint=fade("#ffffff", .55, .3), add=True)
+    P("veil_scan", "g_glitch", 2, .12, [.7, .16], shape=box((.05, .9, .05), "outwards", (0, .95, 0)), pick=True, tint=[1, 1, 1, .7])
+    P("veil_twinkle", "glint", 7, rand(.2, .5), lerp(.12, .01), shape=box((.45, .95, .45), "outwards", (0, .95, 0)), tint=fade("#c8fff0", 1), add=True)
+def sonic():
+    P("sonic_inhale", "w_bar", 7, .3, [.3, lerp(.1, .02)], shape=cone(.7, 1), speed=2.5, face="lookat_direction", pick=True, tint=fade("#ffb8a4", .8), add=True)
+    P("sonic_wave", "w_wave", 1, .42, lerp(.15, 2.3), shape=cone(0, 1), speed=15, drag=.8, face="direction_z", dirv=D, flip=True, add=True)
+    P("sonic_wave2", "w_wave", 1, .3, lerp(.1, 1.3), shape=cone(0, 1), speed=20, face="direction_z", dirv=D, flip=True, tint=[1, .7, .6, .8], add=True)
+    P("sonic_bars", "w_bar", 5, rand(.2, .35), [rand(.5, 1), lerp(.08, .4)], shape=cone(.24, 1), speed=rand(12, 18), face="lookat_direction", pick=True, add=True)
+    P("sonic_mouth", "w_wave", 1, .12, ".2 + math.random(0, .14)", face="direction_z", dirv=D, pick=True, add=True)
+    P("sonic_grit", "w_grit", 7, rand(.5, .9), lerp(.18, .7, "out"), shape=cone(.5, 1, (0, .1, 0)), speed=rand(4, 9), drag=2, acc=[0, .6, 0], flip=True, rot=f"{P1} * 360", light=True)
+    P("sonic_glass", "w_glass", 18, rand(.6, 1.2), rand(.05, .15), shape=cone(.9, .8), speed=rand(2, 6), acc=[0, -14, 0], collide=.35, rot=f"{P1} * 360", spin=rand(-700, 700), pick=True)
+    P("sonic_hit", "w_wave", 2, rand(.2, .34), lerp(.2, 1.1, "out"), flip=True, add=True)
+    P("sonic_ring", "w_wave", 1, .9, lerp(.3, RAD), face=FLAT, flip=True, add=True)
+    P("sonic_ping", "w_ping", 1, 1.1, f".5 + .5 * math.exp(-{AGE} * 9)", tint=fade("#ffffff", 1, .7), add=True)
+    P("sonic_dizzy", "w_bar", 4, .5, [.35, .1], shape=orbit(.4, -.1, .1), speed=1.4, face="lookat_direction", pick=True, tint=fade("#ffd2c4", .9), add=True)
+def ward():
+    P("ward_cell", "f_hex", 1, .5, f".42 * (1.35 - .35 * math.min(1, {AGE} * 6))", face="direction_z", dirv=D, flip=True, add=True)
+    P("ward_spark", "f_shard", 8, rand(.25, .5), lerp(.1, .02), shape=sphere(.35), speed=rand(1, 3), rot=f"{P1} * 360", spin=300, pick=True, add=True)
+    P("ward_gather", "f_hex", 7, .38, lerp(.3, .06), shape=sphere(1.7, "inwards", True), speed=4, pick=True, add=True)
+    P("ward_hit", "f_flash", 1, .3, lerp(.2, 1.1, "out"), flip=True, face="direction_z", dirv=D, add=True)
+    P("ward_ripple", "f_net", 1, .5, lerp(.6, 1.5, "out"), face="direction_z", dirv=D, tint=fade("#ffffff", .9, .3), add=True)
+    P("ward_shatter", "f_shard", 34, rand(.5, 1.1), rand(.1, .28), shape=sphere(f"{RAD} * .9", "outwards", True, (0, 1, 0)), speed=rand(3, 7), acc=[0, -9, 0], drag=.8, rot=f"{P1} * 360", spin=rand(-500, 500), collide=.3, pick=True, add=True)
+    P("ward_ring", "f_flash", 1, .5, lerp(.5, RAD, "out"), face=FLAT, flip=True, add=True)
+    P("ward_floor", "f_net", 1, .5, RAD, face=FLAT, tint=ramp_t((0, "#ffffff", 0), (.4, "#ffffff", .8), (1, "#ffffff", 0)), add=True)
+    P("ward_rise", "f_hex", 6, rand(.5, .9), lerp(.12, .03), shape=disc(RAD, [0, 1, 0]), speed=1.6, pick=True, add=True)
+    P("ward_glow", "glow", 1, .2, f"{RAD} * 1.4", tint=[.2, 1, .75, .3], add=True)
+def nova():
+    P("nova_draw", "n_ember", 14, .5, lerp(.02, .1), shape=sphere(f"1.2 + {K} * 2.4", "inwards", True), speed=f"3 + {K} * 4", pick=True, add=True)
+    P("nova_sun", "n_sun", 1, .09, f".14 + {K} * .62", pick=True, rot="math.random(0, 360)", add=True)
+    P("nova_ray", "n_ray", 1, .1, f".5 + {K} * 1.7", pick=True, rot="math.random(0, 360)", add=True)
+    P("nova_lift", "n_ember", 6, rand(.7, 1.2), lerp(.07, .01), shape=disc(2.6), speed=.1, acc=[0, 3, 0], pick=True, add=True)
+    P("nova_bolt", "n_sun", 1, .1, .42, pick=True, rot="math.random(0, 360)", add=True)
+    P("nova_tail", "n_ember", 5, rand(.3, .7), lerp(.16, .01), shape=sphere(.18), speed=.6, pick=True, add=True)
+    P("nova_pop", "n_front", 1, .4, lerp(.3, 1.9, "out"), flip=True, rot=f"{P1} * 360", add=True)
+    P("nova_shards", "tail", 22, rand(.3, .7), [lerp(.5, .1), lerp(.05, .01)], shape=sphere(.3), speed=rand(6, 14), drag=2.4, face="lookat_direction", tint=ramp_t((0, "#ffffff", 1), (.3, "#ffc24a", 1), (.7, "#ff4a6a", .9), (1, "#8a10a8", 0)), add=True)
+    P("nova_smoke", "n_smoke", 10, rand(.9, 1.7), lerp(.4, 1.5, "out"), shape=sphere(.5), speed=rand(1, 3), drag=1.8, acc=[0, 1.1, 0], flip=True, rot=f"{P1} * 360", spin=rand(-40, 40))
+    P("nova_white", "hot", 1, .28, lerp(4.5, 2), tint=ramp_t((0, "#ffffff", 1), (.5, "#ffd890", .8), (1, "#ff4a6a", 0)), add=True)
+    P("nova_front", "n_front", 1, .55, lerp(.5, RAD, "out"), flip=True, rot=f"{P1} * 360", add=True)
+    P("nova_ground", "n_front", 1, .8, lerp(.5, f"{RAD} * 1.2", "out"), face=FLAT, flip=True, add=True)
+    P("nova_scald", "n_ember", 30, rand(.6, 1.4), lerp(.12, .01), shape=disc(1, "outwards", True, (0, .2, 0)), speed=f"{RAD} * math.random(.8, 2)", drag=2, acc=[0, 1.4, 0], pick=True, add=True)
+def steel():
+    P("steel_plates", "k_plate", 26, rand(.3, .5), lerp(.05, .17, "out"), shape=box((1.3, 1.2, 1.2), "inwards", (0, .95, 0)), speed=rand(1.8, 3), rot=f"{P1} * 360", spin=rand(-200, 200), pick=True)
+    P("steel_lock", "k_clang", 3, rand(.12, .24), rand(.3, .6), shape=box((.35, .8, .3), "outwards", (0, .95, 0)), flip=True, rot=f"{P1} * 90", add=True)
+    P("steel_sheen", "k_sheen", 1, .45, [.9, 1.1], shape=custom([0, .3, 0], [0, 1, 0]), speed=3.2, tint=fade("#e8f6ff", .9), add=True)
+    P("steel_clang", "k_clang", 1, .26, lerp(.4, 1.1, "out"), flip=True, rot=f"{P1} * 90", add=True)
+    P("steel_sparks", "k_spark", 18, rand(.25, .7), [lerp(.18, .05), .022], shape=cone(.8, 1), speed=rand(4, 10), acc=[0, -17, 0], face="lookat_direction", collide=.5, pick=True, add=True)
+    P("steel_chips", "k_plate", 9, rand(.7, 1.2), rand(.05, .12), shape=cone(.9, .7), speed=rand(2, 5), acc=[0, -15, 0], rot=f"{P1} * 360", spin=rand(-700, 700), collide=.35, pick=True, light=True)
+    P("steel_rush", "k_sheen", 6, rand(.14, .24), [rand(.5, .9), rand(.5, .9)], shape=custom(["math.random(-.7, .7)", "math.random(.2, 1.8)", "math.random(-.7, .7)"], ["-variable.dx", "-variable.dy", "-variable.dz"]), speed=8, tint=fade("#dff2ff", .8, .3), add=True)
+    P("steel_ring", "k_clang", 1, .45, lerp(.5, RAD, "out"), face=FLAT, flip=True, rot=f"{P1} * 90", add=True)
+    P("steel_shed", "k_plate", 22, rand(.5, 1), lerp(.16, .06), shape=box((.42, .9, .3), "outwards", (0, .95, 0)), speed=rand(.6, 2), acc=[0, -12, 0], rot=f"{P1} * 360", spin=rand(-400, 400), collide=.2, pick=True, light=True)
+    P("steel_heat", "glow", 1, .22, lerp(.9, .3), tint=[1, .7, .35, .7], add=True)
+def mend():
+    P("mend_cells", "r_cell", 12, rand(.7, 1.3), f"math.lerp(.04, .15, math.sin({AGE} * 180))", shape=box((.5, .9, .5), [0, 1, 0], (0, .8, 0)), speed=.3, acc=["math.sin(variable.particle_age * 300 + variable.particle_random_1 * 360)", .8, 0], pick=True)
+    P("mend_helix", "r_helix", 1, .3, [1.1, .38], face="lookat_direction", dirv=[0, 1, 0], shape=custom([0, 1.1, 0], [0, 1, 0]), pick=True, tint=fade("#ffffff", .9), add=True)
+    P("mend_leaf", "r_leaf", 14, rand(.8, 1.4), lerp(.12, .05), "steady", 26, .55, helix(0, ".8", 2.6), .4, rot=f"{P1} * 360", spin=rand(-200, 200), pick=True)
+    P("mend_leaf2", "r_leaf", 14, rand(.8, 1.4), lerp(.12, .05), "steady", 26, .55, helix(180, ".8", 2.6), .4, rot=f"{P1} * 360", spin=rand(-200, 200), pick=True)
+    P("mend_bloom", "r_bloom", 1, .55, lerp(.3, 1.3, "out"), flip=True, spin=60, add=True)
+    P("mend_floor", "r_bloom", 1, .9, lerp(.5, RAD, "out"), face=FLAT, flip=True, spin=40, add=True)
+    P("mend_pulse", "r_pulse", 1, .6, [.65, .4], shape=custom([0, .1, 0], [0, 1, 0]), speed=.3, tint=fade("#ffffff", 1, .6), add=True)
+    P("mend_ribbon", "r_helix", f"{LEN} * .9 + 1", .14, [.6, .16], shape=custom(along(.03), D), speed=4, face="lookat_direction", dirv=D, pick=True, add=True)
+    P("mend_glow", "glow", 1, .5, lerp(1.6, .8), tint=ramp_t((0, "#4ae07a", .7), (1, "#c8ff9a", 0)), add=True)
+    P("mend_spore", "hot", 16, rand(.8, 1.6), lerp(.05, .01), shape=disc(RAD), speed=.1, acc=[0, 1.3, 0], tint=ramp_t((0, "#ffffd8", 1), (.6, "#8af08a", 1), (1, "#2fbf5c", 0)), add=True)
+    P("mend_burst", "r_leaf", 20, rand(.6, 1.1), lerp(.14, .04), shape=sphere(.3), speed=rand(2, 4.6), drag=2, acc=[0, -2, 0], rot=f"{P1} * 360", spin=rand(-400, 400), pick=True)
+def phase():
+    P("phase_ghost", "i_ghost", 1, .4, [.95, .95], shape=custom([0, .95, 0], [0, 1, 0]), pick=True, tint=fade("#ffffff", .9, .2))
+    P("phase_bits", "i_bit", 34, rand(.25, .7), lerp(.09, .015), shape=box((.4, .95, .3), "outwards", (0, .95, 0)), speed=rand(.4, 2.4), drag=2, pick=True, add=True)
+    P("phase_suck", "i_bit", 30, .34, lerp(.02, .09), shape=box((1.3, 1.3, 1.3), "inwards", (0, .95, 0)), speed=rand(2.4, 3.6), pick=True, add=True)
+    P("phase_scan", "i_scan", 1, .3, [.55, .3], shape=custom([0, .1, 0], [0, 1, 0]), speed=6, add=True)
+    P("phase_wall", "i_wall", 2, rand(.35, .6), lerp(.3, 1.5, "out"), face="direction_z", dirv=D, flip=True, add=True)
+    P("phase_tunnel", "i_wall", f"{LEN} * .8 + 1", rand(.2, .4), lerp(.9, .5), shape=custom(along(0), D), speed=1, face="direction_z", dirv=D, pick=True, add=True)
+    P("phase_line", "i_bit", f"{LEN} * 3 + 2", rand(.15, .4), rand(.03, .07), shape=custom(along(.35), D), speed=rand(4, 9), pick=True, add=True)
+    P("phase_fault", "i_scan", 4, rand(.05, .12), [rand(.4, .7), .08], shape=box((.1, .8, .1), "outwards", (0, .95, 0)), add=True)
+    P("phase_touch", "i_wall", 1, .34, lerp(.15, .8, "out"), flip=True, add=True)
+    P("phase_sink", "i_wall", 1, .5, lerp(1.1, .2), face=FLAT, flip=True, add=True)
+def morph():
+    P("morph_boil", "x_blob", 9, rand(.3, .55), rand(.2, .42), shape=box((.35, .8, .3), "outwards", (0, .9, 0)), speed=.3, flip=True, rot=f"{P1} * 360", light=True)
+    P("morph_wrap", "x_tendril", 14, rand(.3, .5), [rand(.35, .6), rand(.12, .2)], shape=orbit(.6, .1, 1.7, out=-.6), speed=2.6, face="lookat_direction", pick=True, light=True)
+    P("morph_drip", "x_drip", 10, rand(.5, .9), rand(.05, .11), shape=box((.4, .6, .3), [0, -1, 0], (0, 1, 0)), speed=rand(.2, 1), acc=[0, -11, 0], collide=.02, pick=True, light=True)
+    P("morph_mask", "x_mask", 1, .55, lerp(.2, .75, "out"), shape=custom([0, 1.6, 0], [0, 1, 0]), speed=.8, flip=True, tint=fade("#ffffff", 1, .5))
+    P("morph_burst", "x_blob", 18, rand(.5, .9), lerp(.3, .08), shape=sphere(.3, burst((.2, 1.8), 1.3)), speed=rand(2, 5), acc=[0, -13, 0], collide=.05, pick=True, light=True)
+    P("morph_pool", "x_blob", 1, 1.1, lerp(.5, 1.5, "out"), face=FLAT, flip=True)
+    P("morph_lash", "x_tendril", f"{LEN} * .9 + 1", .16, [.75, rand(.12, .2)], shape=custom(along(.06), D), speed=3, face="lookat_direction", dirv=D, pick=True, light=True)
+    P("morph_spike", "x_tendril", 9, rand(.25, .4), [lerp(.2, 1.1, "out"), .16], shape=disc(.5, "outwards", True, (0, .5, 0)), speed=2, face="lookat_direction", pick=True, light=True)
+    P("morph_shine", "glint", 3, rand(.15, .3), lerp(.4, .05), shape=box((.3, .7, .3), "outwards", (0, 1, 0)), tint=[1, .7, .8, 1], add=True)
+def sense():
+    P("sense_eye", "e_eye", 1, .7, [.75, .75], shape=custom([0, .35, 0], [0, 1, 0]), speed=.2, flip=True, tint=fade("#ffffff", 1, .75))
+    P("sense_wave", "e_wave", 1, 1.1, lerp(.4, RAD), face=FLAT, flip=True, add=True)
+    P("sense_dome", "e_wave", 1, .9, lerp(.4, f"{RAD} * .5"), flip=True, tint=fade("#ffffff", .6, .3), add=True)
+    P("sense_mark", "e_mark", 1, .55, lerp(.95, .5, "out"), flip=True, add=True)
+    P("sense_heart", "e_heart", 1, .5, f".16 + .07 * math.abs(math.sin({AGE} * 360))", pick=True)
+    P("sense_track", "e_track", 1, 3.5, .2, face=FLAT, rot="variable.yaw", tint=fade("#ffffff", .9, .7))
+    P("sense_focus", "streak", 12, .3, [lerp(.7, .1), .02], shape=sphere(1.3, "inwards", True), speed=4, face="lookat_direction", tint=fade("#ffb84a", 1), add=True)
+    P("sense_strike", "e_mark", 1, .3, lerp(.4, 1.3, "out"), flip=True, rot=45, add=True)
+    P("sense_crit", "glint", 1, .24, lerp(1.5, .2), rot=45, tint=[1, .75, .3, 1], add=True)
+    P("sense_slow", "e_wave", 1, .8, lerp(1.6, .5), tint=fade("#ffd05a", .8, .4), flip=True, add=True)
+    P("sense_shards", "tail", 12, rand(.2, .4), [lerp(.35, .1), .025], shape=sphere(.2), speed=rand(4, 8), drag=2, face="lookat_direction", tint=ramp_t((0, "#fff2c8", 1), (1, "#ff5a1a", 0)), add=True)
+def grav():
+    P("grav_hole", "b_hole", 1, .1, f"{RAD} * (1 + math.random(0, .05))", pick=True, rot="variable.spin")
+    P("grav_pull", "b_pull", 16, .4, [lerp(.7, .15), lerp(.1, .02)], shape=sphere(f"{RAD} * 3", "inwards", True), speed=f"{RAD} * 7", face="lookat_direction", pick=True, add=True)
+    P("grav_rocks", "b_rock", 9, rand(.4, .7), lerp(.17, .03), shape=sphere(f"{RAD} * 2.8", "inwards", True), speed=f"{RAD} * 4", rot=f"{P1} * 360", spin=rand(-300, 300), pick=True)
+    P("grav_well", "b_well", 1, .6, RAD, face=FLAT, flip=True, add=True)
+    P("grav_press", "b_pull", 14, rand(.2, .4), [rand(.4, .9), .05], shape=disc(RAD, [0, -1, 0], False, (0, 3, 0)), speed=rand(9, 14), face="lookat_direction", pick=True, add=True)
+    P("grav_float", "b_rock", 10, rand(.9, 1.6), rand(.06, .18), shape=disc(RAD, [0, 1, 0]), speed=rand(.5, 1.6), rot=f"{P1} * 360", spin=rand(-90, 90), pick=True)
+    P("grav_dark", "b_dark", 5, rand(.45, .8), lerp(.14, .5, "out"), shape=sphere(.9, "outwards", True), speed=rand(.6, 1.6), drag=2, flip=True, rot=f"{P1} * 360", spin=80)
+    P("grav_snap", "b_well", 1, .22, lerp(2.4, .1), flip=True, add=True)
+    P("grav_burst", "b_pull", 24, rand(.3, .6), [lerp(.7, .1), .05], shape=sphere(.2), speed=rand(6, 13), drag=2, face="lookat_direction", pick=True, add=True)
+    P("grav_crush", "b_dark", 14, rand(.5, .9), lerp(.3, .8), shape=disc(RAD, "outwards", True, (0, .15, 0)), speed=2.4, drag=2, flip=True, rot=f"{P1} * 360")
+    P("grav_halo", "softring", 1, .3, lerp(f"{RAD} * 1.6", f"{RAD} * 1.1"), tint=ramp_t((0, "#4a3af0", 0), (.5, "#ff9a6a", .8), (1, "#ffffff", 0)), add=True)
+def twin():
+    P("twin_split", "j_split", 1, .45, [1, 1], shape=custom([0, .95, 0], [0, 1, 0]), flip=True)
+    P("twin_cards", "j_card", 20, rand(.5, .9), [.07, .1], shape=box((.4, .8, .3), "outwards", (0, .95, 0)), speed=rand(1, 3), acc=[0, -3, 0], drag=1.4, rot=f"{P1} * 360", spin=rand(-300, 300), flip=False, pick=True)
+    P("twin_pop", "j_pop", 1, .4, lerp(.3, 1.3, "out"), flip=True, add=False)
+    P("twin_link", "j_link", 1, .16, [f"{LEN} * .5", .06], face="lookat_direction", dirv=D, shape=custom([f"variable.d{a} * {LEN} * .5" for a in "xyz"], D), tint=fade("#ffffff", .9), add=True)
+    P("twin_a", "hot", 10, rand(.3, .6), lerp(.1, .01), shape=sphere(.3), speed=rand(1, 3), tint=[1, .48, .72, 1], add=True)
+    P("twin_b", "hot", 10, rand(.3, .6), lerp(.1, .01), shape=sphere(.3), speed=rand(1, 3), tint=[.35, .82, 1, 1], add=True)
+    P("twin_step", "ring", 2, .35, lerp(.2, .8), face=FLAT, tint=[f"{P1} < .5 ? 1 : .35", f"{P1} < .5 ? .48 : .82", f"{P1} < .5 ? .72 : 1", .8], add=True)
+    P("twin_mark", "j_pop", 1, .6, .5, shape=custom([0, .2, 0], [0, 1, 0]), flip=True)
+    P("twin_swap", "j_split", 2, rand(.2, .4), [1, 1], shape=custom([0, .95, 0], [0, 1, 0]), pick=True, tint=fade("#ffffff", .8, .3), add=True)
+    P("twin_lines", "streak", 14, rand(.18, .3), [rand(.4, .8), .025], shape=sphere(.4, "outwards", True), speed=rand(5, 9), face="lookat_direction", tint=[f"{P1} < .5 ? 1 : .35", f"{P1} < .5 ? .48 : .82", f"{P1} < .5 ? .72 : 1", 1], add=True)
+def frost():
+    P("frost_draw", "z_flake", 9, .45, lerp(.03, .12), shape=sphere(1.2, "inwards", True), speed=2.4, rot=f"{P1} * 60", spin=120, pick=True, add=True)
+    P("frost_palm", "z_burst", 1, .12, f".12 + {K} * .22", pick=True, rot="math.random(0, 360)", add=True)
+    P("frost_stream", "z_mist", 4, rand(.35, .6), lerp(.12, .85), shape=cone(.12, 1), speed=rand(12, 17), drag=1.2, flip=True, rot=f"{P1} * 360", tint=[1, 1, 1, .75])
+    P("frost_flakes", "z_flake", 6, rand(.4, .8), rand(.05, .11), shape=cone(.2, 1), speed=rand(9, 16), drag=1.4, acc=[0, -2, 0], rot=f"{P1} * 60", spin=rand(-300, 300), pick=True, add=True)
+    P("frost_darts", "z_shard", 4, rand(.25, .4), [.09, .24], shape=cone(.1, 1), speed=rand(16, 22), face="lookat_direction", rot=90, pick=True)
+    P("frost_spear", "z_shard", 1, .1, [.16, .55], face="lookat_direction", dirv=D, rot=90, pick=True)
+    P("frost_trail", "z_mist", 2, rand(.3, .6), lerp(.1, .4), shape=sphere(.08), speed=.3, flip=True, rot=f"{P1} * 360", tint=[1, 1, 1, .7])
+    P("frost_hit", "z_burst", 2, rand(.2, .35), lerp(.3, 1.2, "out"), flip=True, rot=f"{P1} * 360", add=True)
+    P("frost_break", "z_shard", 20, rand(.6, 1.1), [rand(.04, .09), rand(.1, .24)], shape=sphere(.35, burst((.2, 1.7), 1.2)), speed=rand(2.4, 5.4), acc=[0, -14, 0], rot=f"{P1} * 360", spin=rand(-500, 500), collide=.35, pick=True)
+    P("frost_crust", "z_rime", 5, 1.4, rand(.22, .42), shape=box((.32, .8, .32), "outwards", (0, .9, 0)), rot=f"{P1} * 360", tint=fade("#ffffff", .9, .7))
+    P("frost_floor", "z_rime", 1, 5, RAD, face=FLAT, rot=f"{P1} * 360", tint=ramp_t((0, "#ffffff", 0), (.05, "#ffffff", 1), (.8, "#ffffff", 1), (1, "#ffffff", 0)))
+    P("frost_spike", "z_shard", 3, rand(1.6, 2.4), [rand(.09, .17), f"math.random(.3, .6) * math.min(1, variable.particle_age * 9)"], shape=box((.35, .02, .35), [0, 1, 0], (0, .28, 0)), rot=rand(-24, 24), pick=True)
+    P("frost_fog", "z_mist", 9, rand(.9, 1.7), lerp(.3, 1.1, "out"), shape=disc(RAD, "outwards", False, (0, .15, 0)), speed=rand(.3, 1.4), drag=1, flip=True, rot=f"{P1} * 360", tint=[1, 1, 1, .7])
+    P("frost_ring", "z_burst", 1, .5, lerp(.5, RAD, "out"), face=FLAT, flip=True, add=True)
+def flame():
+    P("flame_hand", "q_tongue", 3, rand(.18, .32), [rand(.08, .14), rand(.16, .28)], shape=sphere(.07), speed=.5, acc=[0, 2, 0], flip=False, pick=True, add=True)
+    P("flame_charge", "q_cinder", 12, .4, lerp(.03, .09), shape=sphere(1.4, "inwards", True), speed=3.4, pick=True, rot=f"{P1} * 360", spin=300, add=True)
+    P("flame_orb", "q_ball", 1, .09, f".12 + {K} * .4", frame=1, rot="math.random(0, 360)", add=True)
+    P("flame_tail", "q_ball", 3, rand(.3, .55), lerp(.3, .1), shape=sphere(.1), speed=.6, flip=True, rot=f"{P1} * 360")
+    P("flame_stream", "q_ball", 5, rand(.35, .6), lerp(.14, .85, "out"), shape=cone(.13, 1), speed=rand(12, 17), drag=1.3, acc=[0, 1.4, 0], flip=True, rot=f"{P1} * 360", spin=rand(-90, 90), add=False)
+    P("flame_roll", "q_roll", 3, rand(.15, .25), [rand(.6, 1), rand(.18, .3)], shape=cone(.07, 1), speed=16, face="lookat_direction", pick=True, add=True)
+    P("flame_boom", "q_ball", 12, rand(.45, .8), lerp(.4, 1.3, "out"), shape=sphere(.4), speed=rand(1, 4), drag=2.4, acc=[0, 1.6, 0], flip=True, rot=f"{P1} * 360", spin=rand(-60, 60))
+    P("flame_boomlet", "q_ball", 3, rand(.35, .6), lerp(.25, .8, "out"), shape=sphere(.2), speed=rand(.5, 2), drag=2, acc=[0, 2, 0], flip=True, rot=f"{P1} * 360")
+    P("flame_flash", "hot", 1, .16, lerp(2.4, 1), tint=[1, .72, .3, 1], add=True)
+    P("flame_cinders", "q_cinder", 22, rand(.6, 1.3), lerp(.09, .02), shape=sphere(.3, burst((.2, 1.8), 1.1)), speed=rand(2.4, 6), acc=["math.sin(variable.particle_age * 500) * 2", -5, 0], drag=.6, collide=.3, rot=f"{P1} * 360", spin=rand(-400, 400), pick=True, add=True)
+    P("flame_wall", "q_tongue", 4, rand(.4, .7), [rand(.35, .55), rand(.7, 1.25)], shape=box((.4, .05, .4), [0, 1, 0], (0, .65, 0)), speed=.7, pick=True, add=True)
+    P("flame_lick", "q_tongue", 3, rand(.2, .34), [rand(.3, .5), rand(.55, 1)], shape=box((.4, .05, .4), [0, 1, 0], (0, .5, 0)), speed=1.4, pick=True)
+    P("flame_char", "q_char", 1, 5, ".6 + variable.particle_random_1 * .4", face=FLAT, rot=f"{P2} * 360", tint=ramp_t((0, "#ffffff", 1), (.8, "#ffffff", .9), (1, "#ffffff", 0)))
+    P("flame_glow", "glow", 1, .2, rand(1.1, 1.5), tint=[1, .45, .12, .6], add=True)
+    P("flame_aura", "q_tongue", 6, rand(.3, .5), [rand(.14, .26), rand(.3, .5)], shape=box((.35, .8, .3), [0, 1, 0], (0, .9, 0)), speed=.8, pick=True, add=True)
+def rift():
+    P("rift_open", "o_slit", 1, .3, [.5, 1.15], shape=custom([0, 1, 0], [0, 1, 0]), flip=True, add=True)
+    P("rift_gate", "o_gate", 1, .11, [.85 * 1.15, 1.2], shape=custom([0, 1.05, 0], [0, 1, 0]), face="lookat_y", pick=True)
+    P("rift_dots", "o_dot", 20, rand(.35, .8), lerp(.07, .01), shape=box((.5, 1, .5), "outwards", (0, 1, 0)), speed=rand(.6, 2.4), acc=[0, 1.6, 0], pick=True, add=True)
+    P("rift_suck", "o_dot", 22, .34, lerp(.02, .08), shape=sphere(1.7, "inwards", True, (0, 1, 0)), speed=4.6, pick=True, add=True)
+    P("rift_folds", "o_fold", 12, rand(.3, .55), lerp(.3, .02), shape=sphere(.5, "outwards", False, (0, 1, 0)), speed=rand(1, 3), rot=f"{P1} * 360", spin=rand(-700, 700), pick=True)
+    P("rift_ring", "o_ring", 1, .4, lerp(1.4, .2), face=FLAT, flip=True, add=True)
+    P("rift_out", "o_ring", 1, .45, lerp(.3, 1.6, "out"), face=FLAT, frame=2, add=True, tint=fade("#ffffff", 1, .3))
+    P("rift_seam", "o_slit", f"{LEN} * .6 + 1", rand(.1, .26), [rand(.05, .12), rand(.3, .8)], shape=custom(along(.1), D), pick=True, add=True)
+    P("rift_aim", "o_ring", 1, .14, .7, face=FLAT, pick=True, spin=200, add=True)
+    P("rift_cut", "o_slit", 1, .22, [.4, 1.5], rot=f"{P1} * 180", flip=True, add=True)
+    P("rift_flash", "glow", 1, .22, lerp(1.7, .5), shape=custom([0, 1, 0], [0, 1, 0]), tint=[.65, 1, .3, .8], add=True)
 
-@cell("star")
-def _(f): return lay(1.12 - rr / (.36 + .5 * np.abs(np.cos((th + np.pi / 2) * 2.5)) ** 1.6), (0, "#b8741c", 255), (.16, "#ffd23f", 255), (.5, "#fff6c4", 255))
-def sheet():
-    img = np.zeros((C * COLS, C * COLS, 4)); i = 0
-    for n, fr, fn in ORDER:
-        for f in range(fr):
-            r, c = divmod(i, COLS); img[r * C:(r + 1) * C, c * C:(c + 1) * C] = np.clip(fn(f), 0, 255); i += 1
-    assert i <= COLS * COLS, i
-    save_png(RP / f"textures/{NS}/particle/sheet.png", img); return i
-
-FX = {}
-def uv(name, f=0):
-    i = CELLS[name][0] + f; return [i % COLS * C, i // COLS * C]
-def P(name, spr, n=1, life=.5, size=.2, em="once", rate=20, active=.3, shape=None, speed=0, acc=None, drag=0, rot=0, spin=0, face="lookat_xyz", dirv=None, tint=None, add=False, flip=0, pick=0, collide=None, light=False, lifex=None):
-    """spr: sprite cell. pick: choose a random variant. flip: play frames over the particle's life."""
-    n_ = f"math.ceil({n} * variable.q)" if n > 1 else 1
-    c = {"minecraft:emitter_initialization": {"creation_expression": "variable.q = variable.q ?? 1;"}}
-    if em == "once": c["minecraft:emitter_lifetime_once"] = {"active_time": .05}; c["minecraft:emitter_rate_instant"] = {"num_particles": n_}
-    else: c["minecraft:emitter_lifetime_once"] = {"active_time": active}; c["minecraft:emitter_rate_steady"] = {"spawn_rate": f"{rate} * variable.q", "max_particles": n}
-    c.update(shape or {"minecraft:emitter_shape_point": {}})
-    c["minecraft:particle_lifetime_expression"] = {"max_lifetime": life}
-    c["minecraft:particle_initial_speed"] = speed
-    if rot or spin: c["minecraft:particle_initial_spin"] = {"rotation": rot, "rotation_rate": spin}
-    if acc or drag: c["minecraft:particle_motion_dynamic"] = {"linear_acceleration": acc or [0, 0, 0], "linear_drag_coefficient": drag}
-    if collide: c["minecraft:particle_motion_collision"] = dict(collision_radius=.06, coefficient_of_restitution=collide, collision_drag=4)
-    b = {"size": size if isinstance(size, list) else [size, size], "facing_camera_mode": face}
-    if dirv: b["direction"] = {"mode": "custom_direction", "custom_direction": dirv}
-    elif face == "lookat_direction": b["direction"] = {"mode": "derive_from_velocity", "min_speed_threshold": .01}
-    u = {"texture_width": C * COLS, "texture_height": C * COLS}
-    if flip: u["flipbook"] = {"base_UV": uv(spr), "size_UV": [C, C], "step_UV": [C, 0], "frames_per_second": 8, "max_frame": flip, "stretch_to_lifetime": True, "loop": False}
-    elif pick: x, y = uv(spr); u["uv"] = [f"{x} + math.floor(variable.particle_random_4 * {pick - .01}) * {C}", y]; u["uv_size"] = [C, C]
-    else: u["uv"] = uv(spr); u["uv_size"] = [C, C]
-    b["uv"] = u; c["minecraft:particle_appearance_billboard"] = b
-    if tint: c["minecraft:particle_appearance_tinting"] = {"color": {"interpolant": "variable.particle_age / variable.particle_lifetime", "gradient": {f"{k:.2f}": v for k, v in tint.items()}} if isinstance(tint, dict) else tint}
-    if light: c["minecraft:particle_appearance_lighting"] = {}
-    FX[f"{NS}:{name}"] = {"format_version": "1.10.0", "particle_effect": {"description": {"identifier": f"{NS}:{name}", "basic_render_parameters": {"material": "particles_add" if add else "particles_blend", "texture": f"textures/{NS}/particle/sheet"}}, "components": c}}
-age = "(variable.particle_age / variable.particle_lifetime)"
-R = lambda i: f"variable.particle_random_{i}"
-def sphere(r, d="outwards", surf=False, off=(0, 0, 0)): return {"minecraft:emitter_shape_sphere": {"radius": r, "direction": d, "surface_only": surf, "offset": list(off)}}
-def disc(r, d="outwards", surf=False, off=(0, 0, 0)): return {"minecraft:emitter_shape_disc": {"radius": r, "plane_normal": "y", "direction": d, "surface_only": surf, "offset": list(off)}}
-def custom(off, d): return {"minecraft:emitter_shape_custom": {"offset": list(off), "direction": d}}
-def cone(spread, back=1): return {"minecraft:emitter_shape_point": {"direction": [f"variable.d{a} * {back} + math.random(-{spread}, {spread})" for a in "xyz"]}}
-D = ["variable.dx", "variable.dy", "variable.dz"]
-fade = lambda *rgb, a=1, hold=.5: {0: [*rgb, a], hold: [*rgb, a], 1: [*rgb, 0]}
-
-def define():
-    FX.clear()
-    # ===== saps =====
-    helix = lambda ph, r, h: custom([f"math.cos(variable.emitter_age * 720 + {ph}) * {r}", f"variable.emitter_age * {h}", f"math.sin(variable.emitter_age * 720 + {ph}) * {r}"], [0, 1, 0])
-    P("perennial_swirl", "seed", 46, "math.random(.6, 1)", f".11 * (1 - {age} * .7)", "steady", 30, 1.5, helix(0, ".8 - variable.emitter_age * .3", 1.35), .25, rot=f"{R(1)} * 360", spin=140, tint=fade(1, 1, 1))
-    P("perennial_burst", "resin", 26, "math.random(.7, 1.2)", f"math.lerp(.16, .06, {age})", shape=sphere(.3), speed="math.random(2.4, 4.6)", acc=[0, -8, 0], drag=.6, collide=.25)
-    P("perennial_halo", "pulse", 1, .7, f"math.lerp(.3, 2.6, math.sqrt({age}))", face="emitter_transform_xz", tint={0: [1, .8, .36, 1], .6: [1, .6, .16, .7], 1: [1, .5, .1, 0]}, add=True)
-    P("wildtype_magenta", "shard", 40, .7, f".14 * (1 - {age})", "steady", 26, 1.5, helix(0, .7, 1.35), .1, rot=f"{R(1)} * 360", spin="math.random(-400, 400)")
-    P("wildtype_teal", "shard", 40, .7, f".14 * (1 - {age})", "steady", 26, 1.5, helix(180, .7, 1.35), .1, rot=f"{R(1)} * 360", spin="math.random(-400, 400)"); FX[f"{NS}:wildtype_teal"]["particle_effect"]["components"]["minecraft:particle_appearance_billboard"]["uv"]["uv"] = uv("shard", 1)
-    P("wildtype_burst", "shard", 30, "math.random(.4, .9)", [f".09 * (1 - {age} * .5)", f".24 * (1 - {age} * .5)"], shape=sphere(.2), speed="math.random(3, 8)", drag=2.4, rot=f"{R(1)} * 360", spin="math.random(-600, 600)", pick=2)
-    P("daylily_swirl", "petal", 30, "math.random(1, 1.7)", .15, "steady", 18, 1.5, custom(["math.cos(variable.emitter_age * 400 + variable.particle_random_1 * 70) * .9", "1.9 - variable.emitter_age * .4", "math.sin(variable.emitter_age * 400 + variable.particle_random_1 * 70) * .9"], ["math.random(-1, 1)", -.4, "math.random(-1, 1)"]), .5, acc=["math.sin(variable.particle_age * 260) * 1.6", -.35, "math.cos(variable.particle_age * 230) * 1.6"], rot=f"{R(2)} * 360", spin="math.random(-120, 120)", pick=2, tint=fade(1, 1, 1, hold=.75))
-    P("daylily_burst", "petal", 24, "math.random(1, 1.8)", .17, shape=sphere(.3), speed="math.random(2, 3.6)", acc=["math.sin(variable.particle_age * 260) * 2", -1.6, "math.cos(variable.particle_age * 230) * 2"], drag=1.8, rot=f"{R(2)} * 360", spin="math.random(-240, 240)", pick=2, tint=fade(1, 1, 1, hold=.75))
-    P("daylily_wilt", "petal", 26, "math.random(1.2, 2)", f"math.lerp(.17, .1, {age})", "steady", 22, 1.1, sphere(.6, [0, -1, 0], off=(0, 1.4, 0)), .2, acc=["math.sin(variable.particle_age * 200)", -1.3, "math.cos(variable.particle_age * 200)"], rot=f"{R(2)} * 360", spin=60, tint=fade(.9, .8, .7, hold=.7)); FX[f"{NS}:daylily_wilt"]["particle_effect"]["components"]["minecraft:particle_appearance_billboard"]["uv"]["uv"] = uv("petal", 2)
-    P("heartbeat", "pulse", 1, .55, f"math.lerp(.2, 1.25, math.sqrt({age}))", tint={0: ["variable.r", "variable.g", "variable.b", .9], 1: ["variable.r", "variable.g", "variable.b", 0]}, add=True)
-    P("inject_pop", "glow", 1, .22, f"math.lerp(.5, .05, {age})", tint=["variable.r", "variable.g", "variable.b", 1], add=True)
-    # ===== Kiln =====
-    P("kiln_gather", "ember", 10, .42, f"math.lerp(.03, .1, {age})", shape=sphere(1.3, "inwards", True), speed=3, pick=2, rot=f"{R(1)} * 360")
-    P("kiln_palm", "glow", 1, .14, ".12 + variable.heat * .34", tint=[1, ".35 + variable.heat * .4", ".08 + variable.heat * .25", 1], add=True)
-    P("kiln_core", "kcore", 1, .11, ["variable.len * .5", ".15 + math.random(0, .035)"], face="lookat_direction", dirv=D, add=False)
-    P("kiln_edge", "kedge", 1, .13, ["variable.len * .5", ".32 + math.random(0, .08)"], face="lookat_direction", dirv=D, add=True, tint=[1, 1, 1, .85])
-    P("kiln_sparks", "ember", 9, "math.random(.25, .6)", f".075 * (1 - {age})", shape=cone(.75, -1), speed="math.random(4, 9)", acc=[0, -16, 0], collide=.4, pick=2)
-    P("kiln_drip", "slag", 3, "math.random(.7, 1.1)", [.07, .11], shape=cone(.5, -.3), speed="math.random(.6, 1.6)", acc=[0, -11, 0], collide=.02)
-    P("kiln_smoke", "smoke", 3, "math.random(1, 1.7)", f"math.lerp(.2, .75, {age})", shape=sphere(.15), speed=.5, acc=[0, 1.6, 0], drag=.7, rot=f"{R(1)} * 360", spin=30, flip=4)
-    P("kiln_scorch", "scorch", 1, 7, ".75 + variable.particle_random_1 * .3", face="direction_z", dirv=D, tint={0: [1, 1, 1, 1], .1: [.7, .6, .6, 1], .8: [.6, .6, .6, .9], 1: [.6, .6, .6, 0]})
-    P("kiln_vent", "steam", 26, "math.random(.6, 1.1)", f"math.lerp(.12, .62, {age})", "steady", 34, .7, cone(.24), "math.random(3, 5)", acc=[0, 1.4, 0], drag=2.6, rot=f"{R(1)} * 360", flip=4)
-    # ===== Express =====
-    P("express_set", "grit", 12, .4, f"math.lerp(.08, .24, {age})", shape=disc(.5, "outwards", True, (0, .1, 0)), speed=1.4, drag=3, pick=2, tint=fade(1, 1, 1, hold=.4))
-    P("express_rail", "rail", 14, "math.random(.22, .42)", [f"math.lerp(1.1, .3, {age})", .05], shape=custom(["math.random(-.6, .6)", "math.random(.1, 1.8)", "math.random(-.6, .6)"], D), speed="math.random(3, 7)", drag=3, face="lookat_direction", dirv=D, add=True)
-    P("express_wake", "wake", 1, .26, [f"math.lerp(1.5, 2.3, {age})", f"math.lerp(.8, 1.4, {age})"], face="lookat_direction", dirv=D, tint=fade(1, 1, 1, a=.8, hold=.2), add=True)
-    P("express_lamp", "lamp", 1, .75, f".22 * (1 - {age} * .4)", tint=fade(1, 1, 1, hold=.35)); FX[f"{NS}:express_lamp"]["particle_effect"]["components"]["minecraft:particle_appearance_billboard"]["uv"]["uv"] = [f"{uv('lamp')[0]} + math.floor(variable.hot) * {C}", uv("lamp")[1]]
-    P("express_step", "grit", 3, .45, f"math.lerp(.07, .26, {age})", shape=cone(.5, -.6), speed=1.6, acc=[0, .8, 0], drag=2.4, pick=2, tint=fade(1, 1, 1, a=.8, hold=.3))
-    P("express_hit", "wake", 5, .3, [f"math.lerp(.2, .6, {age})", f"math.lerp(.12, .3, {age})"], shape=sphere(.5, surf=True), speed=6, drag=5, face="lookat_direction", tint=fade(1, 1, 1, hold=.4), add=True)
-    P("express_brake", "rail", 18, "math.random(.2, .5)", [.16, .03], "steady", 60, .3, cone(.45), "math.random(4, 8)", acc=[0, -12, 0], face="lookat_direction", collide=.5, tint=[1, .75, .4, 1], add=True)
-    # ===== Mooring =====
-    P("mooring_rope", "rope", 1, .1, ["variable.len * .5", .12], face="lookat_direction", dirv=D)
-    P("mooring_knot", "knot", 1, .1, .17, rot="variable.spin")
-    P("mooring_catch", "tide", 3, "math.random(.3, .55)", f"math.lerp(.2, 1.3, math.sqrt({age}))", tint=fade(1, 1, 1, hold=.3), rot=f"{R(1)} * 360", add=True)
-    P("mooring_hold", "bubble", 3, "math.random(.6, 1)", f".08 * (1 - {age} * .6)", shape=custom(["math.cos(variable.particle_random_1 * 360) * variable.rad", "math.random(-.6, .6)", "math.sin(variable.particle_random_1 * 360) * variable.rad"], [0, 1, 0]), speed=.8, acc=["math.sin(variable.particle_age * 500) * 3", .4, "math.cos(variable.particle_age * 500) * 3"])
-    P("mooring_release", "knot", 9, "math.random(.3, .6)", f".16 * (1 - {age})", shape=cone(.5), speed="math.random(4, 7)", drag=2.5, rot=f"{R(1)} * 360", spin=700)
-    P("mooring_tow", "bubble", 3, .55, f"math.lerp(.16, .03, {age})", shape=sphere(.4), speed=.4, tint=fade(1, 1, 1))
-    P("mooring_splash", "tide", 2, .5, f"math.lerp(.3, 2.3, math.sqrt({age}))", face="emitter_transform_xz", tint=fade(1, 1, 1, hold=.25), rot=f"{R(1)} * 360", add=True)
-    P("mooring_spray", "bubble", 18, "math.random(.5, .9)", f".12 * (1 - {age})", shape=disc(.4, ["math.random(-1, 1)", "math.random(1, 2.2)", "math.random(-1, 1)"]), speed="math.random(2, 4)", acc=[0, -9, 0], collide=.2)
-    # ===== Circuit =====
-    P("circuit_node", "node", 1, .12, ".3 + math.random(0, .1)", rot="math.random(0, 90)", add=True)
-    P("circuit_arc", "arc", 1, .1, ["variable.len * .5", "variable.w"], face="lookat_direction", dirv=D, pick=4, add=True)
-    P("circuit_finger", "filament", 3, .12, [.16, .07], shape=sphere(.18), rot=f"{R(1)} * 360", pick=2, add=True)
-    P("circuit_flash", "node", 1, .18, f"math.lerp(1.5, .3, {age})", rot="math.random(0, 90)", tint=[.8, .85, 1, .8], add=True)
-    P("circuit_sparks", "filament", 12, "math.random(.2, .5)", [f".13 * (1 - {age})", .04], shape=sphere(.2), speed="math.random(3, 7)", acc=[0, -10, 0], face="lookat_direction", collide=.5, pick=2, add=True)
-    P("circuit_creep", "arc", 5, .22, ["math.random(.3, .7)", .12], shape=disc(1.1, off=(0, .06, 0)), face="emitter_transform_xz", rot=f"{R(1)} * 360", pick=4, add=True)
-    P("circuit_ozone", "steam", 3, "math.random(.6, 1)", f"math.lerp(.12, .4, {age})", shape=sphere(.25), speed=.3, acc=[0, .9, 0], flip=4, tint=[.72, .76, 1, .7])
-    # ===== Piledriver =====
-    P("pile_jab", "thump", 1, .16, f"math.lerp(.25, .62, {age})", rot="math.random(0, 90)", tint=fade(1, 1, 1, hold=.6))
-    P("pile_hook", "thump", 2, .24, f"math.lerp(.5, 1.5, math.sqrt({age}))", rot="math.random(0, 90)", tint=fade(1, .95, .8, hold=.5))
-    P("pile_press", "grit", 5, .35, f"math.lerp(.2, .05, {age})", shape=disc(1.6, "inwards", True, (0, .1, 0)), speed=3.4, pick=2)
-    P("pile_column", "column", 7, "math.random(.3, .5)", ["math.random(.9, 1.6)", .09], shape=disc(.7, [0, 1, 0]), speed="math.random(2, 6)", face="lookat_direction", tint=fade(1, 1, 1, a=.8, hold=.3))
-    P("pile_ring", "quake", 1, .5, f"math.lerp(.4, variable.rad, math.sqrt({age}))", face="emitter_transform_xz", tint=fade(1, 1, 1, hold=.35))
-    P("pile_chips", "chip", 24, "math.random(.8, 1.4)", "math.random(.1, .24)", shape=disc("variable.rad * .5", [f"math.cos({R(1)} * 360) * .7", "math.random(1.2, 2.6)", f"math.sin({R(1)} * 360) * .7"]), speed="math.random(3, 5.4)", acc=[0, -15, 0], rot=f"{R(2)} * 360", spin="math.random(-500, 500)", collide=.3, pick=3, light=True)
-    P("pile_crack", "crack", 1, 6, "variable.rad * .72", face="emitter_transform_xz", tint=fade(1, 1, 1, hold=.75))
-    P("pile_dust", "grit", 20, "math.random(.7, 1.3)", f"math.lerp(.25, .85, {age})", shape=disc(1, "outwards", True, (0, .2, 0)), speed="variable.rad * 1.5", drag=2.8, rot=f"{R(1)} * 360", pick=2, tint=fade(1, 1, 1, a=.75, hold=.25))
-    # ===== city =====
-    P("lab_spore", "spore", 8, "math.random(2, 3.6)", f".05 * math.sin({age} * 180)", "steady", 5, 1.6, {"minecraft:emitter_shape_box": {"half_dimensions": [1.6, .8, 1.6], "direction": [0, 1, 0]}}, .12, acc=["math.sin(variable.particle_age * 90) * .1", 0, 0], add=True)
-    P("cart_steam", "steam", 3, "math.random(1, 1.6)", f"math.lerp(.08, .32, {age})", shape=sphere(.08), speed=.2, acc=[0, .55, 0], drag=.4, flip=4, tint=[1, 1, 1, .6])
-    P("beacon", "beacon", 1, .28, f"variable.size * math.sin({age} * 180)", tint=["variable.r", "variable.g", "variable.b", 1], add=True)
-    P("daze", "star", 5, 1.2, f".15 * (1 - {age} * .3)", shape=custom(["math.cos(variable.particle_random_1 * 72 + variable.emitter_random_1 * 360) * .45", 0, "math.sin(variable.particle_random_1 * 360) * .45"], ["-math.sin(variable.particle_random_1 * 360)", .1, "math.cos(variable.particle_random_1 * 360)"]), speed=.7, spin=160, tint=fade(1, 1, 1, hold=.7))
-    P("knock", "star", 9, "math.random(.4, .8)", f".22 * (1 - {age} * .6)", shape=sphere(.25), speed="math.random(3, 6)", drag=3, acc=[0, -4, 0], rot=f"{R(1)} * 360", spin=300)
-    P("exhaust", "smoke", 1, "math.random(.5, .9)", f"math.lerp(.08, .3, {age})", shape=cone(.2), speed=.6, acc=[0, .5, 0], drag=1, flip=4, tint=[.85, .85, .9, .55])
-    P("skid", "smoke", 4, "math.random(.4, .8)", f"math.lerp(.15, .6, {age})", shape=sphere(.3), speed=.6, acc=[0, .4, 0], drag=2, flip=4, tint=[1, 1, 1, .7])
-    P("treat", "cross", 3, "math.random(.7, 1.1)", f".13 * (1 - {age} * .5)", shape=sphere(.5), speed=.1, acc=[0, .9, 0], tint=fade(1, 1, 1, hold=.7))
-    P("alarm", "bang", 1, .8, f".2 + .12 * math.exp(-{age} * 9)", speed=.5, shape={"minecraft:emitter_shape_point": {"direction": [0, 1, 0]}}, tint=fade(1, 1, 1, hold=.7))
-    P("shutter", "shutter", 1, .12, f"math.lerp(.7, .15, {age})", add=True)
-    P("loot", "bill", 8, "math.random(.9, 1.5)", [.13, .08], shape=sphere(.2, [f"math.random(-1, 1)", "math.random(1, 2)", "math.random(-1, 1)"]), speed="math.random(1.5, 2.6)", acc=["math.sin(variable.particle_age * 300) * 2", -4, 0], drag=.8, rot=f"{R(1)} * 360", spin=160, collide=.05, pick=2)
+def serums():
+    rgb = lambda a=1: ["variable.r", "variable.g", "variable.b", a]
+    P("heartbeat", "beat", 1, .6, lerp(.3, 1.6, "out"), flip=True, tint={0: rgb(.9), 1: rgb(0)}, add=True)
+    P("inject_pop", "glint", 1, .22, lerp(.6, .05), tint=rgb(), add=True)
+    P("inject_drip", "drop", 4, rand(.4, .7), rand(.025, .05), shape=sphere(.05), speed=.6, acc=[0, -9, 0], collide=.05, pick=True, tint=rgb())
+    P("vein_glow", "p_vein", 5, rand(.12, .26), [rand(.18, .34), .07], shape=box((.3, .8, .2), "outwards", (0, .95, 0)), rot=f"{P1} * 360", pick=True, tint=rgb(), add=True)
+    P("perennial_swirl", "p_leaf", 46, rand(.6, 1), [lerp(.16, .03), lerp(.08, .02)], "steady", 30, 1.5, helix(0, ".85 - variable.emitter_age * .3", 1.35), .25, rot=f"{P1} * 360", spin=140, pick=True, add=True)
+    P("perennial_veins", "p_vein", 30, rand(.1, .2), [rand(.4, .8), .14], "steady", 22, 1.4, disc(1.1, off=(0, .06, 0)), face=FLAT, rot=f"{P1} * 360", pick=True, add=True)
+    P("perennial_burst", "p_leaf", 36, rand(.7, 1.3), [lerp(.2, .05), lerp(.1, .02)], shape=sphere(.3), speed=rand(2.4, 5.6), acc=[0, -5, 0], drag=.9, rot=f"{P1} * 360", spin=rand(-300, 300), pick=True, collide=.2, add=True)
+    P("perennial_halo", "softring", 2, rand(.6, .9), lerp(.3, 3, "out"), face=FLAT, tint=ramp_t((0, "#fff0c0", 1), (.4, "#ffa52e", .8), (1, "#c86a10", 0)), add=True)
+    P("perennial_beam", "streak", 6, rand(.5, .9), [2.6, lerp(.16, .02)], shape=disc(.45, [0, 1, 0], off=(0, 1.8, 0)), speed=1.2, face="lookat_direction", dirv=[0, 1, 0], tint=ramp_t((0, "#ffffff", .9), (.4, "#ffc75a", .8), (1, "#c86a10", 0)), add=True)
+    P("wildtype_magenta", "w_split", 40, .7, lerp(.17, 0), "steady", 26, 1.5, helix(0, .75, 1.35), .1, rot=f"{P1} * 360", spin=rand(-500, 500))
+    P("wildtype_teal", "w_split", 40, .7, lerp(.17, 0), "steady", 26, 1.5, helix(180, .75, 1.35), .1, frame=1, rot=f"{P1} * 360", spin=rand(-500, 500))
+    P("wildtype_tears", "w_tear", 26, rand(.05, .14), [rand(.3, .7), rand(.12, .3)], "steady", 22, 1.4, box((.7, 1, .7), "outwards", (0, 1, 0)), rot=f"{P1} * 360", pick=True)
+    P("wildtype_burst", "w_split", 40, rand(.4, 1), [lerp(.09, .02), lerp(.26, .06)], shape=sphere(.2), speed=rand(3, 9), drag=2, rot=f"{P1} * 360", spin=rand(-700, 700), pick=True)
+    P("wildtype_shock", "w_tear", 8, rand(.12, .24), [rand(.8, 1.5), rand(.3, .5)], rot=f"{P1} * 360", pick=True)
+    P("daylily_swirl", "d_petal", 34, rand(1, 1.7), .17, "steady", 20, 1.5, orbit(".9", .2, 1.9), .9, acc=["math.sin(variable.particle_age * 200)", -.5, "math.cos(variable.particle_age * 200)"], rot=f"{P2} * 360", spin=rand(-120, 120), pick=False, tint=fade("#ffffff", 1, .8))
+    P("daylily_burst", "d_petal", 30, rand(1, 1.8), .19, shape=sphere(.3), speed=rand(2, 4), acc=["math.sin(variable.particle_age * 260) * 2", -1.6, "math.cos(variable.particle_age * 230) * 2"], drag=1.8, rot=f"{P2} * 360", spin=rand(-240, 240), pick=False, frame=1, tint=fade("#ffffff", 1, .75))
+    P("daylily_bloom", "softring", 1, .5, lerp(.3, 1.9, "out"), tint=ramp_t((0, "#fff0e6", 1), (.5, "#ff7a62", .7), (1, "#a83a2c", 0)), add=True)
+    P("daylily_wilt", "d_petal", 26, rand(1.2, 2), lerp(.18, .1), "steady", 22, 1.1, sphere(.6, [0, -1, 0], off=(0, 1.4, 0)), .2, acc=["math.sin(variable.particle_age * 200)", -1.3, "math.cos(variable.particle_age * 200)"], frame=3, rot=f"{P2} * 360", spin=60, tint=fade("#ffffff", 1, .7))
+def city():
+    P("fire_big", "c_fire", 6, rand(.45, .8), [rand(.4, .7), rand(.8, 1.4)], shape=box((.7, .2, .7), [0, 1, 0], (0, .6, 0)), speed=.7, flip=True, add=True)
+    P("fire_smoke", "c_smoke", 3, rand(1.8, 2.8), lerp(.5, 2, "out"), shape=box((.6, .2, .6), [0, 1, 0], (0, 1.4, 0)), speed=1, acc=[.3, 1.4, 0], drag=.5, flip=True, rot=f"{P1} * 360", spin=rand(-20, 20))
+    P("fire_ember", "q_cinder", 6, rand(1, 1.8), lerp(.06, .01), shape=box((.7, .3, .7), [0, 1, 0], (0, 1, 0)), speed=1, acc=["math.sin(variable.particle_age * 300) * 2", 1.6, 0], pick=True, add=True)
+    P("hose", "c_water", 7, rand(.6, .9), [rand(.05, .09), rand(.12, .24)], shape=cone(.05, 1), speed=rand(10, 12), acc=[0, -9.8, 0], face="lookat_direction", rot=90, pick=True, collide=.1)
+    P("splash", "c_water", 9, rand(.3, .6), rand(.04, .09), shape=sphere(.2, burst((.6, 1.8), 1)), speed=rand(1, 3), acc=[0, -11, 0], pick=True)
+    P("lab_spore", "hot", 8, rand(2, 3.6), f".04 * math.sin({AGE} * 180)", "steady", 5, 1.6, box((1.6, .8, 1.6), [0, 1, 0]), .12, tint=[.6, 1, .8, .9], add=True)
+    P("cart_steam", "c_steam", 3, rand(1, 1.6), lerp(.1, .42), shape=sphere(.08), speed=.2, acc=[0, .55, 0], drag=.4, flip=True, tint=[1, 1, 1, .7])
+    P("steam", "c_steam", 4, rand(1.2, 2), lerp(.2, .95), shape=disc(.3, [0, 1, 0]), speed=1.2, drag=.4, flip=True, rot=f"{P1} * 360", tint=[1, 1, 1, .6])
+    P("beacon", "hot", 1, .28, f"variable.size * math.sin({AGE} * 180)", tint=["variable.r", "variable.g", "variable.b", 1], add=True)
+    P("daze", "star4", 5, 1.2, f".15 * (1 - {AGE} * .3)", shape=orbit(.45, 0, .1), speed=.9, acc=[f"-math.cos({P1} * 360) * 1.8", 0, f"-math.sin({P1} * 360) * 1.8"], spin=180)
+    P("knock", "star4", 9, rand(.4, .8), lerp(.24, .08), shape=sphere(.25), speed=rand(3, 6), drag=3, acc=[0, -4, 0], rot=f"{P1} * 360", spin=300, pick=True)
+    P("exhaust", "c_smoke", 1, rand(.5, .9), lerp(.1, .36), shape=cone(.2), speed=.6, acc=[0, .5, 0], drag=1, flip=True, tint=[.85, .85, .9, .6])
+    P("skid", "c_steam", 4, rand(.4, .8), lerp(.15, .65), shape=sphere(.3), speed=.6, acc=[0, .4, 0], drag=2, flip=True, tint=[.85, .85, .85, .8])
+    P("treat", "plus", 3, rand(.7, 1.1), lerp(.15, .06), shape=sphere(.5), speed=.1, acc=[0, .9, 0], tint=fade("#ffffff", 1, .7))
+    P("alarm", "bang", 1, .8, f".2 + .12 * math.exp(-{AGE} * 9)", speed=.5, shape={"minecraft:emitter_shape_point": {"direction": [0, 1, 0]}}, tint=fade("#ffffff", 1, .7))
+    P("talk", "bubble", 1, 1, f".24 * math.min(1, {AGE} * 9)", speed=.2, shape={"minecraft:emitter_shape_point": {"direction": [0, 1, 0]}}, pick=True, tint=fade("#ffffff", 1, .8))
+    P("shutter", "glint", 1, .14, lerp(.9, .15), tint=[1, 1, .95, 1], add=True)
+    P("loot", "bill", 8, rand(.9, 1.5), [.13, .13], shape=sphere(.2, burst((1, 2))), speed=rand(1.5, 2.6), acc=["math.sin(variable.particle_age * 300) * 2", -4, 0], drag=.8, rot=f"{P1} * 360", spin=160, collide=.05, pick=True)
+    P("confetti", "confetti", 30, rand(1.4, 2.4), .06, shape=sphere(.4, burst((1, 2.6))), speed=rand(2, 4), acc=["math.sin(variable.particle_age * 300) * 2", -3, 0], drag=1, rot=f"{P1} * 360", spin=rand(-500, 500), collide=.02, pick=True)
+    P("punch", "m_pow", 1, .16, lerp(.2, .5, "out"), flip=True, rot=f"{P1} * 90")
+    P("goal", "streak", 3, rand(.7, 1.1), [4, .09], shape=disc(.4, [0, 1, 0], off=(0, 3.4, 0)), speed=.6, face="lookat_direction", dirv=[0, 1, 0], tint=fade("#ffd05a", .8), add=True)
+    P("goal_ring", "ring", 1, 1, lerp(.3, 1.6, "out"), face=FLAT, tint=fade("#ffd05a", 1, .4), add=True)
+    P("glass", "w_glass", 24, rand(.6, 1.2), rand(.05, .16), shape=box((.8, .6, .3)), speed=rand(1.5, 4), acc=[0, -14, 0], collide=.3, rot=f"{P1} * 360", spin=rand(-600, 600), pick=True)
+def duel():
+    """Bare hands, power reveals, hero entrances and the emergency services."""
+    rgb = lambda a=1: ["variable.r", "variable.g", "variable.b", a]
+    P("brawl_hit", "x_smack", 1, .2, lerp(.35, .7, "out"), flip=True, rot=f"{P1} * 90")
+    P("brawl_heavy", "x_smack", 1, .28, lerp(.6, 1.5, "out"), flip=True, rot=f"{P1} * 90")
+    P("brawl_stars", "x_star", 7, rand(.25, .5), lerp(.17, .02), shape=sphere(.12), speed=rand(3, 7), drag=3, acc=[0, -5, 0], rot=f"{P1} * 360", spin=rand(-500, 500), pick=True, tint=ramp_t((0, "#ffffff", 1), (.4, "#ffd75a", 1), (1, "#ff8a1c", .6)))
+    P("brawl_swipe", "x_swipe", 1, .2, .85, face="rotate_xyz", flip=True, rot="variable.spin")
+    P("brawl_dust", "s_dust", 5, rand(.35, .6), lerp(.12, .5), shape=disc(.4, "outwards", True, (0, .1, 0)), speed=rand(1.5, 3), drag=3, flip=True)
+    P("brawl_guard", "x_guard", 1, .26, lerp(.6, 1, "out"), flip=True, face="lookat_xyz")
+    P("brawl_clash", "x_clash", 1, .24, lerp(.5, 1.3, "out"), flip=True)
+    P("brawl_sparks", "tail", 14, rand(.15, .35), [lerp(.34, .06), .03], shape=sphere(.08), speed=rand(5, 11), drag=3, face="lookat_direction", tint=ramp_t((0, "#ffffff", 1), (.4, "#ffc23a", 1), (1, "#c23a10", 0)), add=True)
+    P("brawl_after", "x_print", 1, 6, [.11, .2], face=FLAT, rot="variable.yaw", tint=fade("#ffffff", .8, .6))
+    P("brawl_dodge", "streak", 9, rand(.16, .3), [rand(.4, .9), .025], shape=box((.2, .8, .2), D, (0, .9, 0)), speed=rand(3, 6), face="lookat_direction", tint=fade("#e6f0ff", .9), add=True)
+    P("reveal_rays", "x_ray", 10, rand(1.2, 2), [rand(1.2, 2.4), rand(.2, .5)], rot=f"{P1} * 360", spin=rand(-36, 36), tint={0: rgb(0), .2: rgb(.7), .7: rgb(.5), 1: rgb(0)}, add="yes")
+    P("reveal_ring", "ring", 3, rand(.5, .9), lerp(.2, 3.2, "out"), face=FLAT, tint={0: rgb(1), 1: rgb(0)}, add=True)
+    P("reveal_cards", "x_card", 14, 1.5, [.12, .17], shape=orbit(1.25, .5, .9), speed=2.6, acc=[f"-math.cos({P1} * 360 + variable.particle_age * 120) * 4", .3, f"-math.sin({P1} * 360 + variable.particle_age * 120) * 4"], flip=True)
+    P("reveal_stars", "x_star", 30, rand(.7, 1.4), lerp(.19, .02), shape=sphere(.3), speed=rand(3, 8), drag=1.6, acc=[0, -3, 0], rot=f"{P1} * 360", spin=rand(-400, 400), pick=True, tint={0: [1, 1, 1, 1], .35: rgb(1), 1: rgb(.2)})
+    P("reveal_pillar", "streak", 9, rand(.7, 1.3), [rand(2.5, 4.5), lerp(.2, .02)], shape=disc(.6, [0, 1, 0], off=(0, 2, 0)), speed=rand(1, 3), face="lookat_direction", dirv=[0, 1, 0], tint={0: rgb(0), .15: rgb(1), 1: rgb(0)}, add=True)
+    P("reveal_dust", "hot", 26, rand(1, 2.2), lerp(.07, .01), shape=box((1.4, .2, 1.4), [0, 1, 0]), speed=rand(.6, 1.8), acc=["math.sin(variable.particle_age * 260) * 1.2", .4, "math.cos(variable.particle_age * 230) * 1.2"], tint=rgb(), add=True)
+    P("hero_land", "s_dust", 16, rand(.5, .9), lerp(.3, 1.1), shape=disc(.7, "outwards", True, (0, .1, 0)), speed=rand(4, 7), drag=3, flip=True)
+    P("hero_shine", "glint", 1, .5, lerp(.2, 1.8, "out"), rot=f"{AGE} * 60", tint=fade("#fff6d8", 1), add=True)
+    P("hero_trail", "tail", 3, rand(.3, .6), [rand(.6, 1.2), .06], shape=box((.3, .6, .3), "outwards", (0, 1, 0)), speed=.2, face="lookat_direction", dirv=D, tint={0: rgb(.9), 1: rgb(0)}, add=True)
+    P("siren_light", "x_siren", 1, .16, lerp(.3, 1.4, "out"), pick=True, add="yes")
+    P("loot_bills", "bill", 12, rand(1.2, 2.2), [.15, .15], shape=sphere(.35, burst((1, 2.4))), speed=rand(2, 4), acc=["math.sin(variable.particle_age * 260) * 3", -3, "math.cos(variable.particle_age * 230) * 3"], drag=1, rot=f"{P1} * 360", spin=rand(-200, 200), collide=.04, pick=True)
+    P("coins", "x_vault", 8, rand(.6, 1.1), .1, shape=sphere(.1, burst((1, 2.6))), speed=rand(3, 5), acc=[0, -12, 0], collide=.4, flip=False, pick=True, rot=f"{P1} * 40")
+    P("mutation_leak", "w_split", 2, rand(.5, .9), [.05, .13], shape=box((.3, .8, .3), "outwards", (0, 1, 0)), speed=.7, acc=[0, .8, 0], pick=True, rot=f"{P1} * 360", spin=200)
+    P("mastery", "x_ray", 8, 1.1, [.9, .24], rot=f"{P1} * 360", spin=50, tint=fade("#ffd75a", .8), add="yes")
+GROUPS = dict(duel=duel, heat=heat, speed=speed, might=might, tele=tele, volt=volt, air=air, veil=veil, sonic=sonic, ward=ward, nova=nova, steel=steel, mend=mend, phase=phase, morph=morph, sense=sense, grav=grav, twin=twin, frost=frost, flame=flame, rift=rift, serum=serums, city=city)
+def define(): FX.clear(); [fn() for fn in GROUPS.values()]
+def listing():
+    """Names by group, for the effect theatre in the yard."""
+    out = {}
+    for g, f in GROUPS.items(): FX.clear(); f(); out[g] = [k.split(":")[1] for k in FX]; FX.clear()
+    define(); d = ROOT / "tools/scripts/data"; d.mkdir(exist_ok=True); (d / "effects.js").write_text("// Generated by tools/hh/particles.py. Do not edit.\n/** @type {Record<string, string[]>} */\nexport const FX_LIST = " + json.dumps(out, separators=(",", ":")) + ";\n")
 def emit():
-    n = sheet(); define()
+    import shutil
+    shutil.rmtree(RP / "particles", ignore_errors=True); shutil.rmtree(RP / f"textures/{NS}/particle", ignore_errors=True); n = paint(); define(); listing()
     for k, v in FX.items(): write_json(RP / "particles" / f"{k.split(':')[1]}.particle.json", v)
-    return n, len(FX)
+    return f"{len(FX)} effects from {len(CELL)} sprites on {n} sheets"

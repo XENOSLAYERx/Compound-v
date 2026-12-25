@@ -5,7 +5,7 @@
    "identifier": "hh:beacon",
    "basic_render_parameters": {
     "material": "particles_add",
-    "texture": "textures/hh/particle/sheet"
+    "texture": "textures/hh/particle/base"
    }
   },
   "components": {
@@ -30,15 +30,15 @@
     ],
     "facing_camera_mode": "lookat_xyz",
     "uv": {
-     "texture_width": 256,
-     "texture_height": 256,
+     "texture_width": 512,
+     "texture_height": 64,
      "uv": [
       64,
-      192
+      0
      ],
      "uv_size": [
-      32,
-      32
+      64,
+      64
      ]
     }
    },

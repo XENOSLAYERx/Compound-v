@@ -1,0 +1,60 @@
+// The training yard at the waterfront works: borrow any power, watch any effect on its own, and the developer's switches.
+import { system, world } from "@minecraft/server";
+import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+import { CITY } from "./data/city.js";
+import { FX_LIST } from "./data/effects.js";
+import { QUALITY, add, alive, attempt, ding, dist, fx, give, later, mid, now, overworld, prefs, savePrefs, sound, stats, take, title, v3 } from "./lib.js";
+import { MOVES, POWERS, RARITY, hint, setAllowed, st } from "./powers/index.js";
+import { MUTATIONS, SAPS, clearGrafts, hold, inject, owns, record, wilt } from "./saps.js";
+import { anchor, at, goTo, local, work } from "./world.js";
+import { KINDS, close, event, start } from "./events.js";
+import { CAST, heroes, summon } from "./heroes.js";
+import { STEPS, file, level, setFile } from "./fame.js";
+import { arrivals } from "./cinema.js";
+import { count } from "./traffic.js";
+import { folk } from "./people.js";
+import { drop, job, take as take_ } from "./jobs.js";
+
+const Y = CITY.core.places.yard_centre, icon = (n) => `textures/hh/ui/${n}`, show = async (p, f) => { const r = await attempt(() => f.show(p)); return r && !r.canceled ? r : null; };
+const loans = new Map();                                      // player id -> borrowed powers
+export const inYard = (l) => { if (!anchor()) return false; const q = local(l); return Math.abs(q.x - Y[0]) < 26 && Math.abs(q.z - Y[2]) < 31; };
+export const toYard = (p) => anchor() && goTo(p, at(Y[0], Y[1], Y[2] - 14), ["§6Training yard", "Borrow anything. Break nothing you can't sweep up."]);
+export async function yard(p) {
+  const f = new ActionFormData().title("Training yard").body("§7Borrow powers without a serum, or watch an effect by itself. Loans go back when you return them or leave the game."); const go = []; const b = (t, i, fn) => { f.button(t, icon(i)); go.push(fn); };
+  if (anchor() && !inYard(p.location)) b("§lGo to the yard§r\n§8Dummies and open ground", "target", () => toYard(p)); b("§lPower gallery§r\n§8All twenty, with their moves", "nova", () => gallery(p)); b("§lEffect theatre§r\n§8Play one effect at a time", "sense", () => theatre(p)); b("§lReturn loans§r", "permit", () => { for (const id of loans.get(p.id) ?? []) if (!owns(p, id)) for (const k of id === "morph" ? ["morph", "morph_beast", "morph_guise"] : [id]) take(p, k, 9); loans.delete(p.id); st(p).free = false; p.sendMessage("§7Every loan is back on the shelf."); }); b("§lDeveloper desk§r\n§8Events, heroes, numbers", "gear", () => desk(p)); const r = await show(p, f); if (r) go[r.selection]();
+}
+export async function gallery(p) {
+  const ids = Object.keys(POWERS).sort((a, b) => RARITY[POWERS[b].rarity].odds - RARITY[POWERS[a].rarity].odds), f = new ActionFormData().title("Power gallery"); for (const k of ids) { const P = POWERS[k], R = RARITY[P.rarity]; f.button(`§l${P.name}§r\n§8${R.name}${owns(p, k) ? "  yours, level " + level(p, k) : ""}`, icon(k)); } const r = await show(p, f); if (!r) return; const k = ids[r.selection], P = POWERS[k], R = RARITY[P.rarity], x = file(p).xp[k] ?? 0, l = level(p, k);
+  const c = await show(p, new ActionFormData().title(P.name).body(`§7Rarity: §f${R.name}\n§7Your level: §f${l} of 5§7${l < 5 ? `, ${STEPS[l] - x} uses or hits to the next` : ""}\n\n§eTap§r  ${P.tip[0]}\n§eHold§r  ${P.tip[1]}\n§eSneak§r  ${P.tip[2]}\n\n§7Energy: ${P.cost.tap} a tap, ${P.cost.start} to start holding, ${P.cost.sneak} for the sneak move.`).button("Borrow it", icon(k)).button("Watch its effects", icon("sense")).button("Back")); if (!c) return; if (c.selection === 0) lend(p, k); else if (c.selection === 1) play(p, k); else gallery(p);
+}
+export function lend(p, id) { const s = loans.get(p.id) ?? new Set(); s.add(id); loans.set(p.id, s); hold(p, id); p.sendMessage(`§6${POWERS[id].name}§r on loan. §7${hint(POWERS[id])}`); sound(p.dimension, "ui.ready", p.location); }
+const KIT = { duel: "Bare hands and reveals", serum: "The three serums", city: "City and emergencies" };
+async function theatre(p) { const ks = Object.keys(FX_LIST), f = new ActionFormData().title("Effect theatre").body(`§7${ks.reduce((n, k) => n + FX_LIST[k].length, 0)} effects. They play one by one in front of you with their name and cost.`); for (const k of ks) f.button(`${POWERS[k]?.name ?? KIT[k] ?? k}\n§8${FX_LIST[k].length} effects`, icon(k in POWERS ? k : { duel: "fists", serum: "perennial", city: "permit" }[k])); const r = await show(p, f); if (r) play(p, ks[r.selection]); }
+const V = { dx: 0, dy: 0, dz: 1, len: 5, heat: 0.8, rad: 2.2, w: 0.8, k: 0.8, spin: 40, yaw: 40, size: 0.6, hot: 0.7, r: 1, g: 0.7, b: 0.3 }, playing = new Map(); const LONG = /stream|line|seg|after|thread|link|beam|core|sheath|ribbon|track/;
+export function play(p, k) { const run = {}; playing.set(p.id, run); const d = p.getViewDirection(), l = Math.hypot(d.x, d.z) || 1, c = add(p.location, v3((d.x / l) * 5.5, 0.1, (d.z / l) * 5.5)); FX_LIST[k].forEach((id, i) => later(10 + i * 30, () => { if (!alive(p) || playing.get(p.id) !== run) return; const flatOne = /ring|floor|crack|creep|pool|scar|burn|scorch|well|ground|column|lift|dust|swirl|helix|veins|beam|print|after$|halo$|lines|press|crush|float|cone|dome|split|cards/.test(id), a = flatOne ? c : add(c, v3(0, 1.2, 0)); fx(p.dimension, id, a, V); if (LONG.test(id)) later(3, () => fx(p.dimension, id, a, V)); later(1, () => p.onScreenDisplay.setActionBar(`§6hh:${id}§r  §7${i + 1} of ${FX_LIST[k].length}, ${prefs(p).quality} preset`)); })); later(20 + FX_LIST[k].length * 30, () => playing.get(p.id) === run && playing.delete(p.id)); }
+
+async function desk(p) {
+  const f = new ActionFormData().title("Developer desk").body(`§7${stats.last} emitters last tick, ${stats.lastDropped} dropped. ${folk.size} people, ${count().moving} cars moving, ${count().parked} parked, ${work.tiles} blocks of city built since loading, slowest piece ${work.slowest} ms.`), go = [], b = (t, i, fn) => { f.button(t, icon(i)); go.push(fn); };
+  b("Start an event", "mission", () => events(p)); b("Call a hero down", "camera", () => heroMenu(p)); b("Play the arrival film", "camera", async () => { if (!(await arrivals(p))) p.sendMessage("§7Stand on a street in a built part of the city, with no event running."); }); b("Take a chosen dose", "perennial", () => doseMenu(p)); b("Player numbers", "casebook", () => numbers(p)); b(`Endless energy: ${st(p).free ? "on" : "off"}`, "volt", () => { st(p).free = !st(p).free; ding(p, "ui.ready"); }); b("Return every power", "permit", () => { clearGrafts(p); p.sendMessage("§7Powers, mutation and timers are gone. Your levels stay."); }); if (st(p).brief) b("End the Flash dose now", "daylily", () => wilt(p)); b("Time and weather", "gear", () => sky(p)); const r = await show(p, f); if (r) go[r.selection]();
+}
+async function events(p) { const f = new ActionFormData().title("Events"), ks = Object.keys(KINDS); for (const k of ks) f.button(KINDS[k][0]); f.button("End the current one"); const r = await show(p, f); if (!r) return; if (r.selection === ks.length) return close(true, undefined, "Called off."); if (!start(ks[r.selection], p)) p.sendMessage("§7Needs a street with shops nearby, and no event running."); }
+async function heroMenu(p) { const ks = Object.keys(CAST), f = new ActionFormData().title("Heroes"); for (const k of ks) f.button(`${CAST[k].name}\n§8${CAST[k].power}`); const r = await show(p, f); if (!r) return; const d = p.getViewDirection(); summon(ks[r.selection], add(p.location, v3(d.x * 5, 0, d.z * 5)), add(p.location, v3(d.x * 22, 24, d.z * 22))); }
+async function doseMenu(p) { const ks = Object.keys(POWERS), ss = Object.keys(SAPS), r = await show(p, new ModalFormData().title("Chosen dose").dropdown("Serum", ss.map((k) => SAPS[k].name)).dropdown("Power", ks.map((k) => `${POWERS[k].name} (${RARITY[POWERS[k].rarity].name})`))); if (r) inject(p, ss[Number(r.formValues[0])], ks[Number(r.formValues[1])]); }
+async function numbers(p) { const f = file(p), r = await show(p, new ModalFormData().title("Player numbers").slider("Reputation", -100, 100, { valueStep: 5, defaultValue: Math.round(f.fame / 5) * 5 }).slider("Wanted", 0, 5, { defaultValue: Math.round(f.heat) }).slider("Halcyon standing", 0, 100, { valueStep: 5, defaultValue: Math.round(f.stand / 5) * 5 }).slider("Dose credit", 0, 50, { defaultValue: Math.min(50, f.money) })); if (!r) return; const [fa, he, sd, mo] = r.formValues.map(Number); setFile(p, { fame: fa, heat: he, stand: sd, money: mo }); }
+async function sky(p) { const o = [{ n: "Morning", at: 1000 }, { n: "Noon", at: 6000 }, { n: "Evening", at: 12000 }, { n: "Night", at: 14000 }], f = new ActionFormData().title("Time and weather"); for (const q of o) f.button(q.n); f.button("Rain"); f.button("Clear"); const r = await show(p, f); if (!r) return; if (r.selection < 4) world.setTimeOfDay(o[r.selection].at); else attempt(() => overworld().runCommand(r.selection === 4 ? "weather rain" : "weather clear")); }
+
+/** `/scriptevent hh:dev <order>`: the developer desk without menus. Answers through `hht:reply`, which the test pack listens for. */
+function dev(p, text) {
+  const [k, a, b] = text.split(" "); let r;
+  if (k === "drop") { drop(p, "Dropped."); r = true; } else if (k === "lend") { lend(p, a); r = true; } else if (k === "free") r = st(p).free = a !== "off"; else if (k === "dose") r = inject(p, a, b); else if (k === "clear") { clearGrafts(p); r = true; } else if (k === "wilt") { wilt(p); r = true; } else if (k === "event") r = start(a, p, b === "boss"); else if (k === "stop") { close(a !== "lost", b === "me" ? p : undefined, "Called off."); r = true; } else if (k === "film") { arrivals(p).then((v) => reply({ film: v })); return; } else if (k === "job") r = take_(p, a) ?? true; else if (k === "set") { setFile(p, { [a]: Number(b) }); r = true; } else if (k === "hero") { const d = p.getViewDirection(); r = !!summon(a, add(p.location, v3(d.x * 5, 0, d.z * 5)), add(p.location, v3(d.x * 14, 14, d.z * 14))); } else if (k === "show") { play(p, a); r = true; }
+  const s = st(p), ev = event(), H = heroes(), { heatAt, ...f } = file(p); stats.peak = k === "peak" ? 0 : stats.peak;
+  reply({ r, en: Math.round(s.en), scene: s.scene?.kind, brief: s.brief?.id, powers: record(p).powers ?? [], mutation: record(p).mutation, fx: stats.total, peak: stats.peak, file: f, job: job(p)?.id, event: ev && { kind: ev.kind, over: !!ev.over, won: ev.won, heat: ev.heat, hp: ev.hp, up: !!ev.gaveUp, taken: !!ev.taken, crew: ev.crew.length, cars: ev.cars.filter(Boolean).map((c) => [c.kind, !!c.parked]), safe: ev.safe.size, at: ev.at, foe: attempt(() => ev.foes[0]?.location), hurt: attempt(() => ev.hurt[0]?.id) }, heroes: Object.fromEntries(Object.entries(H).map(([n, h]) => [n, { s: h.s, up: !!h.up, at: attempt(() => h.e.location) }])) });
+}
+const reply = (o) => attempt(() => overworld().runCommand("scriptevent hht:reply " + JSON.stringify(o)));
+export function initYard() {
+  system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: p }) => { if (id === "hh:dev" && p?.typeId === "minecraft:player") attempt(() => dev(/** @type {any} */ (p), message)); }, { namespaces: ["hh"] });
+  setAllowed((p, id) => id === "fists" || owns(p, id) || loans.get(p.id)?.has(id) || attempt(() => p.getGameMode() === "Creative", false));
+  world.afterEvents.playerLeave.subscribe(({ playerId }) => loans.delete(playerId));
+  world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => { if (!initialSpawn) return; for (const id in POWERS) if (!owns(p, id) && p.getGameMode() !== "Creative") for (const k of id === "morph" ? ["morph", "morph_beast", "morph_guise"] : [id]) take(p, k, 9); });
+  system.runInterval(() => attempt(() => { if (!anchor()) return; if (!overworld().getPlayers().some((p) => dist(p.location, at(...Y)) < 48) || !overworld().getBlock(at(...Y))) return; for (const d of CITY.core.dummies) { const w = at(...d); if (!overworld().getEntities({ type: "hh:dummy", location: w, maxDistance: 1.6 }).length) { const e = overworld().spawnEntity("hh:dummy", w); e.setRotation({ x: 0, y: 180 }); } } }), 60);
+}

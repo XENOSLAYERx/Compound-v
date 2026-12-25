@@ -1,0 +1,87 @@
+{
+ "format_version": "1.10.0",
+ "particle_effect": {
+  "description": {
+   "identifier": "hh:sonic_inhale",
+   "basic_render_parameters": {
+    "material": "particles_blend",
+    "texture": "textures/hh/particle/sonic"
+   }
+  },
+  "components": {
+   "minecraft:emitter_initialization": {
+    "creation_expression": "variable.q = variable.q ?? 1;"
+   },
+   "minecraft:emitter_lifetime_once": {
+    "active_time": 0.05
+   },
+   "minecraft:emitter_rate_instant": {
+    "num_particles": "math.ceil((7) * variable.q)"
+   },
+   "minecraft:emitter_shape_point": {
+    "offset": [
+     0,
+     0,
+     0
+    ],
+    "direction": [
+     "variable.dx * 1 + math.random(-0.7, 0.7)",
+     "variable.dy * 1 + math.random(-0.7, 0.7)",
+     "variable.dz * 1 + math.random(-0.7, 0.7)"
+    ]
+   },
+   "minecraft:particle_lifetime_expression": {
+    "max_lifetime": 0.3
+   },
+   "minecraft:particle_initial_speed": 2.5,
+   "minecraft:particle_appearance_billboard": {
+    "size": [
+     0.3,
+     "math.lerp(0.1, 0.02, (variable.particle_age / variable.particle_lifetime))"
+    ],
+    "facing_camera_mode": "lookat_direction",
+    "direction": {
+     "mode": "derive_from_velocity",
+     "min_speed_threshold": 0.01
+    },
+    "uv": {
+     "texture_width": 512,
+     "texture_height": 256,
+     "uv": [
+      "384 + math.floor(variable.particle_random_4 * 1.99) * 64",
+      64
+     ],
+     "uv_size": [
+      64,
+      64
+     ]
+    }
+   },
+   "minecraft:particle_appearance_tinting": {
+    "color": {
+     "interpolant": "(variable.particle_age / variable.particle_lifetime)",
+     "gradient": {
+      "0.00": [
+       1.0,
+       0.722,
+       0.643,
+       0.8
+      ],
+      "0.50": [
+       1.0,
+       0.722,
+       0.643,
+       0.8
+      ],
+      "1.00": [
+       1.0,
+       0.722,
+       0.643,
+       0
+      ]
+     }
+    }
+   }
+  }
+ }
+}

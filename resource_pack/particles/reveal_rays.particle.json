@@ -1,0 +1,82 @@
+{
+ "format_version": "1.10.0",
+ "particle_effect": {
+  "description": {
+   "identifier": "hh:reveal_rays",
+   "basic_render_parameters": {
+    "material": "particles_add",
+    "texture": "textures/hh/particle/duel"
+   }
+  },
+  "components": {
+   "minecraft:emitter_initialization": {
+    "creation_expression": "variable.q = variable.q ?? 1;"
+   },
+   "minecraft:emitter_lifetime_once": {
+    "active_time": 0.05
+   },
+   "minecraft:emitter_rate_instant": {
+    "num_particles": "math.ceil((10) * variable.q)"
+   },
+   "minecraft:emitter_shape_point": {},
+   "minecraft:particle_lifetime_expression": {
+    "max_lifetime": "math.random(1.2, 2)"
+   },
+   "minecraft:particle_initial_speed": 0,
+   "minecraft:particle_initial_spin": {
+    "rotation": "variable.particle_random_1 * 360",
+    "rotation_rate": "math.random(-36, 36)"
+   },
+   "minecraft:particle_appearance_billboard": {
+    "size": [
+     "math.random(1.2, 2.4)",
+     "math.random(0.2, 0.5)"
+    ],
+    "facing_camera_mode": "lookat_xyz",
+    "uv": {
+     "texture_width": 512,
+     "texture_height": 256,
+     "uv": [
+      384,
+      192
+     ],
+     "uv_size": [
+      64,
+      64
+     ]
+    }
+   },
+   "minecraft:particle_appearance_tinting": {
+    "color": {
+     "interpolant": "(variable.particle_age / variable.particle_lifetime)",
+     "gradient": {
+      "0.00": [
+       "variable.r",
+       "variable.g",
+       "variable.b",
+       0
+      ],
+      "0.20": [
+       "variable.r",
+       "variable.g",
+       "variable.b",
+       0.7
+      ],
+      "0.70": [
+       "variable.r",
+       "variable.g",
+       "variable.b",
+       0.5
+      ],
+      "1.00": [
+       "variable.r",
+       "variable.g",
+       "variable.b",
+       0
+      ]
+     }
+    }
+   }
+  }
+ }
+}

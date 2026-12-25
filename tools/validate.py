@@ -72,6 +72,7 @@ for i, v in part.items(): t = v["particle_effect"]["description"]["basic_render_
 for i, v in part.items():
     for x in walk(v):
         if isinstance(x, dict) and isinstance(x.get("effect"), str): need(x["effect"] in part, i, "child", x["effect"])
+        if isinstance(x, dict) and "direction" in x and "mode" in x: need(x["mode"] in ("custom", "derive_from_velocity"), i, "direction mode", x["mode"])
 for i, v in snd.items():
     for s in v["sounds"]: s = s if isinstance(s, str) else s["name"]; need((RP / (s + ".ogg")).exists() or not ours(i), i, "sound file", s)
 # structures: every block they hold must exist, with states it really has
@@ -85,19 +86,52 @@ for p in (BP / "structures").rglob("*.mcstructure"):
             need(i in blocks, p.name, "block", i); d = blocks.get(i, {}).get("description", {}); known = set(d.get("states", {})) | {s for t in d.get("traits", {}).values() for s in t.get("enabled_states", [])}
             need(all(k in known or k.replace("minecraft:", "") in {x.replace("minecraft:", "") for x in known} for k in b["states"]), p.name, i, dict(b["states"]), known)
 # scripts
+def calls(code):
+    """(function, [argument texts]) for the calls that name an effect, sound, pose or act."""
+    for m in re.finditer(r"(?<![\w.])(fx|line|sound|ding|pose|holdPose|act)\(", code):
+        if code[max(0, m.start() - 9):m.start()].endswith("function "): continue
+        d, q, cur, out, i = 1, "", "", [], m.end()
+        while d and i < len(code):
+            c = code[i]; i += 1
+            if q: q = "" if c == q and code[i - 2] != "\\" else q
+            elif c in "\"'`": q = c
+            elif c in "([{": d += 1
+            elif c in ")]}": d -= 1
+            if not d: break
+            if c == "," and d == 1 and not q: out.append(cur); cur = ""
+            else: cur += c
+        yield m[1], [*out, cur]
+def names(arg):
+    """String values an argument can take; the changing part of a template becomes \0. Nothing when it is computed elsewhere."""
+    arg = re.sub(r"""[!=]==?\s*["'][^"']*["']""", "", arg); arg = re.sub(r"""\[\s*["'][^"']*["']\s*\]""", "", arg) if "?" in arg and "[" in arg and "pick" not in arg else arg
+    out = [re.sub(r"\$\{[^}]*\}", "\0", x) for x in re.findall(r"`([^`]*)`", arg)]; arg = re.sub(r"`[^`]*`", "", arg); out += [("\0" if pre else "") + q + ("\0" if plus else "") for pre, q, plus in re.findall(r"""(\+\s*)?["']([^"']*)["'](\s*\+)?""", arg)]; return [x for x in out if x]
+def reads(v):
+    """Variables an effect expects from the caller: read somewhere, never set by a curve or its own expressions, and with no fallback."""
+    t = json.dumps(v); mine = {k.split(".")[-1] for k in v["particle_effect"].get("curves", {})} | set(re.findall(r"v(?:ariable)?\.(\w+)\s*=[^=]", t)); used = set(re.findall(r"\bv(?:ariable)?\.(\w+)(?!\s*\?\?)", t))
+    return {x for x in used - mine if not x.startswith(("particle_", "emitter_")) and not re.search(rf"v(?:ariable)?\.{x}\s*\?\?", t)}
+acts = {x for v in props.values() for x in (v.get("hh:act", {}).get("values", []) if isinstance(v, dict) and isinstance(v.get("hh:act"), dict) else [])}
 js = {p: p.read_text() for p in (BP / "scripts").rglob("*.js")}; ids = set(props) | set(blocks) | set(items) | set(part) | {q for v in props.values() for q in v} | {k for p, v in of(BP, "entities").items() for k in v["minecraft:entity"].get("events", {})}
-structs = {"hh:" + p.stem for p in (BP / "structures").rglob("*.mcstructure")}; own = set(re.findall(r'"(hh:[\w.]+)"', (ROOT / "tools/hh/blocks.py").read_text())) | {"hh:found", "hh:stats"}
+structs = {"hh:" + p.stem for p in (BP / "structures").rglob("*.mcstructure")}; own = set(re.findall(r'"(hh:[\w.]+)"', (ROOT / "tools/hh/blocks.py").read_text())) | {"hh:found", "hh:stats", "hh:dev"}
 saved = {i for t in js.values() for i in re.findall(r'(?:DynamicProperty|[sS]ave|load|store|read)\w*\(\s*["`](hh:[\w.]+)', t)}    # names the scripts save things under
 for p, t in js.items():
     code = re.sub(r"(?m)^\s*//.*$", "", t); r = p.relative_to(BP)
-    for i in set(re.findall(r'["`](hh:[a-z0-9_.]+)["`]', code)): need(i in ids or i in structs or i in own or i in saved or i[-1] == "_" and any(k.startswith(i) for k in ids | structs), r, "id", i)
+    for i in set(re.findall(r'["`](hh:[a-z0-9_.]+)["`]', code)): need(i in ids or i in structs or i in own or i in saved or i[-1] == "_" and any(k.startswith(i) for k in ids | structs) or f'startsWith("{i}")' in code, r, "id", i)
     for i in set(re.findall(r'["`](animation\.hh\.[\w.]+)["`]', code)): need(i in anim, r, "animation", i)
     for a, m in re.findall(r'import\s*\{([^}]*)\}\s*from\s*"(\.[^"]+)"', code):
         f = (p.parent / m).resolve(); need(f in js, r, "imports missing file", m); src = js.get(f, "")
         for x in a.split(","):
             x = x.split(" as ")[0].strip(); x and need(re.search(rf"export\s+(?:async\s+)?(?:const|let|function\*?|class)\s+{re.escape(x)}\b|export\s+(?:const|let)[^;\n]*[,\s]{re.escape(x)}\s*=|export\s*\{{[^}}]*\b{re.escape(x)}\b", src), r, "imports", x, "which is not exported by", m)
-    for i in set(re.findall(r'(?:sound|ding)\([^"()]*(?:\([^()]*\))?[^"()]*"([a-z_.]+)"', code)): need("hh." + i in snd or i in snd or "hh:" + i in snd, r, "sound", i)
-    for i in set(re.findall(r'\bfx\([^"()]*(?:\([^()]*\))?[^"()]*"([a-z_]+)"', re.sub(r'=== "\w+"', "", code))): need("hh:" + i in part, r, "particle", i)
+    for fn, args in calls(code):
+        lits = names(args[1]) if len(args) > 1 else []
+        for i in lits:
+            pat = re.compile(re.escape(i).replace(re.escape("\0"), r"[\w.]*") + "$"); hit = lambda pre, pool: [k for k in pool if pat.match(k[len(pre):]) and k.startswith(pre)]
+            if fn in ("sound", "ding"): need(hit("hh.", snd), r, "sound", i.replace("\0", "*"))
+            elif fn in ("pose", "holdPose"): need(hit("animation.hh.", anim), r, "pose", i.replace("\0", "*"))
+            elif fn in ("fx", "line"):
+                got = hit("hh:", part); need(got, r, "particle", i.replace("\0", "*")); v = args[3 if fn == "fx" else 4] if len(args) > (3 if fn == "fx" else 4) else "{}"
+                if got and len(got) == 1 and "\0" not in i and v.strip().startswith("{") and not re.search(r"\.\.\.(?!dir\()", v):    # a value the effect reads but the call leaves out would be zero in game
+                    have = set(re.findall(r"[{,]\s*(\w+)\s*(?=[:,}])", re.sub(r"\([^()]*(?:\([^()]*\)[^()]*)*\)", "", v))) | ({"dx", "dy", "dz"} if "...dir(" in v or fn == "line" else set()) | ({"len"} if fn == "line" else set()); miss = reads(part[got[0]]) - have; need(not miss, r, i, "is called without", sorted(miss))
+            elif fn == "act": need(i in acts, r, "act", i)
 # manifests, and nothing in the packs that should not ship
 a, b = J[RP / "manifest.json"], J[BP / "manifest.json"]; dep = [d for d in b["dependencies"] if d.get("uuid") == a["header"]["uuid"]]; need(dep and dep[0]["version"] == a["header"]["version"], "behaviour pack does not depend on this resource pack")
 uu = [m["uuid"] for v in (a, b) for m in [v["header"], *v["modules"]]]; need(len(set(uu)) == len(uu), "a uuid is used twice")

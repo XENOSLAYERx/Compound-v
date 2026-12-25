@@ -1,0 +1,30 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:attachable": {
+  "description": {
+   "identifier": "hh:daylily",
+   "materials": {
+    "default": "entity_emissive_alpha",
+    "enchanted": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/hh/entity/attach_daylily",
+    "enchanted": "textures/misc/enchanted_item_glint"
+   },
+   "geometry": {
+    "default": "geometry.hh.attach.daylily"
+   },
+   "animations": {
+    "a0": "animation.hh.attach.injector"
+   },
+   "scripts": {
+    "animate": [
+     "a0"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.hh.basic"
+   ]
+  }
+ }
+}

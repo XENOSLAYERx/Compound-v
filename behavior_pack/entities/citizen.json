@@ -197,6 +197,116 @@
        "target": "self"
       },
       "interact_text": "action.hh.grab"
+     },
+     {
+      "on_interact": {
+       "filters": {
+        "all_of": [
+         {
+          "test": "is_family",
+          "subject": "other",
+          "value": "player"
+         },
+         {
+          "test": "enum_property",
+          "subject": "self",
+          "domain": "hh:act",
+          "value": "move"
+         }
+        ]
+       },
+       "event": "hh:touch",
+       "target": "self"
+      },
+      "interact_text": "action.hh.talk"
+     },
+     {
+      "on_interact": {
+       "filters": {
+        "all_of": [
+         {
+          "test": "is_family",
+          "subject": "other",
+          "value": "player"
+         },
+         {
+          "test": "enum_property",
+          "subject": "self",
+          "domain": "hh:act",
+          "value": "work"
+         }
+        ]
+       },
+       "event": "hh:touch",
+       "target": "self"
+      },
+      "interact_text": "action.hh.talk"
+     },
+     {
+      "on_interact": {
+       "filters": {
+        "all_of": [
+         {
+          "test": "is_family",
+          "subject": "other",
+          "value": "player"
+         },
+         {
+          "test": "enum_property",
+          "subject": "self",
+          "domain": "hh:act",
+          "value": "talk"
+         }
+        ]
+       },
+       "event": "hh:touch",
+       "target": "self"
+      },
+      "interact_text": "action.hh.talk"
+     },
+     {
+      "on_interact": {
+       "filters": {
+        "all_of": [
+         {
+          "test": "is_family",
+          "subject": "other",
+          "value": "player"
+         },
+         {
+          "test": "enum_property",
+          "subject": "self",
+          "domain": "hh:act",
+          "value": "cheer"
+         }
+        ]
+       },
+       "event": "hh:touch",
+       "target": "self"
+      },
+      "interact_text": "action.hh.talk"
+     },
+     {
+      "on_interact": {
+       "filters": {
+        "all_of": [
+         {
+          "test": "is_family",
+          "subject": "other",
+          "value": "player"
+         },
+         {
+          "test": "enum_property",
+          "subject": "self",
+          "domain": "hh:act",
+          "value": "down"
+         }
+        ]
+       },
+       "event": "hh:touch",
+       "target": "self"
+      },
+      "interact_text": "action.hh.help"
      }
     ]
    },

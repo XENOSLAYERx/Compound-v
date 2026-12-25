@@ -1,0 +1,29 @@
+// Short contracts from Halcyon and from people who should know better. One at a time, each under two minutes.
+import { system, world } from "@minecraft/server";
+import { FEET, G, TW, tileAt } from "./plan.js";
+import { add, alive, attempt, ding, dist, flat, fx, ground, later, mid, now, onHit, overworld, pick, sound, title, v3 } from "./lib.js";
+import { anchor, at, builtAt, local } from "./world.js";
+import { ARROW, doors, event, start } from "./events.js";
+import { bump, fame, file, money, stand } from "./fame.js";
+import { glyph, hudPart } from "./powers/index.js";
+
+const open = new Map(); export const job = (p) => open.get(p.id);
+export const JOBS = {
+  courier: { name: "Cold delivery", icon: "daylily", text: "Carry a case of cultures to a shop across town before they wilt. A car helps.", pay: [2, 4, 3], begin(p, j) { const l = local(p.location), d = pick(doors(l, 90, 230)); if (!d) return "No shop far enough away yet. Walk on a little."; j.to = at(d.x, FEET, d.z); j.left = 500 + flat(p.location, j.to) * 6; j.goal = `Deliver to ${d.name}`; }, tick(p, j) { if (flat(p.location, j.to) < 3.4 && Math.abs(p.location.y - j.to.y) < 4) return true; } },
+  roof: { name: "Rooftop run", icon: "speed", text: "Six marks above the street. Any power you like, or none.", pay: [2, 3, 5], begin(p, j) { const l = local(p.location); j.marks = []; let a = Math.random() * 6.28, x = l.x, z = l.z; for (let k = 0; k < 14 && j.marks.length < 6; k++) { a += (Math.random() - 0.5) * 1.5; const u = x + Math.cos(a) * 20, w = z + Math.sin(a) * 20, b = Math.hypot(u - l.x, w - l.z) < 58 && builtAt(u, w) && attempt(() => overworld().getTopmostBlock({ x: at(u, 0, 0).x, z: at(0, 0, w).z })); if (!b) { a += 2; continue; } x = u; z = w; j.marks.push(add(b.location, v3(0.5, 1, 0.5))); } if (j.marks.length < 4) return "Not enough roofs around here."; j.n = 0; j.left = 1800; }, tick(p, j) { j.to = j.marks[j.n]; j.goal = `Mark ${j.n + 1} of ${j.marks.length}`; if (dist(p.location, j.to) < 3.6) { fx(p.dimension, "reveal_stars", mid(p, 1), { r: 1, g: 0.8, b: 0.3 }); sound(p.dimension, "ui.ready", p.location, 0.9 + j.n * 0.08); if (++j.n === j.marks.length) return true; } } },
+  answer: { name: "First on the scene", icon: "mission", text: "Halcyon sends the next call straight to you. Finish it for double pay.", pay: [0, 2, 0], begin(p, j) { if (event()) return "Something is already happening. Look at the top of the screen."; if (!start(pick(["robbery", "fire"]), p)) return "Quiet here. Stand on a street with shops."; const ev = event(); (ev.bonus ??= {})[p.id] = true; j.ev = ev; j.left = 3700; j.goal = "Close the case"; }, tick(p, j) { j.to = j.ev.at; if (j.ev.over) return j.ev.won && (j.ev.help.get(p.id) ?? 0) > 0 ? true : false; } },
+  hunt: { name: "The Orchard Street Shatter", icon: "wildtype", text: "A graft that went wrong, twice the size of its problems. Bring powers.", pay: [6, 8, 10], need: 25, begin(p, j) { if (event()) return "Finish what is happening first."; if (!start("loose", p, true)) return "Stand on a street with shops."; j.ev = event(); j.left = 4300; j.goal = "Contain it"; }, tick(p, j) { j.to = j.ev.at; const e = j.ev.foes[0], h = alive(e) && e.getComponent("minecraft:health"); if (h) { j.boss = h.currentValue / h.effectiveMax; } if (j.ev.over) return !!j.ev.won; } },
+  test: { name: "Range certificate", icon: "target", text: "300 damage on any training dummies inside forty seconds.", pay: [1, 3, 0], begin(p, j) { j.sum = 0; j.left = 800; }, tick(p, j) { const d = overworld().getEntities({ type: "hh:dummy", location: p.location, maxDistance: 60, closest: 1 })[0]; j.to = d?.location; j.goal = `${Math.round(j.sum)} of 300`; return j.sum >= 300 || undefined; } },
+};
+/** Starts a contract. Returns a reason when it cannot. */
+export function take(p, id) { const J = JOBS[id], f = file(p); if (open.has(p.id)) return "One contract at a time."; if (J.need && f.stand < J.need) return `Halcyon wants a standing of ${J.need} for this. You have ${Math.round(f.stand)}.`; const j = { id, goal: "" }, no = J.begin(p, j); if (no) return no; j.end = now() + j.left; j.all = j.left; open.set(p.id, j); title(p, `§e${J.name}`, J.text.split(".")[0], 50); ding(p, "ui.title"); }
+export function drop(p, why) { if (!open.delete(p.id)) return; ding(p, "ui.deny"); p.sendMessage(`§c${why}`); }
+function done(p, j) { const J = JOBS[j.id], [m, s, f] = J.pay; open.delete(p.id); money(p, m); stand(p, s, "Contract kept"); if (f) fame(p, f, J.name); bump(p, "jobs"); title(p, "§aContract kept", `${m ? `${m} doses of credit` : J.name}`, 44); sound(p.dimension, "reveal.rare", p.location); fx(p.dimension, "loot", mid(p, 1.4)); fx(p.dimension, "confetti", mid(p, 2)); }
+export function initJobs() {
+  onHit((e, n, by) => { if (e.typeId === "hh:dummy" && by && open.get(by.id)?.id === "test") open.get(by.id).sum += n; });
+  system.runInterval(() => { for (const p of world.getAllPlayers()) attempt(() => { const j = open.get(p.id); if (!j) return; const r = JOBS[j.id].tick(p, j); if (r === true) return done(p, j); if (r === false) return drop(p, "The contract fell through."); if (now() > j.end) return drop(p, "Out of time."); if (j.to && now() % 10 === 0) { const far = flat(p.location, j.to) > 50; if (!far) { fx(p.dimension, "goal", j.to, {}, false); fx(p.dimension, "goal_ring", add(j.to, v3(0, 0.1, 0))); } } }); }, 5);
+  world.afterEvents.playerLeave.subscribe(({ playerId }) => open.delete(playerId));
+  hudPart((p) => { const j = open.get(p.id); if (!j) return ""; const s = Math.max(0, Math.ceil((j.end - now()) / 20)); return `${glyph("target")} §f${j.goal}${j.to ? ` ${ARROW(p, j.to)} ${Math.round(flat(p.location, j.to))} m` : ""}  ${s < 11 ? "§c" : "§7"}${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}§r${j.boss !== undefined ? `\n${bar(j.boss)}` : ""}`; });
+}
+import { meter } from "./powers/index.js";
+const bar = (v) => `§d${JOBS.hunt.name}§r ${meter(3, v, 8)}`;

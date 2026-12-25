@@ -1,0 +1,193 @@
+{
+ "format_version": "1.21.80",
+ "minecraft:entity": {
+  "description": {
+   "identifier": "hh:double",
+   "is_spawnable": false,
+   "is_summonable": true,
+   "properties": {
+    "hh:tint": {
+     "type": "int",
+     "range": [
+      0,
+      4
+     ],
+     "default": 0,
+     "client_sync": true
+    }
+   }
+  },
+  "components": {
+   "minecraft:type_family": {
+    "family": [
+     "hh_double",
+     "mob"
+    ]
+   },
+   "minecraft:health": {
+    "value": 30,
+    "max": 30
+   },
+   "minecraft:collision_box": {
+    "width": 0.6,
+    "height": 1.8
+   },
+   "minecraft:movement": {
+    "value": 0.34
+   },
+   "minecraft:physics": {},
+   "minecraft:pushable": {
+    "is_pushable": true,
+    "is_pushable_by_piston": true
+   },
+   "minecraft:knockback_resistance": {
+    "value": 0.2
+   },
+   "minecraft:persistent": {},
+   "minecraft:breathable": {
+    "total_supply": 15,
+    "suffocate_time": 0
+   },
+   "minecraft:nameable": {
+    "allow_name_tag_renaming": false,
+    "always_show": false
+   },
+   "minecraft:conditional_bandwidth_optimization": {},
+   "minecraft:loot": {
+    "table": "loot_tables/empty.json"
+   },
+   "minecraft:attack": {
+    "damage": 5
+   },
+   "minecraft:behavior.float": {
+    "priority": 0
+   },
+   "minecraft:behavior.owner_hurt_by_target": {
+    "priority": 1
+   },
+   "minecraft:behavior.owner_hurt_target": {
+    "priority": 2
+   },
+   "minecraft:behavior.nearest_attackable_target": {
+    "priority": 3,
+    "must_see": true,
+    "reselect_targets": true,
+    "within_radius": 14,
+    "entity_types": [
+     {
+      "filters": {
+       "any_of": [
+        {
+         "test": "is_family",
+         "subject": "other",
+         "value": "subject_wild"
+        },
+        {
+         "all_of": [
+          {
+           "test": "is_family",
+           "subject": "other",
+           "value": "monster"
+          },
+          {
+           "test": "is_family",
+           "subject": "other",
+           "operator": "!=",
+           "value": "subject"
+          }
+         ]
+        },
+        {
+         "test": "is_family",
+         "subject": "other",
+         "value": "hh_dummy"
+        }
+       ]
+      },
+      "max_dist": 14
+     }
+    ]
+   },
+   "minecraft:behavior.leap_at_target": {
+    "priority": 4,
+    "yd": 0.36,
+    "target_dist": 0.5
+   },
+   "minecraft:behavior.melee_box_attack": {
+    "priority": 5,
+    "track_target": true,
+    "speed_multiplier": 1.5,
+    "cooldown_time": 0.55
+   },
+   "minecraft:behavior.follow_owner": {
+    "priority": 6,
+    "speed_multiplier": 1.5,
+    "start_distance": 5,
+    "stop_distance": 2
+   },
+   "minecraft:jump.static": {},
+   "minecraft:movement.basic": {},
+   "minecraft:navigation.walk": {
+    "can_path_over_water": true,
+    "avoid_damage_blocks": true
+   },
+   "minecraft:follow_range": {
+    "value": 20,
+    "max": 20
+   },
+   "minecraft:variable_max_auto_step": {
+    "base_value": 1.0625,
+    "controlled_value": 1.0625,
+    "jump_prevented_value": 0.5625
+   },
+   "minecraft:damage_sensor": {
+    "triggers": [
+     {
+      "cause": "fall",
+      "deals_damage": "no"
+     }
+    ]
+   },
+   "minecraft:tameable": {
+    "probability": 0.0,
+    "tame_items": "minecraft:golden_apple",
+    "tame_event": {
+     "event": "hh:tamed",
+     "target": "self"
+    }
+   },
+   "minecraft:timer": {
+    "looping": false,
+    "time": 17,
+    "time_down_event": {
+     "event": "hh:leave",
+     "target": "self"
+    }
+   }
+  },
+  "component_groups": {
+   "hh:gone": {
+    "minecraft:instant_despawn": {}
+   },
+   "hh:owned": {
+    "minecraft:is_tamed": {}
+   }
+  },
+  "events": {
+   "hh:leave": {
+    "add": {
+     "component_groups": [
+      "hh:gone"
+     ]
+    }
+   },
+   "hh:tamed": {
+    "add": {
+     "component_groups": [
+      "hh:owned"
+     ]
+    }
+   }
+  }
+ }
+}

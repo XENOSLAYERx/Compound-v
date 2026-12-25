@@ -24,6 +24,29 @@
    ],
    "ignore_lighting": true
   },
+  "controller.render.hh.ghost": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.t[query.property('hh:tint')]"
+   ],
+   "ignore_lighting": true,
+   "arrays": {
+    "textures": {
+     "Array.t": [
+      "Texture.t0",
+      "Texture.t1",
+      "Texture.t2",
+      "Texture.t3",
+      "Texture.t4"
+     ]
+    }
+   }
+  },
   "controller.render.hh.graft": {
    "geometry": "Geometry.graft",
    "materials": [

@@ -1,0 +1,66 @@
+{
+ "format_version": "1.10.0",
+ "particle_effect": {
+  "description": {
+   "identifier": "hh:might_lift",
+   "basic_render_parameters": {
+    "material": "particles_blend",
+    "texture": "textures/hh/particle/might"
+   }
+  },
+  "components": {
+   "minecraft:emitter_initialization": {
+    "creation_expression": "variable.q = variable.q ?? 1;"
+   },
+   "minecraft:emitter_lifetime_once": {
+    "active_time": 0.05
+   },
+   "minecraft:emitter_rate_instant": {
+    "num_particles": "math.ceil((6) * variable.q)"
+   },
+   "minecraft:emitter_shape_disc": {
+    "radius": 1.2,
+    "plane_normal": "y",
+    "direction": [
+     0,
+     1,
+     0
+    ],
+    "surface_only": false,
+    "offset": [
+     0,
+     0,
+     0
+    ]
+   },
+   "minecraft:particle_lifetime_expression": {
+    "max_lifetime": "math.random(0.5, 0.9)"
+   },
+   "minecraft:particle_initial_speed": "math.random(0.6, 1.7)",
+   "minecraft:particle_initial_spin": {
+    "rotation": "variable.particle_random_1 * 360",
+    "rotation_rate": "math.random(-160, 160)"
+   },
+   "minecraft:particle_appearance_billboard": {
+    "size": [
+     "math.random(0.05, 0.13)",
+     "math.random(0.05, 0.13)"
+    ],
+    "facing_camera_mode": "lookat_xyz",
+    "uv": {
+     "texture_width": 512,
+     "texture_height": 256,
+     "uv": [
+      "0 + math.floor(variable.particle_random_4 * 5.99) * 64",
+      64
+     ],
+     "uv_size": [
+      64,
+      64
+     ]
+    }
+   },
+   "minecraft:particle_appearance_lighting": {}
+  }
+ }
+}

@@ -137,6 +137,16 @@
           "test": "is_family",
           "subject": "other",
           "value": "subject_brief"
+         },
+         {
+          "test": "is_family",
+          "subject": "other",
+          "value": "hh_double"
+         },
+         {
+          "test": "is_family",
+          "subject": "other",
+          "value": "hh_decoy"
          }
         ]
        },

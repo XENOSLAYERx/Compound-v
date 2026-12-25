@@ -5,7 +5,7 @@
    "identifier": "hh:alarm",
    "basic_render_parameters": {
     "material": "particles_blend",
-    "texture": "textures/hh/particle/sheet"
+    "texture": "textures/hh/particle/city"
    }
   },
   "components": {
@@ -36,38 +36,38 @@
     ],
     "facing_camera_mode": "lookat_xyz",
     "uv": {
-     "texture_width": 256,
-     "texture_height": 256,
+     "texture_width": 512,
+     "texture_height": 512,
      "uv": [
-      32,
-      192
+      448,
+      256
      ],
      "uv_size": [
-      32,
-      32
+      64,
+      64
      ]
     }
    },
    "minecraft:particle_appearance_tinting": {
     "color": {
-     "interpolant": "variable.particle_age / variable.particle_lifetime",
+     "interpolant": "(variable.particle_age / variable.particle_lifetime)",
      "gradient": {
       "0.00": [
-       1,
-       1,
-       1,
+       1.0,
+       1.0,
+       1.0,
        1
       ],
       "0.70": [
-       1,
-       1,
-       1,
+       1.0,
+       1.0,
+       1.0,
        1
       ],
       "1.00": [
-       1,
-       1,
-       1,
+       1.0,
+       1.0,
+       1.0,
        0
       ]
      }

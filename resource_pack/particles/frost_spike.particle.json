@@ -1,0 +1,67 @@
+{
+ "format_version": "1.10.0",
+ "particle_effect": {
+  "description": {
+   "identifier": "hh:frost_spike",
+   "basic_render_parameters": {
+    "material": "particles_blend",
+    "texture": "textures/hh/particle/frost"
+   }
+  },
+  "components": {
+   "minecraft:emitter_initialization": {
+    "creation_expression": "variable.q = variable.q ?? 1;"
+   },
+   "minecraft:emitter_lifetime_once": {
+    "active_time": 0.05
+   },
+   "minecraft:emitter_rate_instant": {
+    "num_particles": "math.ceil((3) * variable.q)"
+   },
+   "minecraft:emitter_shape_box": {
+    "half_dimensions": [
+     0.35,
+     0.02,
+     0.35
+    ],
+    "direction": [
+     0,
+     1,
+     0
+    ],
+    "offset": [
+     0,
+     0.28,
+     0
+    ]
+   },
+   "minecraft:particle_lifetime_expression": {
+    "max_lifetime": "math.random(1.6, 2.4)"
+   },
+   "minecraft:particle_initial_speed": 0,
+   "minecraft:particle_initial_spin": {
+    "rotation": "math.random(-24, 24)",
+    "rotation_rate": 0
+   },
+   "minecraft:particle_appearance_billboard": {
+    "size": [
+     "math.random(0.09, 0.17)",
+     "math.random(0.3, 0.6) * math.min(1, variable.particle_age * 9)"
+    ],
+    "facing_camera_mode": "lookat_xyz",
+    "uv": {
+     "texture_width": 512,
+     "texture_height": 256,
+     "uv": [
+      "0 + math.floor(variable.particle_random_4 * 5.99) * 64",
+      64
+     ],
+     "uv_size": [
+      64,
+      64
+     ]
+    }
+   }
+  }
+ }
+}

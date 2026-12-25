@@ -5,7 +5,7 @@
    "identifier": "hh:wildtype_magenta",
    "basic_render_parameters": {
     "material": "particles_blend",
-    "texture": "textures/hh/particle/sheet"
+    "texture": "textures/hh/particle/serum"
    }
   },
   "components": {
@@ -21,9 +21,9 @@
    },
    "minecraft:emitter_shape_custom": {
     "offset": [
-     "math.cos(variable.emitter_age * 720 + 0) * 0.7",
+     "math.cos(variable.emitter_age * 720 + 0) * 0.75",
      "variable.emitter_age * 1.35",
-     "math.sin(variable.emitter_age * 720 + 0) * 0.7"
+     "math.sin(variable.emitter_age * 720 + 0) * 0.75"
     ],
     "direction": [
      0,
@@ -37,24 +37,24 @@
    "minecraft:particle_initial_speed": 0.1,
    "minecraft:particle_initial_spin": {
     "rotation": "variable.particle_random_1 * 360",
-    "rotation_rate": "math.random(-400, 400)"
+    "rotation_rate": "math.random(-500, 500)"
    },
    "minecraft:particle_appearance_billboard": {
     "size": [
-     "0.14 * (1 - (variable.particle_age / variable.particle_lifetime))",
-     "0.14 * (1 - (variable.particle_age / variable.particle_lifetime))"
+     "math.lerp(0.17, 0, (variable.particle_age / variable.particle_lifetime))",
+     "math.lerp(0.17, 0, (variable.particle_age / variable.particle_lifetime))"
     ],
     "facing_camera_mode": "lookat_xyz",
     "uv": {
-     "texture_width": 256,
+     "texture_width": 512,
      "texture_height": 256,
      "uv": [
-      32,
-      160
+      0,
+      64
      ],
      "uv_size": [
-      32,
-      32
+      64,
+      64
      ]
     }
    }

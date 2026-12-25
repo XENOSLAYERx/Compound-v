@@ -1,0 +1,670 @@
+{
+ "format_version": "1.16.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.hh.attach.veil",
+    "texture_width": 64,
+    "texture_height": 32,
+    "visible_bounds_width": 3,
+    "visible_bounds_height": 3,
+    "visible_bounds_offset": [
+     0,
+     1.2,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "body",
+     "pivot": [
+      0,
+      24,
+      0
+     ]
+    },
+    {
+     "name": "head",
+     "pivot": [
+      0,
+      24,
+      0
+     ]
+    },
+    {
+     "name": "rightArm",
+     "pivot": [
+      -5,
+      22,
+      0
+     ]
+    },
+    {
+     "name": "leftArm",
+     "pivot": [
+      5,
+      22,
+      0
+     ]
+    },
+    {
+     "name": "rightLeg",
+     "pivot": [
+      -1.9,
+      12,
+      0
+     ]
+    },
+    {
+     "name": "leftLeg",
+     "pivot": [
+      1.9,
+      12,
+      0
+     ]
+    },
+    {
+     "name": "hh_fp",
+     "pivot": [
+      -6,
+      20,
+      0
+     ],
+     "parent": "rightArm",
+     "cubes": [
+      {
+       "origin": [
+        -8.0,
+        12,
+        -2.0
+       ],
+       "size": [
+        4,
+        12,
+        4
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          0,
+          0
+         ],
+         "uv_size": [
+          4,
+          12
+         ]
+        },
+        "south": {
+         "uv": [
+          5,
+          0
+         ],
+         "uv_size": [
+          4,
+          12
+         ]
+        },
+        "east": {
+         "uv": [
+          10,
+          0
+         ],
+         "uv_size": [
+          4,
+          12
+         ]
+        },
+        "west": {
+         "uv": [
+          15,
+          0
+         ],
+         "uv_size": [
+          4,
+          12
+         ]
+        },
+        "up": {
+         "uv": [
+          10,
+          20
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        },
+        "down": {
+         "uv": [
+          15,
+          20
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "hh_right0",
+     "pivot": [
+      -6,
+      14,
+      0
+     ],
+     "parent": "rightArm",
+     "cubes": [
+      {
+       "origin": [
+        -8.0,
+        11.6,
+        -2.0
+       ],
+       "size": [
+        4,
+        6,
+        4
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          20,
+          0
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "south": {
+         "uv": [
+          25,
+          0
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "east": {
+         "uv": [
+          30,
+          0
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "west": {
+         "uv": [
+          35,
+          0
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "up": {
+         "uv": [
+          20,
+          20
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        },
+        "down": {
+         "uv": [
+          25,
+          20
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        }
+       },
+       "inflate": 0.4
+      }
+     ]
+    },
+    {
+     "name": "hh_right1",
+     "pivot": [
+      -6,
+      14,
+      0
+     ],
+     "parent": "rightArm",
+     "cubes": [
+      {
+       "origin": [
+        -8.0,
+        11.6,
+        -2.0
+       ],
+       "size": [
+        4,
+        6,
+        4
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          40,
+          0
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "south": {
+         "uv": [
+          45,
+          0
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "east": {
+         "uv": [
+          50,
+          0
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "west": {
+         "uv": [
+          55,
+          0
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "up": {
+         "uv": [
+          30,
+          20
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        },
+        "down": {
+         "uv": [
+          35,
+          20
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        }
+       },
+       "inflate": 0.54
+      }
+     ]
+    },
+    {
+     "name": "hh_right2",
+     "pivot": [
+      -6,
+      14,
+      0
+     ],
+     "parent": "rightArm",
+     "cubes": [
+      {
+       "origin": [
+        -8.0,
+        11.6,
+        -2.0
+       ],
+       "size": [
+        4,
+        6,
+        4
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          60,
+          0
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "south": {
+         "uv": [
+          0,
+          13
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "east": {
+         "uv": [
+          5,
+          13
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "west": {
+         "uv": [
+          10,
+          13
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "up": {
+         "uv": [
+          40,
+          20
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        },
+        "down": {
+         "uv": [
+          45,
+          20
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        }
+       },
+       "inflate": 0.68
+      }
+     ]
+    },
+    {
+     "name": "hh_left0",
+     "pivot": [
+      6,
+      14,
+      0
+     ],
+     "parent": "leftArm",
+     "cubes": [
+      {
+       "origin": [
+        4.0,
+        11.6,
+        -2.0
+       ],
+       "size": [
+        4,
+        6,
+        4
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          15,
+          13
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "south": {
+         "uv": [
+          20,
+          13
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "east": {
+         "uv": [
+          25,
+          13
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "west": {
+         "uv": [
+          30,
+          13
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "up": {
+         "uv": [
+          50,
+          20
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        },
+        "down": {
+         "uv": [
+          55,
+          20
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        }
+       },
+       "inflate": 0.4
+      }
+     ]
+    },
+    {
+     "name": "hh_left1",
+     "pivot": [
+      6,
+      14,
+      0
+     ],
+     "parent": "leftArm",
+     "cubes": [
+      {
+       "origin": [
+        4.0,
+        11.6,
+        -2.0
+       ],
+       "size": [
+        4,
+        6,
+        4
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          35,
+          13
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "south": {
+         "uv": [
+          40,
+          13
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "east": {
+         "uv": [
+          45,
+          13
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "west": {
+         "uv": [
+          50,
+          13
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "up": {
+         "uv": [
+          60,
+          20
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        },
+        "down": {
+         "uv": [
+          0,
+          27
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        }
+       },
+       "inflate": 0.54
+      }
+     ]
+    },
+    {
+     "name": "hh_left2",
+     "pivot": [
+      6,
+      14,
+      0
+     ],
+     "parent": "leftArm",
+     "cubes": [
+      {
+       "origin": [
+        4.0,
+        11.6,
+        -2.0
+       ],
+       "size": [
+        4,
+        6,
+        4
+       ],
+       "uv": {
+        "north": {
+         "uv": [
+          55,
+          13
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "south": {
+         "uv": [
+          60,
+          13
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "east": {
+         "uv": [
+          0,
+          20
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "west": {
+         "uv": [
+          5,
+          20
+         ],
+         "uv_size": [
+          4,
+          6
+         ]
+        },
+        "up": {
+         "uv": [
+          5,
+          27
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        },
+        "down": {
+         "uv": [
+          10,
+          27
+         ],
+         "uv_size": [
+          4,
+          4
+         ]
+        }
+       },
+       "inflate": 0.68
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

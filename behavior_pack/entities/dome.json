@@ -1,0 +1,65 @@
+{
+ "format_version": "1.21.80",
+ "minecraft:entity": {
+  "description": {
+   "identifier": "hh:dome",
+   "is_spawnable": false,
+   "is_summonable": true
+  },
+  "components": {
+   "minecraft:type_family": {
+    "family": [
+     "hh_fx",
+     "inanimate"
+    ]
+   },
+   "minecraft:health": {
+    "value": 1,
+    "max": 1
+   },
+   "minecraft:collision_box": {
+    "width": 0.1,
+    "height": 0.1
+   },
+   "minecraft:physics": {
+    "has_gravity": false,
+    "has_collision": false
+   },
+   "minecraft:pushable": {
+    "is_pushable": false,
+    "is_pushable_by_piston": false
+   },
+   "minecraft:damage_sensor": {
+    "triggers": [
+     {
+      "cause": "all",
+      "deals_damage": "no"
+     }
+    ]
+   },
+   "minecraft:timer": {
+    "looping": false,
+    "time": 12,
+    "time_down_event": {
+     "event": "hh:leave",
+     "target": "self"
+    }
+   },
+   "minecraft:conditional_bandwidth_optimization": {}
+  },
+  "component_groups": {
+   "hh:gone": {
+    "minecraft:instant_despawn": {}
+   }
+  },
+  "events": {
+   "hh:leave": {
+    "add": {
+     "component_groups": [
+      "hh:gone"
+     ]
+    }
+   }
+  }
+ }
+}

@@ -11,20 +11,80 @@
   "hh_daylily": {
    "textures": "textures/hh/items/daylily"
   },
-  "hh_kiln": {
-   "textures": "textures/hh/items/kiln"
+  "hh_heat": {
+   "textures": "textures/hh/items/heat"
   },
-  "hh_express": {
-   "textures": "textures/hh/items/express"
+  "hh_speed": {
+   "textures": "textures/hh/items/speed"
   },
-  "hh_mooring": {
-   "textures": "textures/hh/items/mooring"
+  "hh_might": {
+   "textures": "textures/hh/items/might"
   },
-  "hh_circuit": {
-   "textures": "textures/hh/items/circuit"
+  "hh_tele": {
+   "textures": "textures/hh/items/tele"
   },
-  "hh_piledriver": {
-   "textures": "textures/hh/items/piledriver"
+  "hh_volt": {
+   "textures": "textures/hh/items/volt"
+  },
+  "hh_air": {
+   "textures": "textures/hh/items/air"
+  },
+  "hh_veil": {
+   "textures": "textures/hh/items/veil"
+  },
+  "hh_sonic": {
+   "textures": "textures/hh/items/sonic"
+  },
+  "hh_ward": {
+   "textures": "textures/hh/items/ward"
+  },
+  "hh_nova": {
+   "textures": "textures/hh/items/nova"
+  },
+  "hh_steel": {
+   "textures": "textures/hh/items/steel"
+  },
+  "hh_mend": {
+   "textures": "textures/hh/items/mend"
+  },
+  "hh_phase": {
+   "textures": "textures/hh/items/phase"
+  },
+  "hh_morph": {
+   "textures": "textures/hh/items/morph"
+  },
+  "hh_sense": {
+   "textures": "textures/hh/items/sense"
+  },
+  "hh_grav": {
+   "textures": "textures/hh/items/grav"
+  },
+  "hh_twin": {
+   "textures": "textures/hh/items/twin"
+  },
+  "hh_frost": {
+   "textures": "textures/hh/items/frost"
+  },
+  "hh_flame": {
+   "textures": "textures/hh/items/flame"
+  },
+  "hh_rift": {
+   "textures": "textures/hh/items/rift"
+  },
+  "hh_fists": {
+   "textures": "textures/hh/items/fists"
+  },
+  "hh_mission": {
+   "textures": "textures/hh/items/mission"
+  },
+  "hh_camera": {
+   "textures": "textures/hh/items/camera"
+  },
+  "hh_target": {
+   "textures": "textures/hh/items/target"
+  },
+  "hh_gear": {
+   "textures": "textures/hh/items/gear"
   },
   "hh_permit": {
    "textures": "textures/hh/items/permit"

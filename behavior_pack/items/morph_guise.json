@@ -1,0 +1,30 @@
+{
+ "format_version": "1.21.80",
+ "minecraft:item": {
+  "description": {
+   "identifier": "hh:morph_guise",
+   "menu_category": {
+    "category": "none"
+   }
+  },
+  "components": {
+   "minecraft:icon": "hh_morph",
+   "minecraft:display_name": {
+    "value": "item.hh:morph_guise.name"
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:use_modifiers": {
+    "use_duration": 3600,
+    "movement_modifier": 0.75
+   },
+   "minecraft:use_animation": "none",
+   "minecraft:hand_equipped": true,
+   "minecraft:tags": {
+    "tags": [
+     "hh:power"
+    ]
+   },
+   "minecraft:can_destroy_in_creative": false
+  }
+ }
+}

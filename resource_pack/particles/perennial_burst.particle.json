@@ -5,7 +5,7 @@
    "identifier": "hh:perennial_burst",
    "basic_render_parameters": {
     "material": "particles_blend",
-    "texture": "textures/hh/particle/sheet"
+    "texture": "textures/hh/particle/serum"
    }
   },
   "components": {
@@ -16,7 +16,7 @@
     "active_time": 0.05
    },
    "minecraft:emitter_rate_instant": {
-    "num_particles": "math.ceil(26 * variable.q)"
+    "num_particles": "math.ceil((36) * variable.q)"
    },
    "minecraft:emitter_shape_sphere": {
     "radius": 0.3,
@@ -29,38 +29,42 @@
     ]
    },
    "minecraft:particle_lifetime_expression": {
-    "max_lifetime": "math.random(0.7, 1.2)"
+    "max_lifetime": "math.random(0.7, 1.3)"
    },
-   "minecraft:particle_initial_speed": "math.random(2.4, 4.6)",
+   "minecraft:particle_initial_speed": "math.random(2.4, 5.6)",
+   "minecraft:particle_initial_spin": {
+    "rotation": "variable.particle_random_1 * 360",
+    "rotation_rate": "math.random(-300, 300)"
+   },
    "minecraft:particle_motion_dynamic": {
     "linear_acceleration": [
      0,
-     -8,
+     -5,
      0
     ],
-    "linear_drag_coefficient": 0.6
+    "linear_drag_coefficient": 0.9
    },
    "minecraft:particle_motion_collision": {
     "collision_radius": 0.06,
-    "coefficient_of_restitution": 0.25,
+    "coefficient_of_restitution": 0.2,
     "collision_drag": 4
    },
    "minecraft:particle_appearance_billboard": {
     "size": [
-     "math.lerp(0.16, 0.06, (variable.particle_age / variable.particle_lifetime))",
-     "math.lerp(0.16, 0.06, (variable.particle_age / variable.particle_lifetime))"
+     "math.lerp(0.2, 0.05, (variable.particle_age / variable.particle_lifetime))",
+     "math.lerp(0.1, 0.02, (variable.particle_age / variable.particle_lifetime))"
     ],
     "facing_camera_mode": "lookat_xyz",
     "uv": {
-     "texture_width": 256,
+     "texture_width": 512,
      "texture_height": 256,
      "uv": [
-      0,
-      160
+      "0 + math.floor(variable.particle_random_4 * 3.99) * 64",
+      0
      ],
      "uv_size": [
-      32,
-      32
+      64,
+      64
      ]
     }
    }

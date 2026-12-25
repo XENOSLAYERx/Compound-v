@@ -5,7 +5,7 @@
    "identifier": "hh:loot",
    "basic_render_parameters": {
     "material": "particles_blend",
-    "texture": "textures/hh/particle/sheet"
+    "texture": "textures/hh/particle/city"
    }
   },
   "components": {
@@ -16,7 +16,7 @@
     "active_time": 0.05
    },
    "minecraft:emitter_rate_instant": {
-    "num_particles": "math.ceil(8 * variable.q)"
+    "num_particles": "math.ceil((8) * variable.q)"
    },
    "minecraft:emitter_shape_sphere": {
     "radius": 0.2,
@@ -56,19 +56,19 @@
    "minecraft:particle_appearance_billboard": {
     "size": [
      0.13,
-     0.08
+     0.13
     ],
     "facing_camera_mode": "lookat_xyz",
     "uv": {
-     "texture_width": 256,
-     "texture_height": 256,
+     "texture_width": 512,
+     "texture_height": 512,
      "uv": [
-      "128 + math.floor(variable.particle_random_4 * 1.99) * 32",
-      192
+      "128 + math.floor(variable.particle_random_4 * 1.99) * 64",
+      256
      ],
      "uv_size": [
-      32,
-      32
+      64,
+      64
      ]
     }
    }

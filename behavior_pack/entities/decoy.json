@@ -1,0 +1,92 @@
+{
+ "format_version": "1.21.80",
+ "minecraft:entity": {
+  "description": {
+   "identifier": "hh:decoy",
+   "is_spawnable": false,
+   "is_summonable": true,
+   "properties": {
+    "hh:tint": {
+     "type": "int",
+     "range": [
+      0,
+      4
+     ],
+     "default": 0,
+     "client_sync": true
+    }
+   }
+  },
+  "components": {
+   "minecraft:type_family": {
+    "family": [
+     "hh_decoy",
+     "player",
+     "mob"
+    ]
+   },
+   "minecraft:health": {
+    "value": 40,
+    "max": 40
+   },
+   "minecraft:collision_box": {
+    "width": 0.6,
+    "height": 1.8
+   },
+   "minecraft:movement": {
+    "value": 0.0
+   },
+   "minecraft:physics": {},
+   "minecraft:pushable": {
+    "is_pushable": false,
+    "is_pushable_by_piston": false
+   },
+   "minecraft:knockback_resistance": {
+    "value": 1.0
+   },
+   "minecraft:persistent": {},
+   "minecraft:breathable": {
+    "total_supply": 15,
+    "suffocate_time": 0
+   },
+   "minecraft:nameable": {
+    "allow_name_tag_renaming": false,
+    "always_show": false
+   },
+   "minecraft:conditional_bandwidth_optimization": {},
+   "minecraft:loot": {
+    "table": "loot_tables/empty.json"
+   },
+   "minecraft:damage_sensor": {
+    "triggers": [
+     {
+      "cause": "all",
+      "deals_damage": "no"
+     }
+    ]
+   },
+   "minecraft:timer": {
+    "looping": false,
+    "time": 9,
+    "time_down_event": {
+     "event": "hh:leave",
+     "target": "self"
+    }
+   }
+  },
+  "component_groups": {
+   "hh:gone": {
+    "minecraft:instant_despawn": {}
+   }
+  },
+  "events": {
+   "hh:leave": {
+    "add": {
+     "component_groups": [
+      "hh:gone"
+     ]
+    }
+   }
+  }
+ }
+}

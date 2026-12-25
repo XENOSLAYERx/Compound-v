@@ -4,7 +4,18 @@
   "description": {
    "identifier": "hh:afterimage",
    "is_spawnable": false,
-   "is_summonable": true
+   "is_summonable": true,
+   "properties": {
+    "hh:tint": {
+     "type": "int",
+     "range": [
+      0,
+      4
+     ],
+     "default": 0,
+     "client_sync": true
+    }
+   }
   },
   "components": {
    "minecraft:type_family": {

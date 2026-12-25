@@ -5,7 +5,7 @@
    "identifier": "hh:perennial_swirl",
    "basic_render_parameters": {
     "material": "particles_blend",
-    "texture": "textures/hh/particle/sheet"
+    "texture": "textures/hh/particle/serum"
    }
   },
   "components": {
@@ -21,9 +21,9 @@
    },
    "minecraft:emitter_shape_custom": {
     "offset": [
-     "math.cos(variable.emitter_age * 720 + 0) * 0.8 - variable.emitter_age * 0.3",
+     "math.cos(variable.emitter_age * 720 + 0) * 0.85 - variable.emitter_age * 0.3",
      "variable.emitter_age * 1.35",
-     "math.sin(variable.emitter_age * 720 + 0) * 0.8 - variable.emitter_age * 0.3"
+     "math.sin(variable.emitter_age * 720 + 0) * 0.85 - variable.emitter_age * 0.3"
     ],
     "direction": [
      0,
@@ -41,46 +41,21 @@
    },
    "minecraft:particle_appearance_billboard": {
     "size": [
-     "0.11 * (1 - (variable.particle_age / variable.particle_lifetime) * 0.7)",
-     "0.11 * (1 - (variable.particle_age / variable.particle_lifetime) * 0.7)"
+     "math.lerp(0.16, 0.03, (variable.particle_age / variable.particle_lifetime))",
+     "math.lerp(0.08, 0.02, (variable.particle_age / variable.particle_lifetime))"
     ],
     "facing_camera_mode": "lookat_xyz",
     "uv": {
-     "texture_width": 256,
+     "texture_width": 512,
      "texture_height": 256,
      "uv": [
-      224,
-      128
+      "0 + math.floor(variable.particle_random_4 * 3.99) * 64",
+      0
      ],
      "uv_size": [
-      32,
-      32
+      64,
+      64
      ]
-    }
-   },
-   "minecraft:particle_appearance_tinting": {
-    "color": {
-     "interpolant": "variable.particle_age / variable.particle_lifetime",
-     "gradient": {
-      "0.00": [
-       1,
-       1,
-       1,
-       1
-      ],
-      "0.50": [
-       1,
-       1,
-       1,
-       1
-      ],
-      "1.00": [
-       1,
-       1,
-       1,
-       0
-      ]
-     }
     }
    }
   }
