@@ -122,9 +122,9 @@ def creatures():
     A("wolf.tails", 1.2, True, tail=[S(300, 12), S(300, 18, 0, -10), 0], tail2=[S(300, 12, 90), S(300, -18, 90, 10), 0]); A("wolf.ruff", 2, True, ruff=([S(300, 4), 0, 0], None, [S(540, .08, 0, 1), S(630, .14, 40, 1.04), S(540, .08, 90, 1)]), tail=([S(300, 10), S(420, 12), 0], None, None))
     # skeletons
     A("skel.idle", 3, True, body=[S(120, 1.5), 0, S(60, 2)], rightArm=[S(120, 3), 0, 4], leftArm=[S(120, 3, 90), 0, -4], rightForearm=[-14, 0, 0], leftForearm=[-14, 0, 0], head=[0, 0, "math.random(-.6, .6)"])
-    A("skel.aim", None, True, rightArm=["query.target_x_rotation - 90", "query.target_y_rotation - 6", 0], leftArm=["query.target_x_rotation - 88", "query.target_y_rotation + 34", 0], leftForearm=[S(720, 3, 0, -26), 0, 0], body=[0, 10, 0])
+    A("skel.aim", None, True, leftArm=["query.target_x_rotation - 88", "query.target_y_rotation - 4", 0], rightArm=["query.target_x_rotation - 84", "query.target_y_rotation - 30", 0], rightForearm=[S(720, 3, 0, -34), 0, 0], body=[0, -14, 0], head=[0, 14, 0])
     A("skel.core", 1.2, True, core=(None, None, [S(300, .07, 0, 1), S(300, .07, 0, 1), S(300, .07, 0, 1)]))
-    A("skel.extra", 1.4, True, rightArm2=[S(257, 16, 0, -40), 0, S(257, 8, 0, 26)], leftArm2=[S(257, 16, 130, -40), 0, S(257, -8, 0, -26)], rightForearm2=[S(514, 14, 0, -56), 0, 0], leftForearm2=[S(514, 14, 90, -56), 0, 0])
+    A("skel.extra", 1.4, True, rightArm2=[S(257, 7), 0, S(257, 7)], leftArm2=[S(257, 7, 130), 0, S(257, -7, 40)], rightForearm2=[S(514, 9), 0, S(257, 8, 60)], leftForearm2=[S(514, 9, 90), 0, S(257, -8, 100)])
     A("skel.crown", 6, True, core=(None, None, [S(420, .05, 0, 1), S(420, .05, 0, 1), S(420, .05, 0, 1)]), **fire)
     A("skel.strike", .6, rightArm={0: Z, .2: [-150, 0, 20], .3: [-50, -20, 0], .6: Z}, leftArm={0: Z, .2: [-60, 0, -40], .3: [20, 0, -20], .6: Z}, body={0: Z, .2: [-12, 24, 0], .3: [22, -24, 0], .6: Z})
 

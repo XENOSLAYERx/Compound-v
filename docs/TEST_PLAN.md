@@ -1,11 +1,12 @@
 # Test plan
 
 ## Automatic
-`tools/bds_test.sh <server>` copies the ready-made world and plays four groups at once, in about a minute.
+`tools/bds_test.sh <server>` copies the ready-made world and plays five groups at once, in about a minute.
 
 | Group | Covers |
 |---|---|
 | `lab` | Start, starting items, cells, knock out, drag, strap, all 12 outcomes, sap used on nobody |
+| `fight` | Seven powered characters each land a hit; five special moves each show their own tell |
 | `street` | Citizens and traffic appear, move, stay on the road; signals change |
 | `car` | Getting in, driving, carrying a captive, police, running somebody over, all eight vehicles |
 | `world` | Second city, water, Laboratory Kit |
@@ -13,7 +14,7 @@
 
 `tools/validate.py` checks references between files.
 
-**Last run, 2026-12-25:** build passed; validate 0 problems; server tests 0 failures in 4 groups.
+**Last run, 2026-12-25:** build passed; validate 0 problems; server tests 0 failures in 5 groups (88 checks).
 
 ## By hand on a phone (nobody has done this yet)
 1. Open `HOTHOUSE.mcworld`. You should wake up in the laboratory.

@@ -78,8 +78,9 @@ def skeleton(m, sh=5, arm=12, hip=12):
     return m
 BOTH = ((-1, "right"), (1, "left"))
 
-def human(name, sk, hair, fc, top, sleeve, legs, boot, hand=None, style="short", hairvol=.5, bounds=(3, 3, 1.2)):
-    m = skeleton(Model(name, 1, bounds)); S = skin(sk); H = Mat(hair, noise=1.1, fold=.5); hand = hand or S
+LOOK = {}
+def person_head(m, sk, hair, fc, style="short"):
+    S = skin(sk); H = Mat(hair, noise=1.1, fold=.5)
     ht = tones(hair)
     def side(c, o):
         back = (lambda x: x) if c["face"] == "east" else (lambda x: 7 - x); n = {"short": 4, "long": 8, "fade": 2, "bun": 4}[style]
@@ -91,6 +92,8 @@ def human(name, sk, hair, fc, top, sleeve, legs, boot, hand=None, style="short",
     if style == "short": m.box("head", 0, 27, 2.6, 8, 3, 3, H, inflate=.5)
     if style == "long": m.box("head", 0, 21.5, 2.8, 8, 9, 3, H, inflate=.55)
     if style == "bun": m.box("head", 0, 28, 2.8, 8, 2, 3, H, inflate=.5); m.box("head", 0, 28.5, 5.5, 4, 4, 3, H)
+def human(name, sk, hair, fc, top, sleeve, legs, boot, hand=None, style="short", hairvol=.5, bounds=(3, 3, 1.2)):
+    m = skeleton(Model(name, 1, bounds)); hand = hand or skin(sk); LOOK[name] = (sk, hair, fc, style); person_head(m, sk, hair, fc, style)
     m.box("body", 0, 12, 0, 8, 12, 4, top)
     for s, n in BOTH:
         m.box(n + "Arm", s * 6, 18, 0, 4, 6, 4, sleeve); m.box(n + "Forearm", s * 6, 14, 0, 4, 4, 4, sleeve); m.box(n + "Forearm", s * 6, 12, 0, 4, 2, 4, hand)
@@ -174,5 +177,5 @@ def props():
 
 def ALL():
     from . import mobs
-    from . import vehicles, grafts; vehicles.emit(); [m.emit() for m in grafts.ALL()]
-    return citizens() + heroes() + mobs.zombies() + mobs.wolves() + mobs.skeletons() + props()
+    from . import vehicles, grafts; vehicles.emit(); C = citizens(); [m.emit() for m in grafts.ALL()]
+    return C + heroes() + mobs.zombies() + mobs.wolves() + mobs.skeletons() + props()

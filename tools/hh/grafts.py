@@ -1,43 +1,24 @@
-"""What the three saps do to a person. Each is an overlay on the shared citizen skeleton, drawn on top of the person's own
-clothes, so all eight professions can be changed and are still recognisable afterwards."""
+"""People after a sap. Same face and hair (`bare.<job>`), and a proper costume over it: a caped strongman, a hooded villain
+and a fire user. The rules are in mobs.py."""
 from .mobs import *
-from .mobs import art, vein, Crystal, Flame, shard, tongue
-from .cast import Mat, chain, on, skeleton, SIDES, BOTH, tones
-class Clear(Mat):
-    """Paints only its decal; the person underneath shows through."""
-    def __init__(s, decal): super().__init__("#000000", decal)
-    def paint(s, c): o = np.zeros((c["h"], c["w"], 4)); s.decal(c, o); return o
-BARK, BARKD = "#6b4a2e", "#4a3220"
-def grain(col=BARK):
-    def d(c, o):
-        r = rng((c["key"], "gr")); t = tones(col)
-        for x in range(0, c["w"], 2):
-            k = int(r.integers(0, 3)); px(o, x, k, t[0], 1, max(1, c["h"] - k - int(r.integers(0, 3)))); r.random() < .4 and px(o, x + 1, int(r.integers(c["h"])), t[4], 1, 2)
-    return d
-def eyes(a, b): return Clear(on("north", lambda c, o: (px(o, 1, 4, a, 2, 1, True), px(o, 5, 4, b, 2, 1, True), px(o, 1, 3, a, 2, 1, True), px(o, 5, 3, b, 2, 1, True))))
-def perennial():
-    m = skeleton(Model("graft.perennial", 1, (4, 3.4, 1.4))); B = lambda *d: Mat(BARK, chain(grain(), *d), noise=.4); V = vein(AMB, AMBL)
-    m.box("head", 0, 24, 0, 8, 8, 8, eyes(AMB, AMBL), inflate=.62); m.box("head", -3, 27, .4, 4, 6, 9, B(), inflate=.2); m.box("head", -2.4, 32, 1, 3, 2, 6, B()); shard(m, "head", -2.6, 33, 2.4, 2, 7, B(), (-24, 0, 24)); shard(m, "head", -4, 31, 3.4, 2, 5, B(), (-40, 0, 50))
-    m.box("body", 0, 13, 0, 8, 11, 4, Clear(on("north", lambda c, o: (px(o, 1, 1, BARKD, 6, 8), px(o, 2, 2, AMB, 4, 6, True), px(o, 3, 3, HOT, 2, 3, True), px(o, 3, 6, AMBL, 2, 1, True), px(o, 0, 3, AMB, 1, 1, True), px(o, 7, 5, AMB, 1, 2, True)))), inflate=.55); m.box("body", 3.4, 21, 0, 6, 4, 7, B()); m.box("body", 0, 15, 2.8, 8, 9, 2, B(V)); shard(m, "body", -2, 22, 3.6, 3, 9, B(), (52, 0, 14)); shard(m, "body", 2.4, 20, 3.6, 2, 7, B(), (60, 0, -20))
-    m.box("rightArm", -7.8, 17, 0, 8, 9, 8, B(V)); m.box("rightArm", -8.6, 24, 0, 7, 3, 7, Mat("#5f8a3a", noise=1.1)); m.box("rightForearm", -8.4, 9, 0, 9, 9, 9, B(vein(AMB, AMBL, 2))); m.box("rightForearm", -8.4, 4, -.4, 10, 6, 10, B()); [m.box("rightForearm", -8.4 + x, 1.6, -4 + z, 3, 4, 3, Mat(BARKD, noise=.5)) for x, z in ((-3.4, 0), (0, -1), (3.4, 0))]; m.box("rightForearm", -8.4, 5.6, -5.6, 6, 2.6, 1, Mat(AMB, glow=True, noise=0))
-    m.box("leftForearm", 6, 13, 0, 4, 5, 4, B(), inflate=.5)
-    for s, n in BOTH: m.box(n + "Shin", s * 2, 0, -.2, 4, 5, 5, B(), inflate=.45); m.box(n + "Leg", s * 2, 6, 0, 4, 6, 4, Clear(V), inflate=.4)
-    return m
-def wildtype():
-    m = skeleton(Model("graft.wildtype", 1, (4, 3.4, 1.4))); P, T = Crystal("#c22a86", "#ffb0e0", MAG), Crystal("#1a9c94", "#b8fff4", TEAL); V, W = vein(MAG, "#ffd0ee"), vein(TEAL, "#e0fffa")
-    m.box("head", 0, 24, 0, 8, 8, 8, eyes(MAG, TEAL), inflate=.62); shard(m, "head", 3, 30.4, 0, 4, 9, P, (-14, 0, -26)); shard(m, "head", 0, 31.4, 2, 3, 7, T, (18, 0, -4)); shard(m, "head", 4, 27, 1.6, 3, 7, T, (16, 0, -66))
-    m.box("body", 0, 12, 0, 8, 12, 4, Clear(lambda c, o: (W if c["face"] in ("east", "north") else V)(c, o)), inflate=.6); shard(m, "body", 2.6, 21, 2, 5, 14, P, (42, 0, -18)); shard(m, "body", -2.4, 19, 2, 5, 12, T, (54, 0, 20)); shard(m, "body", 0, 15, 2, 4, 9, P, (70, 0, 0)); shard(m, "body", 5, 22, 0, 4, 9, T, (0, 0, -38))
-    m.box("leftArm", 6.6, 17, 0, 6, 8, 6, P); m.box("leftForearm", 7, 11, 0, 7, 7, 7, T); shard(m, "leftForearm", 7, 12, -1, 6, 20, P, (164, 0, 0)); shard(m, "leftForearm", 9.4, 13, 0, 4, 11, T, (180, 0, -34)); shard(m, "leftForearm", 5.6, 13, 2, 3, 9, P, (200, 0, 18))
-    m.box("rightArm", -6, 18, 0, 4, 6, 4, Clear(V), inflate=.45); m.box("rightForearm", -6, 12, 0, 4, 6, 4, Clear(V), inflate=.45); shard(m, "rightForearm", -8, 14, 0, 3, 7, P, (0, 0, 60))
-    for s, n in BOTH: m.box(n + "Leg", s * 2, 6, 0, 4, 6, 4, Clear(W if s > 0 else V), inflate=.42); m.box(n + "Shin", s * 2, 1, 0, 4, 5, 4, Clear(W if s > 0 else V), inflate=.42)
-    shard(m, "leftLeg", 4, 8, 0, 3, 7, P, (0, 0, -72)); return m
-def daylily():
-    m = skeleton(Model("graft.daylily", 1, (4, 3.6, 1.4))); V = vein(FO, FW, 2, .8); CH = lambda *d: Mat("#3a2a2c", chain(*d), noise=.7)
-    m.box("head", 0, 24, 0, 8, 8, 8, Clear(on("north", lambda c, o: (px(o, 1, 3, FW, 2, 2, True), px(o, 5, 3, FW, 2, 2, True), px(o, 2, 6, FY, 4, 1, True), px(o, 1, 5, FO, 1, 1, True), px(o, 6, 5, FO, 1, 2, True), px(o, 0, 2, FC, 1, 3, True)))), inflate=.62)
-    m.bone("flame", (0, 31, 0), "head"); [tongue(m, "flame", x, y, z, w, h, r) for x, y, z, w, h, r in ((0, 31, 0, 7, 13, (-12, 0, 0)), (-3, 30, 1, 5, 10, (-24, 0, 22)), (3, 30, 1, 5, 10, (-24, 0, -22)), (0, 30, 3.4, 6, 12, (-46, 0, 0)), (0, 26, 4, 5, 9, (-70, 0, 0)))]
-    m.box("body", 0, 12, 0, 8, 12, 4, Clear(V), inflate=.6); m.box("body", 0, 20, 0, 9, 4, 5, Clear(lambda c, o: [px(o, x, 0, "#2c2022", 1, 1 + (x * 7 + len(c["face"])) % 4) for x in range(c["w"])]), inflate=.35)
-    for s, n in BOTH:
-        m.box(n + "Forearm", s * 6, 11.4, 0, 4, 6.6, 4, CH(V), inflate=.4); m.bone(n + "Flame", (s * 6, 14, 0), n + "Forearm"); [tongue(m, n + "Flame", s * 6 + x, y, z, w, h, (rx, 0, 0)) for x, y, z, w, h, rx in ((0, 13, 1, 6, 11, -34), (0, 11.4, 0, 5, 8, 180), (0, 16, 1.6, 4, 9, -58))]
-        m.box(n + "Leg", s * 2, 6, 0, 4, 6, 4, Clear(vein(FO, FY)), inflate=.42); m.box(n + "Shin", s * 2, 0, -.2, 4, 5, 5, CH(V), inflate=.3)
-    return m
-def ALL(): return [perennial(), wildtype(), daylily()]
+from .mobs import CYAN, FIRE, PINK, Clear, Energy, Flat, art, band, body, brute, cloak, fire_arms, fire_hair, hood, limbs, soft
+from . import cast
+from .cast import chain, hem, on, skeleton, BOTH
+def look(m, a, b, extra=None):
+    """Lit irises exactly over the person's own eyes."""
+    m.box("head", 0, 24, 0, 8, 8, 8, Clear(chain(on("north", lambda c, o: (px(o, 2, 4, a, 1, 1, True), px(o, 5, 4, b, 1, 1, True))), extra)), inflate=.06)
+def bare(job):
+    """Only the head: every suit covers the rest of the body."""
+    m = skeleton(Model(f"bare.{job}", 1, (3, 3, 1.2))); sk, hair, fc, style = cast.LOOK[f"citizen.{job}"]; cast.person_head(m, sk, hair, fc, style); return m
+def ironwood():
+    m = skeleton(Model("graft.perennial", 1, (4.2, 3.6, 1.4)), sh=8); V, G = Flat(VERD), Flat(BRASS); b = soft(BRASS); P = {"B": b[2], "b": b[3], "g": b[1], "a": (AMB, True), "A": (HOT, True), "d": soft(VERD)[0]}
+    look(m, AMB, AMB); brute(m, V.but(decal=chain(art("north", ("BBbBBBBBbBBB", ".BBBbBBbBBB.", "..BBBaaBBB..", "...BaAAaB...", "....BaaB....", ".....BB.....", "............", "ddddd..ddddd"), P), art("south", ("BBbBBBBBbBBB",), P))), Flat(DEEP), V, G, V.but(decal=band(3, 1, BRASS)), G, G.but(decal=art("north", ("aaaa", "aaaa"), P, 3))); cloak(m, Flat(CREAM), BRASS, 12, 20, 3.8); [m.box("body", s * 4.6, 22.4, -3.2, 2, 2, 1, Flat(AMB)) for s in (-1, 1)]; return m
+def shatter():
+    m = skeleton(Model("graft.wildtype", 1, (4, 3.6, 1.4))); I, U = Flat(INK), Flat(VIO); v = {"V": VIO, "v": VIOL, "M": (MAG, True), "T": (TEAL, True), "K": "#191521"}
+    look(m, MAG, TEAL, on("north", lambda c, o: (px(o, 0, 5, soft(INK)[2], 8, 3), px(o, 1, 6, soft(INK)[0], 6, 1), px(o, 1, 4, "#191521"), px(o, 6, 4, "#191521")))); hood(m, U, VIOL)
+    body(m, I.but(decal=art("north", ("VV....VV", "VVV..VVV", "...MM...", "..MM....", ".MMMM...", "...MMT..", "....TT..", "...TTTT.", ".....TT.", "....TT.."), v)), VIO, STEEL_); m.box("body", 0, 21, 0, 8, 3, 4, U.but(decal=chain(hem(1), on("north", lambda c, o: o.__setitem__((slice(None), slice(3, 5)), 0)))), inflate=.6); cloak(m, U, VIOL, 11, 20, 2.8)
+    limbs(m, I, None, I, U); [(m.box(n + "Arm", s * 6, 21.4, 0, 4, 2.6, 4, U, inflate=.5), m.box(n + "Forearm", s * 6, 16.6, 0, 4, 1.4, 4, Flat(STEEL_), inflate=.3), m.box(n + "Forearm", s * 6, 11.8, 0, 4, 5, 4, Energy(E), inflate=.35), m.bone(n + "Flame", (s * 6, 12, 0), n + "Forearm"), [m.box(n + "Flame", s * 6 + dx * s, y, z, w, w, w, Energy(E), rot=(20, 35, 0)) for dx, y, z, w in ((3.4, 13, -2.4, 1.2), (3.2, 9.8, 1.6, 1.4), (-.6, 9.2, -2.8, 1))]) for s, n, E in ((-1, "right", PINK), (1, "left", CYAN))]; return m
+def candle():
+    m = skeleton(Model("graft.daylily", 1, (3.6, 3.6, 1.4))); K = Flat(COAL); P = {"C": CORAL, "y": BRASS, "o": (FO, True), "w": (FW, True)}
+    look(m, FY, FY); body(m, K.but(decal=chain(art("north", ("CC....CC", ".CC..CC.", "..CCCC..", "...CC...", "...oo...", "..owwo..", "..owwo..", "...oo..."), P), art("south", ("CC....CC", ".CC..CC.", "..CCCC..", "...CC..."), P))), CORAL, BRASS); limbs(m, None, None, K.but(decal=on(("east", "west"), lambda c, o: px(o, 1, 0, CORAL, 2, 6))), Energy(FIRE, 2)); fire_arms(m, COAL); fire_hair(m); return m
+def ALL(): return [ironwood(), shatter(), candle(), *(bare(k.split(".")[1]) for k in cast.LOOK if k.startswith("citizen."))]

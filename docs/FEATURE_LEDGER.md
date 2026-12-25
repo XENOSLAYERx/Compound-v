@@ -13,8 +13,9 @@
 | Drag, let go by sneaking | yes | yes | no | Stays within 2 blocks |
 | Load a captive into a car, take them out at the lab | yes | no | no | |
 | Strap to a table | yes | yes | no | |
-| Three saps on people: Ironwood, Shatter, Candle | yes | yes | no | Keeps the person's job and clothes |
+| Three saps on people: Ironwood, Shatter, Candle | yes | yes | no | Keeps the person's face and hair, in a new costume |
 | Three saps on zombies, wolves, skeletons | yes | yes | no | Nine outcomes |
+| Special moves: Ironwood slam, Shatter slash, Candle dash, Splitback blink, Fourblade fury | yes | no | no | Never fired before 2026-12-25: the script read a field that does not exist |
 | Candle turns back into the person after four minutes | no | n/a | no | Coded; the tests do not wait four minutes |
 | Police step in when they see a drag | yes | n/a | no | |
 | Citizens walk their streets | yes | yes | no | Eight professions |

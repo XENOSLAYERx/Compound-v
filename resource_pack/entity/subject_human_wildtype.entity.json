@@ -7,25 +7,25 @@
     "default": "entity_emissive_alpha"
    },
    "textures": {
-    "paramedic": "textures/hh/entity/citizen_paramedic",
-    "firefighter": "textures/hh/entity/citizen_firefighter",
-    "police": "textures/hh/entity/citizen_police",
-    "reporter": "textures/hh/entity/citizen_reporter",
-    "cook": "textures/hh/entity/citizen_cook",
-    "courier": "textures/hh/entity/citizen_courier",
-    "builder": "textures/hh/entity/citizen_builder",
-    "clerk": "textures/hh/entity/citizen_clerk",
+    "paramedic": "textures/hh/entity/bare_paramedic",
+    "firefighter": "textures/hh/entity/bare_firefighter",
+    "police": "textures/hh/entity/bare_police",
+    "reporter": "textures/hh/entity/bare_reporter",
+    "cook": "textures/hh/entity/bare_cook",
+    "courier": "textures/hh/entity/bare_courier",
+    "builder": "textures/hh/entity/bare_builder",
+    "clerk": "textures/hh/entity/bare_clerk",
     "graft": "textures/hh/entity/graft_wildtype"
    },
    "geometry": {
-    "paramedic": "geometry.hh.citizen.paramedic",
-    "firefighter": "geometry.hh.citizen.firefighter",
-    "police": "geometry.hh.citizen.police",
-    "reporter": "geometry.hh.citizen.reporter",
-    "cook": "geometry.hh.citizen.cook",
-    "courier": "geometry.hh.citizen.courier",
-    "builder": "geometry.hh.citizen.builder",
-    "clerk": "geometry.hh.citizen.clerk",
+    "paramedic": "geometry.hh.bare.paramedic",
+    "firefighter": "geometry.hh.bare.firefighter",
+    "police": "geometry.hh.bare.police",
+    "reporter": "geometry.hh.bare.reporter",
+    "cook": "geometry.hh.bare.cook",
+    "courier": "geometry.hh.bare.courier",
+    "builder": "geometry.hh.bare.builder",
+    "clerk": "geometry.hh.bare.clerk",
     "graft": "geometry.hh.graft.wildtype"
    },
    "animations": {
@@ -48,7 +48,7 @@
     "controller.render.hh.graft"
    ],
    "spawn_egg": {
-    "base_color": "#C22A86",
+    "base_color": "#5B3F96",
     "overlay_color": "#35F0DC"
    }
   }

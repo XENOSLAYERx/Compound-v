@@ -61,15 +61,15 @@ def subjects():
         "zombie_perennial": (90, .2, .9, 10, dict(speed_multiplier=1.1, cooldown_time=1.8), dict(idle="rootbound.idle", walk="rootbound.walk", attack="rootbound.attack"), ("#5D8C3F", "#FF9A1F"), 1.0),
         "zombie_wildtype": (60, .24, .4, 7, dict(speed_multiplier=1.3, cooldown_time=1.1), dict(idle="split.idle", walk="split.walk", attack="split.attack"), ("#5D8C3F", "#FF3FAE"), 1.0),
         "zombie_daylily": (30, .27, 0, 3, dict(speed_multiplier=1.2, cooldown_time=1.0), dict(idle="bloomed.idle", walk="bloomed.walk", attack="bloomed.attack", more="bloomed.fire"), ("#5D8C3F", "#F2452F"), 1.0),
-        "wolf_perennial": (50, .33, .6, 7, dict(speed_multiplier=1.5, cooldown_time=1.2), dict(idle="wolf.idle", walk="wolf.trot", attack="wolf.bite"), ("#7A5A3C", "#FF9A1F"), 1.0),
-        "wolf_wildtype": (34, .38, .1, 6, dict(speed_multiplier=1.5, cooldown_time=.7), dict(idle="wolf.idle", walk="wolf.bound", attack="wolf.bite", more="wolf.tails"), ("#4A4470", "#35F0DC"), 1.0),
+        "wolf_perennial": (50, .33, .6, 7, dict(speed_multiplier=1.5, cooldown_time=1.2), dict(idle="wolf.idle", walk="wolf.trot", attack="wolf.bite"), ("#8A8B93", "#1F8576"), 1.0),
+        "wolf_wildtype": (34, .38, .1, 6, dict(speed_multiplier=1.5, cooldown_time=.7), dict(idle="wolf.idle", walk="wolf.bound", attack="wolf.bite", more="wolf.tails"), ("#2B2538", "#FF3FAE"), 1.0),
         "wolf_daylily": (20, .42, 0, 3, dict(speed_multiplier=1.4, cooldown_time=.8), dict(idle="wolf.idle", walk="wolf.prance", attack="wolf.bite", more="wolf.ruff"), ("#2C2022", "#FF7F2A"), 1.0),
-        "skeleton_perennial": (40, .25, .3, 4, None, dict(idle="skel.idle", walk="npc.walk", attack="skel.strike", aim="skel.aim", more="skel.core"), ("#E2DDCC", "#FF9A1F"), 1.0),
-        "skeleton_wildtype": (36, .3, .1, 4, dict(speed_multiplier=1.4, cooldown_time=.45), dict(idle="skel.idle", walk="npc.walk", attack="skel.strike", more="skel.extra"), ("#E2DDCC", "#A83A98"), 1.0),
-        "skeleton_daylily": (24, .28, 0, 2, dict(speed_multiplier=1.1, cooldown_time=1.4), dict(idle="skel.idle", walk="npc.walk", attack="skel.strike", more="skel.crown"), ("#E2DDCC", "#F2452F"), 1.0),
-        "human_perennial": (130, .24, .8, 12, dict(speed_multiplier=1.25, cooldown_time=1.4), dict(idle="oak.idle", walk="oak.walk", attack="oak.slam"), ("#6B4A2E", "#FF9A1F"), 1.0),
-        "human_wildtype": (80, .33, .3, 9, dict(speed_multiplier=1.35, cooldown_time=.8), dict(idle="shatter.idle", walk="shatter.walk", attack="shatter.slash"), ("#C22A86", "#35F0DC"), 1.0),
-        "human_daylily": (55, .4, 0, 7, dict(speed_multiplier=1.4, cooldown_time=.7), dict(idle="candle.idle", walk="candle.run", attack="candle.strike", more="candle.fire"), ("#3A2A2C", "#FF7F2A"), 1.0)}
+        "skeleton_perennial": (40, .25, .3, 4, None, dict(idle="skel.idle", walk="npc.walk", attack="skel.strike", aim="skel.aim", more="skel.core"), ("#E2DDCC", "#1F8576"), 1.0),
+        "skeleton_wildtype": (36, .3, .1, 4, dict(speed_multiplier=1.4, cooldown_time=.45), dict(idle="skel.idle", walk="npc.walk", attack="skel.strike", more="skel.extra"), ("#E2DDCC", "#5B3F96"), 1.0),
+        "skeleton_daylily": (24, .28, 0, 2, dict(speed_multiplier=1.1, cooldown_time=1.4), dict(idle="skel.idle", walk="npc.walk", attack="skel.strike", more="skel.crown"), ("#E2DDCC", "#EC5A3C"), 1.0),
+        "human_perennial": (130, .24, .8, 12, dict(speed_multiplier=1.25, cooldown_time=1.4), dict(idle="oak.idle", walk="oak.walk", attack="oak.slam"), ("#1F8576", "#EAB038"), 1.0),
+        "human_wildtype": (80, .33, .3, 9, dict(speed_multiplier=1.35, cooldown_time=.8), dict(idle="shatter.idle", walk="shatter.walk", attack="shatter.slash"), ("#5B3F96", "#35F0DC"), 1.0),
+        "human_daylily": (55, .4, 0, 7, dict(speed_multiplier=1.4, cooldown_time=.7), dict(idle="candle.idle", walk="candle.run", attack="candle.strike", more="candle.fire"), ("#34323E", "#EC5A3C"), 1.0)}
     for n, (hp, sp, kb, atk, melee, an, egg, sc) in S.items():
         kind, sap = n.split("_"); h, w = T[n]; wild, brief = sap == "wildtype", sap == "daylily"; fam = ["subject", {"perennial": "subject_stable", "wildtype": "subject_wild", "daylily": "subject_brief"}[sap], "mob"] + (["monster"] if wild else [])
         c = {**body(round(h * sc, 2), round(w * sc, 2), hp, sp, fam, kb, attack={"damage": atk}, scale={"value": sc}), "minecraft:jump.static": {}, "minecraft:can_climb": {}, "minecraft:movement.basic": {}, "minecraft:navigation.walk": {"can_path_over_water": True, "avoid_damage_blocks": True, "can_open_doors": True}, "minecraft:follow_range": {"value": 20, "max": 20}, **HEAD, "minecraft:behavior.float": {"priority": 0}, "minecraft:behavior.random_stroll": {"priority": 7, "speed_multiplier": .8}}
@@ -85,7 +85,7 @@ def subjects():
         a = {**{k: v for k, v in an.items() if k != "more"}, "look": "npc.look", "c_gait": f"controller.animation.{NS}.gait", "c_strike": f"controller.animation.{NS}.strike"}; on = ["look", "c_gait", "c_strike"]
         if "more" in an: a["more"] = an["more"]; on.append("more")
         if "aim" in an: a["c_aim"] = f"controller.animation.{NS}.aim"; on.append("c_aim")
-        if kind == "human": rp(f"subject_{n}", {**{j: f"citizen.{j}" for j in JOBS}, "graft": f"graft.{sap}"}, a, on, egg=egg, rc=["controller.render.hh.citizen", "controller.render.hh.graft"])
+        if kind == "human": rp(f"subject_{n}", {**{j: f"bare.{j}" for j in JOBS}, "graft": f"graft.{sap}"}, a, on, egg=egg, rc=["controller.render.hh.citizen", "controller.render.hh.graft"])
         else: rp(f"subject_{n}", f"subject.{n}", a, on, egg=egg)
     write_json(BP / "loot_tables" / "hh" / "bow.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": "minecraft:bow", "weight": 1}]}]})
 

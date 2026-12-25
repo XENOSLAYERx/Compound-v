@@ -2,7 +2,7 @@
 import { BlockVolume, ItemStack, system, world } from "@minecraft/server";
 import { CITY } from "./data/city.js";
 import { FEET, G, TD, TW, city, cityOf, isCore, plan, tileAt } from "./plan.js";
-import { attempt, clamp, ding, give, overworld, quality, sound, title, v3 } from "./lib.js";
+import { alive, attempt, clamp, ding, give, later, overworld, quality, sound, title, v3 } from "./lib.js";
 
 let A;                                                       // where city coordinate 0,0,0 sits in this world
 const built = new Map(), ready = [], asked = [];              // built tiles, listeners, requested tiles (fast travel)
@@ -87,7 +87,9 @@ const cellsAt = (x, z) => [0, 1, 2, 3].map((i) => [x, FEET, z + i * 6]);
 /** Three animals to start on, one in each of the first three cells. The fourth is for a guest. */
 export function stock(lab) {
   if (!overworld().getBlock(v3(...lab.cells[0]))) return false;
-  ["zombie", "wolf", "skeleton"].forEach((k, i) => attempt(() => { const [x, y, z] = lab.cells[i], e = overworld().spawnEntity("minecraft:" + k, v3(x, y, z)); e.nameTag = { zombie: "Specimen: Zombie", wolf: "Specimen: Wolf", skeleton: "Specimen: Skeleton" }[k]; e.addTag("hh_specimen"); }));
+  ["zombie", "wolf", "skeleton"].forEach((k, i) => attempt(() => { const [x, y, z] = lab.cells[i], e = overworld().spawnEntity("minecraft:" + k, v3(x, y, z)); e.nameTag = { zombie: "Specimen: Zombie", wolf: "Specimen: Wolf", skeleton: "Specimen: Skeleton" }[k]; e.addTag("hh_specimen");
+    if (k === "skeleton") for (const t of [1, 10]) later(t, () => alive(e) && attempt(() => e.runCommand("replaceitem entity @s slot.weapon.mainhand 0 air"))); // or it shoots people through the bars
+  }));
   return true;
 }
 /** The laboratory kit: clears a 44 x 34 plot in front of the player and sets the building on it, door towards them. */

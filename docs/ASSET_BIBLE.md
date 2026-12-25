@@ -6,8 +6,13 @@ sampled or copied, and no reference picture is stored in this repository.
 ## Style
 - One texture pixel per model unit, hard-edged shading, saturated colour, chunky layered pieces.
 - One bold idea per character, readable as a silhouette from 20 blocks.
-- Each sap has its own language: **Perennial** bark and amber, **Wildtype** magenta and teal crystal that never mix,
-  **Daylily** living fire.
+- Powered characters are drawn like Minecraft superhero skins: standard blocky bodies, flat colour in soft two-pixel
+  patches, and a costume made of big plain shapes (collar, belt, gloves, boots, one chest mark).
+- Each sap is a team: **Perennial** green and gold strong heroes with capes, **Wildtype** black and violet villains with
+  one magenta and one teal hand, **Daylily** fire in place of hair and hands.
+- No extras. The owner turned down antlers, crowns, staffs, tanks and hats: "this is good" was the plain version.
+- An animal or monster stays itself first. The zombie is a green zombie, the skeleton shows its bones.
+- Skeleton faces are approved as they are. Do not redraw them.
 - No gore. People are knocked out, never cut or bled.
 
 ## Sources
@@ -15,7 +20,7 @@ sampled or copied, and no reference picture is stored in this repository.
 |---|---|
 | Citizens, heroes | `tools/hh/cast.py` |
 | Zombie, wolf and skeleton outcomes | `tools/hh/mobs.py` |
-| Changed people | `tools/hh/grafts.py`, drawn over the same citizen |
+| Changed people | `tools/hh/grafts.py`: the citizen's own head and hair, with a full costume below |
 | Vehicles | `tools/hh/vehicles.py` |
 | Animations | `tools/hh/anims.py` |
 | Blocks, signs, street furniture | `tools/hh/blocks.py`, `cityblocks.py` |
@@ -29,7 +34,9 @@ Studied for proportion, colour and layout only. None of it was traced or shipped
   water towers, taxis and crossings.
 - Vehicle photographs from the public Open Images set.
 - Proportions of the vanilla zombie, wolf and skeleton, so the changed ones still read as those animals.
-- The owner's style picture and the reference list in `docs/brief/`.
+- The owner's style pictures and the reference list in `docs/brief/`.
+- Published descriptions of hero and villain costumes, for what makes one read (few colours, one mark, clear outline).
+  No character, emblem or costume was taken from them.
 
 ## Budgets
 | What | Now | Limit |
@@ -40,4 +47,4 @@ Studied for proportion, colour and layout only. None of it was traced or shipped
 | Add-on file | 2.3 MB | 10 MB |
 
 ## Pictures in `docs/previews/`
-`cast`, `mobs`, `changed_people`, `vehicles`, `city`, `cities`, `lab`. All come from `tools/preview/`, not the game.
+`cast`, `mobs`, `changed_people`, `skeletons`, `vehicles`, `city`, `cities`, `lab`. All come from `tools/preview/`, not the game.

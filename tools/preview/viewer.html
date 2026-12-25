@@ -13,7 +13,7 @@ export function build(geo,tex){ // file space -> three space: x is negated
  const lit=new THREE.ShaderMaterial({uniforms:{t:{value:tex}},transparent:true,side:THREE.DoubleSide,vertexShader:'varying vec2 u;varying vec3 n;void main(){u=uv;mat4 w=modelMatrix;\n#ifdef USE_INSTANCING\nw=w*instanceMatrix;\n#endif\nn=normalize(mat3(w)*normal);gl_Position=projectionMatrix*viewMatrix*w*vec4(position,1.);}',fragmentShader:`uniform sampler2D t;varying vec2 u;varying vec3 n;void main(){vec4 c=texture2D(t,u);if(c.a<.01)discard;float l=.66+.34*max(0.,dot(normalize(n),normalize(vec3(.35,.8,.55))));bool e=c.a<.2;gl_FragColor=vec4(e?c.rgb:c.rgb*l,e?1.:c.a);
 #include <colorspace_fragment>
 }`});
- for(const b of g.bones){const o=new THREE.Group();o.rotation.order='ZYX';o.userData={p:b.pivot||[0,0,0],r:b.rotation||[0,0,0]};bones[b.name]=o;}
+ for(const b of g.bones){const o=new THREE.Group();o.rotation.order='ZYX';o.userData={p:b.pivot||[0,0,0],r:b.rotation||[0,0,0]};o.name=b.name;bones[b.name]=o;}
  for(const b of g.bones){const o=bones[b.name],p=o.userData.p,pp=b.parent?bones[b.parent].userData.p:[0,0,0];o.userData.base=[-(p[0]-pp[0]),p[1]-pp[1],p[2]-pp[2]];(b.parent?bones[b.parent]:root).add(o);
   for(const c of b.cubes||[]){const i=c.inflate||0,s=c.size.map(v=>v+2*i),o0=c.origin,cx=-(o0[0]+c.size[0]/2),cy=o0[1]+c.size[1]/2,cz=o0[2]+c.size[2]/2;const pos=[],uv=[],nm=[],ix=[];const [x,y,z]=s.map(v=>v/2);
    const F={north:[[x,y,-z],[-x,y,-z],[x,-y,-z],[-x,-y,-z],[0,0,-1]],south:[[-x,y,z],[x,y,z],[-x,-y,z],[x,-y,z],[0,0,1]],east:[[x,y,z],[x,y,-z],[x,-y,z],[x,-y,-z],[1,0,0]],west:[[-x,y,-z],[-x,y,z],[-x,-y,-z],[-x,-y,z],[-1,0,0]],up:[[x,y,z],[-x,y,z],[x,y,-z],[-x,y,-z],[0,1,0]],down:[[x,-y,-z],[-x,-y,-z],[x,-y,z],[-x,-y,z],[0,-1,0]]};

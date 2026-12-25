@@ -7,7 +7,7 @@ const KIND = { "minecraft:zombie": "zombie", "minecraft:husk": "zombie", "minecr
 export const SAPS = { perennial: "Perennial", wildtype: "Wildtype", daylily: "Daylily" };
 export const SUBJECT = {
   zombie_perennial: ["Bulwark", "A wall that walks. Slow, loyal, and the ground breaks where it hits."],
-  zombie_wildtype: ["Breach", "The crystal is still growing. It throws a shock when it is hurt."],
+  zombie_wildtype: ["Breach", "One fist never stopped growing. It throws a shock when it is hurt."],
   zombie_daylily: ["Cinder", "Burns bright and close. Warms and heals whoever stands beside it."],
   wolf_perennial: ["Direhide", "The size of a horse. Charges with its head down and knocks targets flat."],
   wolf_wildtype: ["Splitback", "Is somewhere else before you swing."],
@@ -15,8 +15,8 @@ export const SUBJECT = {
   skeleton_perennial: ["Longwatch", "Shoots amber. What it hits, sticks."],
   skeleton_wildtype: ["Fourblade", "Four blades, no patience."],
   skeleton_daylily: ["Pyre", "Lifts trouble off its feet."],
-  human_perennial: ["Ironwood", "One arm became a tree. Follows you, and hits like a falling one."],
-  human_wildtype: ["Shatter", "Crystal through every seam, and it hates everybody. Shut the door."],
+  human_perennial: ["Ironwood", "Fists like brass doors and a cape to match. Follows you, and hits like a falling wall."],
+  human_wildtype: ["Shatter", "Magenta in one hand, teal in the other, and it hates everybody. Shut the door."],
   human_daylily: ["Candle", "Faster than anyone alive, for four minutes. Then the person comes back."],
 };
 const CAP = 12, LIFE = 4 * 60 * 20;
@@ -43,18 +43,24 @@ export function sedate(e, on) { attempt(() => { e.setProperty("hh:calm", on); e.
 /** When a Daylily wears off, the person underneath is still there. */
 function burnOut(e) { const dim = e.dimension, at = e.location, job = Number(e.getProperty("hh:job")), c = person(dim, at, job); c.setRotation(e.getRotation()); set(c, "out", 700); act(c, "out"); e.remove(); }
 
+const PREY = ["player", "citizen", "adjuster", "subject_stable", "subject_brief"], isA = (e, f) => e.matches({ families: [f] });
+/** Scripts cannot read which target a mob has chosen, so this takes the nearest enemy it can see, by the same rules as its own AI. */
+function foeOf(e, r = 14) {
+  const wild = isA(e, "subject_wild"), enemy = (q) => (wild ? PREY.some((f) => isA(q, f)) && !(q.typeId === "minecraft:player" && ["Creative", "Spectator"].includes(q.getGameMode())) : isA(q, "subject_wild") || (isA(q, "monster") && !isA(q, "subject")));
+  return e.dimension.getEntities({ location: e.location, maxDistance: r, excludeFamilies: ["inanimate"] }).filter((q) => q.id !== e.id && enemy(q)).sort((a, b) => dist(a.location, e.location) - dist(b.location, e.location)).find((q) => clear(e.dimension, mid(e, 1.4), mid(q, 1)));
+}
 /** What each outcome does beyond walking and biting. */
 const TRAIT = {
   zombie_daylily(e, t) { if (t % 3 === 0) { fx(e.dimension, "daylily_burst", mid(e, 1.9), {}, true); for (const p of e.dimension.getPlayers({ location: e.location, maxDistance: 5 })) p.addEffect("regeneration", 80, { amplifier: 0, showParticles: false }); for (const c of e.dimension.getEntities({ location: e.location, maxDistance: 5, families: ["citizen"] })) c.addEffect("regeneration", 80, { amplifier: 0, showParticles: false }); } },
-  human_perennial(e, t) { const foe = attempt(() => e.target); if (foe && alive(foe) && t % 4 === 0 && dist(e.location, foe.location) < 9) { pose(e, "oak.slam"); later(10, () => { if (!alive(e) || !alive(foe)) return; const d = norm(sub(foe.location, e.location)); for (let i = 1; i <= 4; i++) later(i * 2, () => { const at = add(e.location, d, i * 1.9); fx(e.dimension, "pile_crack", add(at, v3(0, 0.04, 0)), { rad: 1.2 }); fx(e.dimension, "perennial_burst", add(at, v3(0, 0.4, 0)), {}, true); }); sound(e.dimension, "pile.slam", e.location); shake(e.dimension, e.location, 0.5, 0.35, 10); for (const q of around(e.dimension, add(e.location, d, 5), 4, e)) if (!q.matches({ families: ["citizen"] })) { hurt(q, 6, e, "root"); push(q, d, 1, 0.5); } }); } },
-  human_wildtype(e, t) { const foe = attempt(() => e.target); if (!foe || !alive(foe) || t % 3) return; const d = dist(e.location, foe.location); if (d < 3 || d > 14 || !clear(e.dimension, mid(e, 1.5), mid(foe, 1))) return; pose(e, "shatter.slash"); const a = mid(e, 1.4), b = mid(foe, 1); later(5, () => { for (let i = 0; i < 4; i++) fx(e.dimension, "wildtype_burst", add(a, mul(sub(b, a), i / 3)), {}, i > 1); sound(e.dimension, "subject.split", a, 1.4); if (alive(foe) && dist(foe.location, sub(b, v3(0, 1, 0))) < 2) { attempt(() => foe.applyDamage(5, { cause: "entityAttack", damagingEntity: e })); push(foe, sub(b, a), 0.8, 0.25); } }); },
-  human_daylily(e, t) { const foe = attempt(() => e.target); fx(e.dimension, "daylily_burst", mid(e, 1.6), {}, true); if (foe && alive(foe) && t % 2 === 0 && dist(e.location, foe.location) < 12 && dist(e.location, foe.location) > 3) { const d = norm(sub(foe.location, e.location)), from = mid(e, 1); e.applyImpulse(v3(d.x * 1.3, 0.22, d.z * 1.3)); sound(e.dimension, "kiln.light", e.location, 1.2); for (let i = 0; i < 6; i++) later(i, () => alive(e) && fx(e.dimension, "kiln_gather", mid(e, 0.8))); line(e.dimension, "kiln_core", from, mid(foe, 1)); } },
+  human_perennial(e, t) { const foe = t % 4 === 0 && foeOf(e, 9); if (foe) { pose(e, "oak.slam"); later(10, () => { if (!alive(e) || !alive(foe)) return; const d = norm(sub(foe.location, e.location)); for (let i = 1; i <= 4; i++) later(i * 2, () => { const at = add(e.location, d, i * 1.9); fx(e.dimension, "pile_crack", add(at, v3(0, 0.04, 0)), { rad: 1.2 }); fx(e.dimension, "perennial_burst", add(at, v3(0, 0.4, 0)), {}, true); }); sound(e.dimension, "pile.slam", e.location); shake(e.dimension, e.location, 0.5, 0.35, 10); for (const q of around(e.dimension, add(e.location, d, 5), 4, e)) if (!q.matches({ families: ["citizen"] })) { hurt(q, 6, e, "root"); push(q, d, 1, 0.5); } }); } },
+  human_wildtype(e, t) { const foe = t % 3 === 0 && foeOf(e); if (!foe || dist(e.location, foe.location) < 3) return; pose(e, "shatter.slash"); const a = mid(e, 1.4), b = mid(foe, 1); later(5, () => { for (let i = 0; i < 4; i++) fx(e.dimension, "wildtype_burst", add(a, mul(sub(b, a), i / 3)), {}, i > 1); sound(e.dimension, "subject.split", a, 1.4); if (alive(foe) && dist(foe.location, sub(b, v3(0, 1, 0))) < 2) { attempt(() => foe.applyDamage(5, { cause: "entityAttack", damagingEntity: e })); push(foe, sub(b, a), 0.8, 0.25); } }); },
+  human_daylily(e, t) { const foe = t % 2 === 0 && foeOf(e, 12); fx(e.dimension, "daylily_burst", mid(e, 1.6), {}, true); if (foe && dist(e.location, foe.location) > 3) { const d = norm(sub(foe.location, e.location)), from = mid(e, 1); e.applyImpulse(v3(d.x * 1.3, 0.22, d.z * 1.3)); sound(e.dimension, "kiln.light", e.location, 1.2); for (let i = 0; i < 6; i++) later(i, () => alive(e) && fx(e.dimension, "kiln_gather", mid(e, 0.8))); line(e.dimension, "kiln_core", from, mid(foe, 1)); } },
   wolf_daylily(e) { for (const p of e.dimension.getPlayers({ location: e.location, maxDistance: 8 })) p.addEffect("speed", 60, { amplifier: 1, showParticles: false }); },
   wolf_wildtype(e, t) {
-    const foe = attempt(() => e.target); if (!foe || !alive(foe) || t % 3) return; const d = dist(e.location, foe.location); if (d > 14) return; const b = foe.getViewDirection(), at = add(foe.location, norm(v3(-b.x, 0, -b.z)), 2); if (!isAir(e.dimension, at) || !isAir(e.dimension, add(at, v3(0, 1, 0)))) return;
+    const foe = t % 3 === 0 && foeOf(e); if (!foe) return; const b = foe.getViewDirection(), at = add(foe.location, norm(v3(-b.x, 0, -b.z)), 2); if (!isAir(e.dimension, at) || !isAir(e.dimension, add(at, v3(0, 1, 0)))) return;
     fx(e.dimension, "wildtype_burst", mid(e, 0.6)); if (e.tryTeleport(at, { facingLocation: foe.location, checkForBlocks: true })) { fx(e.dimension, "circuit_flash", mid(e, 0.6)); sound(e.dimension, "subject.split", e.location, 1.5, 0.7); }
   },
-  skeleton_wildtype(e) { const foe = attempt(() => e.target); if (foe && alive(foe) && dist(e.location, foe.location) < 3) e.addEffect("strength", 40, { amplifier: 0, showParticles: false }); },
+  skeleton_wildtype(e) { if (foeOf(e, 4)) e.addEffect("strength", 40, { amplifier: 0, showParticles: false }); },
 };
 /** Melee and arrow extras, driven by the hurt event so they always follow a real hit. */
 function onHurt({ hurtEntity: h, damageSource: s, damage }) {
