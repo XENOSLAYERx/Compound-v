@@ -46,6 +46,26 @@ The tone is dry, humane and uneasy: paperwork against miracles. The horror is ad
 **Orchard Street, Lower East Side.** One block: a corner bodega, a laundromat under a walk-up tenement, a Halcyon branch
 with a Glasshouse on its roof, a coffee cart, a subway stair, and a rooftop route by fire escape and water tower.
 
+**Unit 9.** Your laboratory, behind Orchard Street: four tables, eight cells, culture tubes and a loading door.
+
+## Other cities
+Every city meets the next across a river. Neighbours never share a style.
+
+| Style | Names | Look |
+|---|---|---|
+| York | New York, Port Ellery, Garrison, Harrow Falls, Union Reach | Brick, steel, water towers |
+| Costa | Costa Clara, Marisol, Bahia Verde, Palmetto Key, Solana | Pastel walls, palms |
+| North | Nordhavn, Eiderstad, Vinterholm, Skagen Quay, Fjellby | Gables, timber, cold water |
+| Neon | Shin-Akari, Hoshi Bay, Kiyotaka, Lumen Ward, Sakurazaka | Tile towers, neon |
+
+## Subjects
+| | Perennial | Wildtype | Daylily |
+|---|---|---|---|
+| Zombie | Bulwark | Breach | Cinder |
+| Wolf | Direhide | Splitback | Emberhound |
+| Skeleton | Longwatch | Fourblade | Pyre |
+| Person | Ironwood | Shatter | Candle |
+
 ## Citizens
 Paramedic, firefighter, police officer, reporter, coffee-cart cook, courier, construction worker, Halcyon clerk.
 

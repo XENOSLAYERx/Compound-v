@@ -35,6 +35,7 @@ def cut(a, off=(0, 0, 0)):
     big = [k for k in (0, 2) if a.shape[k] > 64]
     if big: ax = big[0]; k = min(64, a.shape[ax] // 2)
     elif best and vol - best[0] > 2000: _, ax, k = best
+    elif vol > 24000: ax = int(np.argmax(a.shape)); k = a.shape[ax] // 2          # one placement is one stutter: keep each small enough for a phone
     else: return [(a, off)]
     s1 = [slice(None)] * 3; s2 = [slice(None)] * 3; s1[ax], s2[ax] = slice(0, k), slice(k, None); o2 = list(off); o2[ax] += k; return cut(a[tuple(s1)], off) + cut(a[tuple(s2)], tuple(o2))
 def store(g, a=None, off=(0, 0, 0)):

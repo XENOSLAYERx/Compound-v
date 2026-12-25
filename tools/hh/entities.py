@@ -6,7 +6,7 @@ JOBS = ["paramedic", "firefighter", "police", "reporter", "cook", "courier", "bu
 ACTS = ["move", "work", "talk", "cower", "flee", "down", "treat", "arrest", "cheer", "surrender", "air", "out", "drag", "table", "change", "ride"]
 EGG = {}
 def bp(n, comp, groups=None, events=None, props=None, spawnable=True, summon=True):
-    d = {"identifier": f"{NS}:{n}", "is_spawnable": spawnable, "is_summonable": summon}
+    d = {"identifier": f"{NS}:{n}", "is_spawnable": spawnable and n not in ("halyard", "tungsten", "runner", "dummy"), "is_summonable": summon}
     if props: d["properties"] = props
     e = {"description": d, "components": comp}
     if groups: e["component_groups"] = groups

@@ -413,6 +413,106 @@
     }
    ]
   },
+  "hh.car.engine": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/car_engine",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.car.start": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/car_start",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.car.door": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/car_door",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.car.horn": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/car_horn",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.car.skid": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/car_skid",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.car.crash": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/car_crash",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.captive.punch": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/captive_punch",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.captive.out": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/captive_out",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.captive.drag": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/captive_drag",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.captive.strap": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/captive_strap",
+     "volume": 1.0
+    }
+   ]
+  },
   "hh.lab.hum": {
    "category": "ambient",
    "max_distance": 12,

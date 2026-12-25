@@ -4,7 +4,7 @@
   "description": {
    "identifier": "hh:mooring",
    "menu_category": {
-    "category": "equipment"
+    "category": "none"
    }
   },
   "components": {

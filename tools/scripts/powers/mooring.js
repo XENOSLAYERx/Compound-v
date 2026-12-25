@@ -1,17 +1,16 @@
 // MOORING. Pull on things as if roped to them: catch, hold, throw one problem into another.
-import { add, aim, around, attempt, clear, dir, dist, flat, fx, ground, hand, holdPose, hurt, len, line, look, mid, mul, norm, now, pose, push, shake, sound, sub, v3, alive } from "../lib.js";
+import { add, aim, around, attempt, clear, dir, dist, flat, fx, ground, hand, holdPose, hurt, later, len, line, look, mid, mul, norm, now, pose, push, shake, sound, sub, v3, alive } from "../lib.js";
 
 const RANGE = 18, heavy = (e) => ["hh:subject_zombie_perennial", "hh:dummy", "hh:halyard", "hh:tungsten", "minecraft:iron_golem", "minecraft:warden", "minecraft:ender_dragon", "minecraft:wither"].includes(e.typeId);
 function rope(p, at) { const a = hand(p), m = add(mul(add(a, at), 0.5), v3(0, -0.12 * Math.min(4, dist(a, at) / 4), 0)); line(p.dimension, "mooring_rope", a, m); line(p.dimension, "mooring_rope", m, at); }
 export function thrown(e, d, power, by) {
   const dim = e.dimension; attempt(() => { e.clearVelocity(); e.applyImpulse(add(mul(d, power), v3(0, 0.18, 0))); }); let done = false;
-  for (let i = 2; i < 22; i += 2) later2(i, () => {
+  for (let i = 2; i < 22; i += 2) later(i, () => {
     if (done || !alive(e)) return; const at = mid(e, 0.8); fx(dim, "mooring_spray", at, {}, true);
     const o = around(dim, at, 1.9, e).find((x) => x.id !== by.id), wall = !clear(dim, at, add(at, d, 1.3)), v = attempt(() => len(e.getVelocity()), 1);
     if (o || wall || (i > 4 && v < 0.1)) { done = true; fx(dim, "mooring_splash", at); sound(dim, "mooring.slam", at); shake(dim, at, 0.3, 0.25); hurt(e, 9, by, "mooring"); if (o) { hurt(o, 9, by, "mooring"); push(o, d, 1.6, 0.3); } }
   });
 }
-import { later as later2 } from "../lib.js";
 export const mooring = {
   icon: 2, name: "Mooring", hint: "Hold: catch, release to throw  Tap: yank  Sneak: slam or haul up",
   bar: (s) => (s.line && alive(s.line) ? 1 - Math.min(1, (now() - s.since) / 120) : Math.min(1, (now() - (s.free ?? -99)) / 24)),
@@ -44,13 +43,13 @@ export const mooring = {
     const dim = p.dimension; if (now() - (s.free ?? -99) < 20) return; s.free = now(); const e = aim(p, 12, 0.95);
     if (e && !heavy(e)) {
       pose(p, "player.mooring_slam"); rope(p, mid(e, 1)); fx(dim, "mooring_catch", mid(e, 1)); attempt(() => { e.clearVelocity(); e.applyImpulse(v3(0, 0.85, 0)); });
-      later2(8, () => { if (!alive(e)) return; attempt(() => { e.clearVelocity(); e.applyImpulse(v3(0, -1.8, 0)); }); rope(p, mid(e, 1)); });
-      later2(13, () => { if (!alive(e)) return; const at = v3(e.location.x, ground(dim, e.location, 8), e.location.z); fx(dim, "mooring_splash", at); fx(dim, "pile_crack", add(at, v3(0, 0.03, 0)), { rad: 2 }, true); sound(dim, "mooring.slam", at); shake(dim, at, 0.4, 0.3); hurt(e, 10, p, "mooring"); for (const o of around(dim, at, 3, e)) { hurt(o, 5, p, "mooring"); push(o, sub(o.location, at), 1, 0.35); } });
+      later(8, () => { if (!alive(e)) return; attempt(() => { e.clearVelocity(); e.applyImpulse(v3(0, -1.8, 0)); }); rope(p, mid(e, 1)); });
+      later(13, () => { if (!alive(e)) return; const at = v3(e.location.x, ground(dim, e.location, 8), e.location.z); fx(dim, "mooring_splash", at); fx(dim, "pile_crack", add(at, v3(0, 0.03, 0)), { rad: 2 }, true); sound(dim, "mooring.slam", at); shake(dim, at, 0.4, 0.3); hurt(e, 10, p, "mooring"); for (const o of around(dim, at, 3, e)) { hurt(o, 5, p, "mooring"); push(o, sub(o.location, at), 1, 0.35); } });
       return;
     }
     const L = look(p, 26); if (!L.hit) return sound(dim, "ui.deny", p.location);
     pose(p, "player.mooring_throw"); sound(dim, "mooring.catch", p.location, 0.8); fx(dim, "mooring_catch", L.at); const d = sub(L.at, p.location), up = Math.max(0.25, Math.min(1.35, 0.42 + d.y * 0.075)), f = Math.min(3.4, flat(L.at, p.location) * 0.22);
-    for (let i = 0; i < 9; i += 2) later2(i, () => { rope(p, L.at); fx(dim, "mooring_tow", mid(p, 0.6), {}, true); }); const h = norm(v3(d.x, 0, d.z)); attempt(() => p.applyKnockback({ x: h.x * f, z: h.z * f }, up)); s.soft = now() + 60;
+    for (let i = 0; i < 9; i += 2) later(i, () => { rope(p, L.at); fx(dim, "mooring_tow", mid(p, 0.6), {}, true); }); const h = norm(v3(d.x, 0, d.z)); attempt(() => p.applyKnockback({ x: h.x * f, z: h.z * f }, up)); s.soft = now() + 60;
   },
   tick() {},
 };
