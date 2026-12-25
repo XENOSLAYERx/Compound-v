@@ -32,4 +32,5 @@ export async function arrivals(p) {
   return true;
 }
 /** Plays by itself once per player, when they first stand on a pavement with nothing going on. */
-export function initCinema() { system.runInterval(() => { if (!anchor()) return; for (const p of overworld().getPlayers()) attempt(() => { if (p.getDynamicProperty("hh:film") || inLab(p.location) || !p.isOnGround || p.getComponent("minecraft:riding")) return; const l = local(p.location); if (Math.abs(l.y - FEET) > 1.5 || !builtAt(l.x, l.z)) return; const x = ((l.x % TW) + TW) % TW; if (x > 60 && x < 100) return; arrivals(p); }); }, 60); }
+const calm = new Map(); // checks in a row somebody has simply been standing on a pavement
+export function initCinema() { system.runInterval(() => { if (!anchor()) return; for (const p of overworld().getPlayers()) attempt(() => { const n = calm.get(p.id) ?? 0; calm.set(p.id, 0); if (p.getDynamicProperty("hh:film") || inLab(p.location) || !p.isOnGround || p.getComponent("minecraft:riding")) return; const l = local(p.location); if (Math.abs(l.y - FEET) > 1.5 || !builtAt(l.x, l.z)) return; const x = ((l.x % TW) + TW) % TW; if (x > 60 && x < 100) return; calm.set(p.id, n + 1); if (n < 2) return; arrivals(p); }); }, 60); }

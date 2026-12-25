@@ -1,10 +1,10 @@
 // Bare hands: a three-hit combo, an air kick, a guard that turns into a counter, a dodge and a throw. No serum needed.
-import { alive, add, around, attempt, blast, chest, clear, dir, dist, dot, feet, front, fx, go, hurt, inFront, later, level, mid, mul, norm, now, push, right, shake, sound, strike, sub, v3 } from "./kit.js";
+import { alive, add, around, attempt, beats, blast, chest, clear, dir, dist, dot, feet, front, fx, go, hurt, inFront, later, level, mid, mul, norm, now, push, right, shake, sound, strike, sub, v3 } from "./kit.js";
 import { ding, holdPose, pose } from "../lib.js";
 const WINDOW = 7;                                             // a guard raised this many ticks before the blow lands turns it round
 const grab = (p) => inFront(p, 2.6, 0.45).find((e) => e.typeId !== "hh:dummy" && !e.typeId.startsWith("hh:vehicle_"));
 function blow(p, e, n, how, at, big) {
-  const dim = p.dimension, d = level(p.getViewDirection()); fx(dim, big ? "brawl_heavy" : "brawl_hit", at); fx(dim, "brawl_stars", at); if (big) fx(dim, "brawl_sparks", at); sound(dim, big ? "combat.heavy" : "combat.hit", at, 0.92 + Math.random() * 0.18); strike(p, e, n, how, d, big ? 1.5 : 0.35, big ? 0.35 : 0.08); shake(dim, at, big ? 0.45 : 0.16, big ? 0.22 : 0.1, 7);
+  const dim = p.dimension, d = level(p.getViewDirection()); fx(dim, big ? "brawl_heavy" : "brawl_hit", at); fx(dim, "brawl_stars", at); fx(dim, "brawl_dust", e.location); beats(3, 2, () => alive(e) && fx(dim, "brawl_stars", mid(e, 1.9), {}, true)); if (big) fx(dim, "brawl_sparks", at); sound(dim, big ? "combat.heavy" : "combat.hit", at, 0.92 + Math.random() * 0.18); strike(p, e, n, how, d, big ? 1.5 : 0.35, big ? 0.35 : 0.08); shake(dim, at, big ? 0.45 : 0.16, big ? 0.22 : 0.1, 7);
 }
 export const fists = {
   name: "Bare Hands", rarity: "common", tip: ["Combo, kick in the air", "Block, then counter", "Dodge, or throw if close"], cost: { tap: 0, start: 0, hold: 0.1, sneak: 6 }, cd: { tap: 5, sneak: 16 },
@@ -14,7 +14,7 @@ export const fists = {
       pose(p, "player.air_kick"); sound(dim, "combat.swing", p.location, 0.8); go(p, d, 0.7, 0.12); fx(dim, "brawl_dodge", p.location, dir(d)); later(4, () => { if (!alive(p)) return; const L = inFront(p, 3.4, 0.35); for (const e of L.slice(0, 3)) blow(p, e, 7, "kick", mid(e, 1.1), true); if (L.length) attempt(() => p.applyKnockback({ x: 0, z: 0 }, 0.34)); }); return;
     }
     if (p.isSprinting) { pose(p, "player.heavy"); go(p, d, 0.9, 0.06); fx(dim, "brawl_dust", feet(p)); return void later(6, () => alive(p) && this.land(p, 8, true, 3.6)); }
-    s.combo = now() - (s.comboAt ?? -99) < 24 ? (s.combo + 1) % 3 : 0; s.comboAt = now(); const n = s.combo; pose(p, "player.light_" + (n + 1)); sound(dim, "combat.swing", p.location, 1 + n * 0.12); fx(dim, "brawl_swipe", front(p, 1.3, 1.3), { spin: [-25, 25, 90][n] }); later(n === 2 ? 3 : 2, () => alive(p) && this.land(p, [3, 3, 6][n], n === 2, 3.1));
+    s.combo = now() - (s.comboAt ?? -99) < 24 ? (s.combo + 1) % 3 : 0; s.comboAt = now(); const n = s.combo; pose(p, "player.light_" + (n + 1)); sound(dim, "combat.swing", p.location, 1 + n * 0.12); fx(dim, "brawl_swipe", front(p, 1.3, 1.3), { spin: [-25, 25, 90][n] }); fx(dim, "brawl_dust", feet(p), {}, true); if (n === 2) fx(dim, "brawl_sparks", front(p, 1.5, 1.3)); later(n === 2 ? 3 : 2, () => alive(p) && this.land(p, [3, 3, 6][n], n === 2, 3.1));
   },
   land(p, n, big, reach) { const e = inFront(p, reach, 0.5)[0]; if (!e) return; blow(p, e, n, "fist", add(mid(e, 1.25), mul(level(p.getViewDirection()), -0.35)), big); if (big) for (const q of around(p.dimension, e.location, 1.8, p)) if (q.id !== e.id) blow(p, q, 3, "fist", mid(q, 1.2)); },
   start(p, s) { s.block = now(); s.turned = 0; holdPose(p, "player.guard"); ding(p, "combat.dodge", 1.6, 0.4); fx(p.dimension, "brawl_guard", front(p, 0.8, 1.35)); },

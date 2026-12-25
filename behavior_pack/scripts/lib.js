@@ -30,9 +30,9 @@ export function fault(e) { if (!(e instanceof TypeError || e instanceof Referenc
 // ---- settings ----------------------------------------------------------------------------------------------------
 /** q scales particle counts inside each effect; budget caps emitters per tick; far is the draw distance in blocks. */
 export const QUALITY = {
-  low: { name: "Low", q: 0.4, budget: 10, far: 24, slag: 6, ghosts: 0, people: 8 },
-  medium: { name: "Medium", q: 0.7, budget: 24, far: 40, slag: 14, ghosts: 2, people: 10 },
-  high: { name: "High", q: 1, budget: 60, far: 64, slag: 28, ghosts: 5, people: 12 },
+  low: { name: "Low", q: 0.5, budget: 18, far: 24, slag: 6, ghosts: 0, people: 8 },
+  medium: { name: "Medium", q: 0.8, budget: 36, far: 40, slag: 14, ghosts: 2, people: 10 },
+  high: { name: "High", q: 1.15, budget: 80, far: 64, slag: 28, ghosts: 5, people: 12 },
 };
 const settings = new Map();
 export function prefs(p) {
@@ -68,7 +68,7 @@ system.runInterval(() => { stats.last = stats.emitters; stats.total += stats.emi
 export function fx(dim, id, at, vars = {}, extra = false) {
   for (const p of near(dim, at, 64)) {
     const Q = quality(p), used = spent.get(p.id) ?? 0;
-    if (dist(p.location, at) > Q.far || used >= Q.budget || (extra && (Q.q < 0.5 || used > Q.budget * 0.6))) { stats.dropped++; continue; }
+    if (dist(p.location, at) > Q.far || used >= Q.budget || (extra && used > Q.budget * (Q.q < 0.6 ? 0.35 : 0.65))) { stats.dropped++; continue; }
     if (!prefs(p).flash && FLASHES.has(id)) continue;
     const m = new MolangVariableMap();
     m.setFloat("variable.q", Q.q);

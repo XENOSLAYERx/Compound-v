@@ -67,7 +67,7 @@ export const nova = {
   },
   sneak(p, s) { // a flash that blinds without harming
     const dim = p.dimension, at = front(p, 0.8, 1.4); pose(p, "player.nova_dazzle"); sound(dim, "nova.dazzle", p.location); fx(dim, "nova_draw", at, { k: 0.6 });
-    later(5, () => { fx(dim, "nova_white", at); fx(dim, "nova_ray", at, { k: 1.6 }); beats(5, 2, (i) => fx(dim, "nova_ray", at, { k: 1.4 - i * 0.25 })); fx(dim, "nova_front", at, { rad: 8 }); blast(p, p.location, 9, (e, q, w) => { slowmo(e, 80, 3); attempt(() => e.addEffect("weakness", 100, { amplifier: 1, showParticles: false })); hurt(e, 1, p, "nova"); beats(4, 14, () => alive(e) && fx(dim, "daze", add(e.location, v3(0, 2.2, 0)))); }); });
+    later(5, () => { fx(dim, "nova_white", at); fx(dim, "nova_ray", at, { k: 1.6 }); beats(5, 2, (i) => fx(dim, "nova_ray", at, { k: 1.4 - i * 0.25 })); fx(dim, "nova_front", at, { rad: 8 }); fx(dim, "nova_shards", at); fx(dim, "nova_lift", p.location); beats(6, 2, (i) => fx(dim, i % 2 ? "nova_shards" : "nova_lift", i % 2 ? at : p.location, {}, i > 2)); blast(p, p.location, 9, (e, q, w) => { slowmo(e, 80, 3); attempt(() => e.addEffect("weakness", 100, { amplifier: 1, showParticles: false })); hurt(e, 1, p, "nova"); beats(4, 14, () => alive(e) && fx(dim, "daze", add(e.location, v3(0, 2.2, 0)))); }); });
   },
   tick() {},
 };

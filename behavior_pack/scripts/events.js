@@ -5,7 +5,7 @@ import { CITY } from "./data/city.js";
 import { FEET, G, TD, TW, eastbound, plan, tileAt } from "./plan.js";
 import { add, alive, attempt, clamp, ding, dir, dist, flat, fx, ground, hurt, later, mid, norm, now, onHit, overworld, pick, pose, prefs, push, quality, shake, sound, sub, title, v3, yawTo } from "./lib.js";
 import { anchor, at, builtAt, inLab, isBuilt, local } from "./world.js";
-import { act, alarm, face, gather, move, person, rec, remove, set, walk } from "./people.js";
+import { act, alarm, face, gather, kerb, move, person, rec, remove, set, walk } from "./people.js";
 import { obstacles } from "./traffic.js";
 import { say, who } from "./talk.js";
 import { bump, fame, file, heat, money, stand } from "./fame.js";
@@ -27,8 +27,8 @@ export const news = () => (E && !E.over ? E.kind : now() < after ? "after" : "")
 const fleet = new Set();
 /** Drives in along the nearest road with lights and siren, brakes, and the crew gets out. */
 function dispatch(kind, ev, jobs, then) {
-  const l = local(ev.at), i = Math.round((l.x - 12) / TW), j = Math.round((l.z - 8) / TD), ave = Math.abs(l.x - i * TW - 12) <= Math.abs(l.z - j * TD - 8), e0 = eastbound(j) ? 1 : -1; let from, to;
-  for (const [far, s] of [[52, 1], [52, -1], [34, 1], [34, -1]]) { if (ave) { const x = i * TW + (s > 0 ? 7 : 17); from = { x, z: l.z - s * far }; to = { x, z: l.z - s * 3 }; } else { if (s !== e0 && far) continue; from = { x: l.x - e0 * far, z: j * TD + 8 }; to = { x: l.x - e0 * 3, z: j * TD + 8 }; } if (builtAt(from.x, from.z) && attempt(() => overworld().getBlock(at(from.x, FEET, from.z))?.isAir)) break; from = undefined; }
+  const l = local(ev.at), i = Math.round((l.x - 12) / TW), j = Math.round((l.z - 8) / TD), ave = Math.abs(l.x - i * TW - 12) <= Math.abs(l.z - j * TD - 8), e0 = eastbound(j) ? 1 : -1; const back = 3 + ev.cars.length * 8; let from, to; // the second to arrive stops behind the first
+  for (const [far, s] of [[52, 1], [52, -1], [34, 1], [34, -1]]) { if (ave) { const x = i * TW + (s > 0 ? 7 : 17); from = { x, z: l.z - s * far }; to = { x, z: l.z - s * back }; } else { if (s !== e0 && far) continue; from = { x: l.x - e0 * far, z: j * TD + 8 }; to = { x: l.x - e0 * back, z: j * TD + 8 }; } if (builtAt(from.x, from.z) && attempt(() => overworld().getBlock(at(from.x, FEET, from.z))?.isAir)) break; from = undefined; }
   if (!from) from = { x: to.x, z: to.z + 0.1 }; const yaw = yawTo(from, to), car = attempt(() => overworld().spawnEntity("hh:vehicle_" + kind, at(from.x, FEET, from.z), { initialRotation: yaw })); if (!car) return then?.([]);
   car.addTag("hh_emerg"); for (const k of ["siren", "npc"]) attempt(() => car.setProperty("hh:" + k, true)); const c = { e: car, ev, from, to, yaw, v: 0.3, t: 0, kind, jobs, then, half: 3 }; fleet.add(c); obstacles.add(c); return c;
 }
@@ -65,9 +65,15 @@ export function robbery(l) {
 function robTick(ev) {
   const e = ev.foes[0], T = now(); if (!alive(e)) return close(false, undefined, "The runner is gone."); if (ev.taken) return; const l = local(e.location); ev.run.t++;
   if (ev.gaveUp) { const v = e.getVelocity(); if (Math.hypot(v.x, v.z) > 0.02) e.applyImpulse(v3(-v.x, 0, -v.z)); if (T - ev.gaveUp > 1300) { act(e, "flee"); ev.gaveUp = 0; ev.hp = 12; } return; }
-  if (ev.stun > T) return; walk(ev.run, l); if (ev.run.t % 9 === 0) fx(e.dimension, "loot", mid(e, 1.2), {}, true); if (ev.run.t % 12 === 0) fx(e.dimension, "brawl_dust", e.location, {}, true);
+  if (ev.stun > T) return; dash(ev, l); if (ev.run.t % 9 === 0) fx(e.dimension, "loot", mid(e, 1.2), {}, true); if (ev.run.t % 12 === 0) fx(e.dimension, "brawl_dust", e.location, {}, true);
   for (const c of ev.cops ?? []) if (alive(c) && dist(c.location, e.location) < 2 && !(ev.tackle > T)) { ev.tackle = T + 60; bruise(ev, 9, c); }
   if (T - ev.t0 > 2200 || !overworld().getPlayers({ location: e.location, maxDistance: 120 }).length) { fx(e.dimension, "brawl_dust", e.location); fx(e.dimension, "loot_bills", mid(e, 1)); e.remove(); close(false, undefined, "The runner got away with the money."); }
+}
+/** Runs along the pavements, round or over whatever stands in the way. */
+function dash(ev, l) {
+  const r = ev.run, T = now(); if (!ev.out) { const k = kerb(l), dx = k.x - l.x, dz = k.z - l.z; if (Math.hypot(dx, dz) > 0.5 && T - ev.t0 < 60) { face(r, (Math.atan2(-dx, dz) * 180) / Math.PI); return move(r.e, dx, dz, r.pace); } ev.out = true; }
+  if (T % 8 === 0) { if (r.px !== undefined && !(r.wait > T) && Math.hypot(l.x - r.px, l.z - r.pz) < 0.7) { r.jam = (r.jam ?? 0) + 1; r.side = r.jam % 2 ? 1 : -1; r.round = T + 14; if (r.jam % 3 === 0) r.e.applyImpulse(v3(0, 0.45, 0)); if (r.jam > 6) { r.jam = 0; [r.from, r.to] = [r.to, r.from]; } } else if (T > (r.round ?? 0) + 20) r.jam = 0; r.px = l.x; r.pz = l.z; }
+  if (!r.to || T > (r.round ?? 0)) return walk(r, l); const y = (r.yaw * Math.PI) / 180, f = { x: -Math.sin(y), z: Math.cos(y) }; move(r.e, f.x * 0.35 - f.z * r.side, f.z * 0.35 + f.x * r.side, r.pace);
 }
 /** Any blow: fists, powers, a car, an officer or a hero. */
 function bruise(ev, n, by) {
@@ -86,7 +92,7 @@ export function fire(l) {
   const o = doors(l, 12, 60).filter((q) => !/Bank/.test(q.name)), d = pick(o); if (!d) return false; const w = at(d.x, FEET, d.z), dim = overworld(), up = [0, 4, 8].map((h) => add(w, v3(0, h, 0))), cover = pick(["Bronze", "Bronze", "Brass", "Verdigris"]);
   const ev = open("fire", w, { name: `Fire at ${d.name}`, head: "Fire:", sub: `${d.name}. Somebody is still inside.`, cover, heat: 100, spots: [up[0], add(up[0], v3(1.6, 0.4, 0)), add(up[0], v3(-1.6, 0.4, 0)), up[1], up[2]] });
   const k = attempt(() => person(dim, add(w, v3(0.4, 0, 0.2)), 7)); if (k) { const r = rec(k); r.s = "crew"; act(k, "down"); ev.hurt = [k]; ev.crew.push(k); say(k, "Help! I can't... I can't see!", 90); } ev.safe = new Set(); ev.rescue = (c, by) => carry(ev, c, by); sound(dim, "city.glass", w); fx(dim, "glass", add(w, v3(0, 5, 0))); fx(dim, "flame_boom", add(w, v3(0, 2, 0)), { rad: 2 }); sound(dim, "flame.boom", w); alarm(w, undefined, 10); gather(w, 24, 400, "talk", 8);
-  later(90, () => !ev.over && ev.cars.push(dispatch("engine", ev, [1, 1, 1], (c) => c.forEach((p, i) => order(p, add(w, v3((i - 1) * 2, 0, 0)), "hose", (q) => spray(ev, q)))))); later(190, () => !ev.over && ev.cars.push(dispatch("ambulance", ev, [0, 0], (c) => { ev.medics = c; }))); return true;
+  later(90, () => !ev.over && ev.cars.push(dispatch("engine", ev, [1, 1, 1], (c) => c.forEach((p, i) => order(p, add(w, v3((i - 1) * 2, 0, 0)), "hose", (q) => spray(ev, q)))))); later(190, () => !ev.over && ev.cars.push(dispatch("ambulance", ev, [0, 0], (c) => { ev.medics = c; tend(ev); }))); return true;
 }
 function spray(ev, p) { if (ev.over) return false; const t = now(), from = mid(p, 1.4), to = add(ev.spots[Math.floor(t / 50) % ev.spots.length], v3(0, 0.8, 0)), d = sub(to, from), f = Math.hypot(d.x, d.z), a = norm(v3(d.x, d.y + f * 0.35, d.z)); if (t % 2 === 0) fx(p.dimension, "hose", from, dir(a)); if (t % 8 === 0) fx(p.dimension, "splash", to, {}, true); if (t % 30 === 0) { sound(p.dimension, "city.hose", from, 1, 0.5); fx(p.dimension, "steam", to, {}, true); } ev.heat -= 0.045; }
 function fireTick(ev) {
@@ -98,8 +104,10 @@ function fireTick(ev) {
 function carry(ev, c, by) {
   if (ev.safe.has(c.id)) return; ev.safe.add(c.id); const dim = c.dimension, l = local(ev.at), out = Math.abs(((l.x % TW) + TW) % TW - 12) < Math.abs(((l.z % TD) + TD) % TD - 8) + 14 ? v3(Math.sign(Math.round((l.x - 12) / TW) * TW + 12 - l.x) || 1, 0, 0) : v3(0, 0, Math.sign(Math.round((l.z - 8) / TD) * TD + 8 - l.z) || 1), to = add(add(ev.at, out, 2.6), v3(out.z, 0, out.x), 5.5);
   if (by?.typeId === "minecraft:player") { assist(by, 5); by.sendMessage("§aYou got them out. §7The paramedics will take it from here."); } if (by?.typeId === "hh:halyard") for (let i = 0; i < 12; i++) later(i * 2, () => alive(c) && fx(dim, "tele_grip", mid(c, 0.9), { rad: 1.1 })); ev.by = by; const from = c.location; for (let i = 1; i <= 24; i++) later(i, () => alive(c) && attempt(() => c.teleport(add(from, sub(to, from), i / 24))));
-  later(26, () => { if (!alive(c)) return; say(c, by?.typeId === "minecraft:player" ? "You came back for me." : "Thank you. Thank you.", 80); const m = (ev.medics ?? []).find(alive); const go = (q) => order(q, c, "treat", (x, t) => heal(ev, c, x, t)); if (m) go(m); else later(200, () => { const q = (ev.medics ?? []).find(alive); if (q && alive(c)) go(q); }); });
+  later(26, () => { if (!alive(c)) return; say(c, by?.typeId === "minecraft:player" ? "You came back for me." : "Thank you. Thank you.", 80); ev.wait = c; tend(ev); });
 }
+/** The first free paramedic goes to whoever is out and waiting, whichever of the two arrives last. */
+function tend(ev) { const c = ev.wait, m = (ev.medics ?? []).find(alive); if (!m || !alive(c)) return; ev.wait = undefined; order(m, c, "treat", (x, t) => heal(ev, c, x, t)); }
 function heal(ev, c, m, t) { if (!alive(c)) return false; if (t % 18 === 0) { fx(m.dimension, "treat", mid(c, 0.6)); } if (t === 20) say(m, pick(["Pulse is fine. Look at me. Good.", "Deep breath. And again."]), 60); if (t < 110) return; ev.safe.add(c.id); rec(c).s = "crew"; act(c, "talk"); return false; }
 
 // ---- a graft gone wrong ------------------------------------------------------------------------------------------------------

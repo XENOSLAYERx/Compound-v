@@ -67,11 +67,12 @@ function onCall(h) {
   fight(h, first);
 }
 function patrol(h) {
-  const e = h.e, l = e.location; if (h.s === "bask") { if (h.up) { const g = v3(l.x, ground(e.dimension, l, 40), l.z); if (fly(h, g, 0.4) || l.y - g.y < 1.2) land(h); } if (now() > h.until) h.s = "patrol"; return; }
+  const e = h.e, l = e.location;
+  // trouble nearby that nobody called in
+  if (now() % 20 === 0) { const m = around(e.dimension, l, 24).find((q) => q.matches({ families: ["monster"] }) && !inLab(q.location) && !q.hasTag("hh_specimen")); if (m) { h.s = "brawl"; h.foe = m; h.to = undefined; return; } }
+  if (h.s === "bask") { if (h.up) { const g = v3(l.x, ground(e.dimension, l, 40), l.z); if (fly(h, g, 0.4) || l.y - g.y < 1.2) land(h); } if (now() > h.until) h.s = "patrol"; return; }
   if (!h.to) { const p = overworld().getPlayers()[0]; if (!p) return; const c = local(p.location); if (h.walks-- > 0) { const x = Math.round((c.x - 1.5) / 60) * 60, near = local(l); h.to = at(clamp(near.x + (Math.random() - 0.5) * 24, near.x - 12, near.x + 12), FEET, near.z + (Math.random() - 0.5) * 24); h.mode = "walk"; h.limit = now() + 160; } else { h.walks = 1 + Math.floor(Math.random() * 3); const a = Math.random() * 6.28, r = 18 + Math.random() * 26, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r, i = Math.round((x - 12) / TW), street = Math.random() < 0.6, X = street ? i * TW + (Math.random() < 0.5 ? 1.5 : 22.5) : x; const b = builtAt(X, z) && attempt(() => overworld().getTopmostBlock({ x: at(X, 0, 0).x, z: at(0, 0, z).z })); if (!b) return void (h.walks = 0); h.to = v3(b.location.x + 0.5, b.location.y + 1, b.location.z + 0.5); h.mode = "fly"; h.limit = now() + 500; } }
   if (now() > h.limit || (h.mode === "walk" ? step(h, h.to, 0.11) : fly(h, h.to))) { if (h.mode === "fly") land(h, l.y > at(0, G + 6, 0).y); h.to = undefined; h.s = "bask"; h.until = now() + 80 + Math.random() * 120; if (Math.random() < 0.5) later(30, () => alive(e) && h.s === "bask" && talk(h, "idle", 70)); }
-  // trouble nearby that nobody called in
-  if (now() % 20 === 0) { const m = around(e.dimension, l, 16).find((q) => q.matches({ families: ["monster"] }) && !inLab(q.location) && !q.hasTag("hh_specimen")); if (m) { h.s = "brawl"; h.foe = m; } }
 }
 function duel(h) {
   const p = h.foe; if (!alive(p) || file(p).heat < 2.5 || dist(p.location, h.e.location) > 70 || (now() > h.until && h.warned)) { h.s = "bask"; h.until = now() + 60; h.foe = undefined; h.warned = 0; return; } seen(p);

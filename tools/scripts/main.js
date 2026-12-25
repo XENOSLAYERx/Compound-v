@@ -1,6 +1,6 @@
 // HOTHOUSE. Everything the add-on runs starts here.
 import { system, world } from "@minecraft/server";
-import { add, aim, attempt, fx, give, has, later, onHit, overworld, prefs, title, v3 } from "./lib.js";
+import { add, aim, flat, attempt, fx, give, has, later, onHit, overworld, prefs, title, v3 } from "./lib.js";
 import { anchor, busy, initWorld, labs, request, startCity, unrollLab, work } from "./world.js";
 import { initSignals } from "./signals.js";
 import { folk, initPeople, jobOf, onCrime, reactTo } from "./people.js";
@@ -25,7 +25,7 @@ world.afterEvents.worldLoad.subscribe(() => {
   for (const start of [initWorld, initTalk, initSignals, initPeople, initTraffic, initSubjects, initCaptive, initPowers, initFame, initSaps, initHeroes, initEvents, initJobs, initCinema, initYard]) try { start(); } catch (e) { console.warn(`HOTHOUSE ${start.name}: ${e}`); }
   onSupplies(supplies);
   // what the street sees is what the law knows
-  const last = new Map(); onCrime((p, saw) => { const t = system.currentTick; if (t - (last.get(p.id) ?? -999) < 80) return; last.set(p.id, t); heat(p, saw > 3 ? 1 : 0.6, "seen by witnesses"); fame(p, -2); });
+  const last = new Map(); onCrime((p, saw) => { const t = system.currentTick, ev = event(); if (ev && !ev.over && flat(p.location, ev.at) < 28) return; /* nobody reports the person putting the fire out */ if (t - (last.get(p.id) ?? -999) < 80) return; last.set(p.id, t); heat(p, saw > 3 ? 1 : 0.6, "seen by witnesses"); fame(p, -2); });
   onTheft((p, car, moving) => { heat(p, moving ? 1 : 0.5, moving ? "carjacking" : "stolen car"); fame(p, moving ? -3 : -1); }); onPower((p, id) => reactTo(p, id));
   console.warn("HOTHOUSE ready");
 });

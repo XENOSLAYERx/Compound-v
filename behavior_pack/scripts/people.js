@@ -21,6 +21,8 @@ export function set(e, s, ticks = 0) { const r = rec(e); r.s = s; r.until = tick
 // ---- pavement grid: two lines beside every avenue and every street ------------------------------------------------
 const X = (n) => (n >> 1) * 120 + (n & 1 ? 22.5 : 1.5), Z = (n) => (n >> 1) * 76 + (n & 1 ? 14.5 : 1.5);
 const nearest = (f, v, unit) => { const b = Math.floor(v / unit) * 2; let best = b; for (let k = b - 1; k <= b + 2; k++) if (Math.abs(f(k) - v) < Math.abs(f(best) - v)) best = k; return best; };
+/** The spot on the nearest pavement line, straight out from a doorway. */
+export const kerb = (l) => { const x = X(nearest(X, l.x, 120)), z = Z(nearest(Z, l.z, 76)); return Math.abs(x - l.x) < Math.abs(z - l.z) ? { x, z: l.z } : { x: l.x, z }; };
 const crossing = (r, a, b) => (a.z === b.z ? !(Math.min(a.x, b.x) & 1) && "a" : !(Math.min(a.z, b.z) & 1) && "s");
 function choose(r) {
   const h = r.to, o = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => ({ x: h.x + a, z: h.z + b })).filter((n) => !(r.from && n.x === r.from.x && n.z === r.from.z) && builtAt((X(n.x) + X(h.x)) / 2, (Z(n.z) + Z(h.z)) / 2) && builtAt(X(n.x), Z(n.z)));
@@ -79,7 +81,7 @@ const law = []; export const onCrime = (fn) => law.push(fn); // fame.js and hero
 export function alarm(where, by, r = 16) {
   let saw = 0;
   for (const o of overworld().getEntities({ type: "hh:citizen", location: where, maxDistance: r })) {
-    const q = rec(o); if (HELD.has(q.s) || q.s === "captive" || !clear(o.dimension, mid(o, 1.6), add(where, v3(0, 1.2, 0)))) continue; fx(o.dimension, "alarm", mid(o, 2.3)); saw++; if (jobOf(o) === 2) saw += 2;
+    const q = rec(o); if (HELD.has(q.s) || q.s === "captive" || q.s === "crew" || !clear(o.dimension, mid(o, 1.6), add(where, v3(0, 1.2, 0)))) continue; fx(o.dimension, "alarm", mid(o, 2.3)); saw++; if (jobOf(o) === 2) saw += 2;
     if (jobOf(o) === 2 && by) { q.s = "chase"; q.by = by; q.until = now() + 500; act(o, "move"); } else { q.s = "flee"; q.fear = where; q.until = now() + 240 + Math.random() * 100; act(o, "flee"); if (saw < 4 && Math.random() < 0.5) sound(o.dimension, "city.panic", o.location, 0.9 + Math.random() * 0.3, 0.6); }
   }
   if (saw && by?.typeId === "minecraft:player") for (const f of law) attempt(() => f(by, saw, where));
