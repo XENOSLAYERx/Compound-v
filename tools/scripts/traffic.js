@@ -5,7 +5,7 @@ import { FEET, G, TD, TW, eastbound, hash, plan, tileAt } from "./plan.js";
 import { add, alive, attempt, clamp, ding, dist, dot, flat, fx, hurt, later, mid, norm, now, overworld, prefs, push, quality, shake, sound, sub, v3 } from "./lib.js";
 import { anchor, at, builtAt, isBuilt, local } from "./world.js";
 import { light } from "./signals.js";
-import { HELD, act, knockout, rec, set } from "./people.js";
+import { HELD, act, knockout, person, rec } from "./people.js";
 
 export const isCar = (e) => !!e && e.typeId.startsWith("hh:vehicle_");
 /** half length, top speed as a movement value, siren */
@@ -69,8 +69,9 @@ function spawnTraffic(p, l) {
   const [i, j] = tileAt(l.x, l.z), k = roll(Math.random()), big = k === "bus" || k === "engine", g = Math.random() < 0.68 || big ? { axis: "a", i: i + pick([0, 0, 1]), j: 0, s: pick([1, -1]) } : { axis: "s", i: 0, j: j + pick([0, 0, 1]), line: 8 };
   if (g.axis === "a") { g.line = (g.s > 0 ? SOUTH : NORTH)[big ? 0 : pick([0, 1])]; const z = l.z + pick([1, -1]) * (34 + Math.random() * 18), [, tj] = tileAt(0, z); g.j = g.s > 0 ? tj + 1 : tj; g.from = { x: g.i * TW + g.line, z: clamp(z, tj * TD + 22, tj * TD + TD - 12) }; }
   else { g.s = eastbound(g.j) ? 1 : -1; const x = l.x + pick([1, -1]) * (34 + Math.random() * 18), [ti] = tileAt(x, 0); g.i = g.s > 0 ? ti + 1 : ti; g.from = { x: clamp(x, ti * TW + 32, ti * TW + TW - 12), z: g.j * TD + 8 }; }
-  const f = g.from; if (Math.hypot(f.x - l.x, f.z - l.z) < 26 || !builtAt(f.x, f.z)) return; for (const c of cars.values()) if (alive(c.e) && dist(local(c.e.location), v3(f.x, FEET, f.z)) < 15) return;
-  attempt(() => { const w = at(f.x, FEET, f.z); if (!p.dimension.getBlock(w)?.isAir) return; const e = p.dimension.spawnEntity("hh:vehicle_" + k, w, { initialRotation: yawOf(g) }), c = { e, half: CARS[k][0], leg: g, big, v: 0.2, max: CARS[k][1] * (0.95 + Math.random() * 0.2), yaw: yawOf(g) }; route(c, f); prop(e, "npc", true); if (CARS[k][2] && Math.random() < 0.3) { prop(e, "siren", true); c.max *= 1.35; c.siren = true; } cars.set(e.id, c); });
+  const f = g.from, d = Math.hypot(f.x - l.x, f.z - l.z); if (d < 26 || d > 58 || !builtAt(f.x, f.z)) return; for (const c of cars.values()) if (alive(c.e) && dist(local(c.e.location), v3(f.x, FEET, f.z)) < 15) return;
+  attempt(() => { const w = at(f.x, FEET, f.z); if (!p.dimension.getBlock(w)?.isAir) return; const e = p.dimension.spawnEntity("hh:vehicle_" + k, w, { initialRotation: yawOf(g) }), c = { e, half: CARS[k][0], leg: g, big, v: 0.2, max: CARS[k][1] * (0.95 + Math.random() * 0.2), yaw: yawOf(g) }; route(c, f); e.addTag("hh_auto"); prop(e, "npc", true); if (CARS[k][2] && Math.random() < 0.3) { prop(e, "siren", true); c.max *= 1.35; c.siren = true; } cars.set(e.id, c); });
+  return true;
 }
 /** Parked cars stand in the same bays every time, so a street looks the same when the player comes back. */
 function bays(l) {
@@ -89,28 +90,30 @@ function clearBay(dim, b) { const c = local(at(b.x, FEET, b.z)), s = Math.abs(b.
 function populate() {
   if (!anchor()) return; const dim = overworld(), players = dim.getPlayers(); if (!players.length) return;
   for (const e of dim.getEntities({ families: ["vehicle"] })) {
-    if (e.getDynamicProperty("hh:own") || e.getComponent("minecraft:rideable")?.getRiders().length) continue; let d = 1e9; for (const p of players) d = Math.min(d, flat(p.location, e.location)); const known = cars.has(e.id) || parked.has(e.id); if (!known || d > (cars.has(e.id) ? 72 : 60)) { cars.delete(e.id); parked.delete(e.id); e.remove(); }
+    if (e.getDynamicProperty("hh:own") || e.getComponent("minecraft:rideable")?.getRiders().length) continue; let d = 1e9; for (const p of players) d = Math.min(d, flat(p.location, e.location)); const known = cars.has(e.id) || parked.has(e.id); if (!known && !e.hasTag("hh_auto")) continue; if (!known || d > (cars.has(e.id) ? 72 : 60)) { cars.delete(e.id); parked.delete(e.id); e.remove(); }
   }
   for (const [id, b] of parked) if (!alive(b.e)) parked.delete(id); const taken = new Set([...parked.values()].map((b) => b.bay));
   for (const p of players) {
     const l = local(p.location); if (l.y < G - 3 || l.y > G + 70 || !builtAt(l.x, l.z)) continue; const [M, S] = LIMIT[quality(p).name];
-    if ([...cars.values()].filter((c) => alive(c.e) && flat(c.e.location, p.location) < 72).length < M) spawnTraffic(p, l);
+    if ([...cars.values()].filter((c) => alive(c.e) && flat(c.e.location, p.location) < 72).length < M) for (let k = 0; k < 4; k++) if (spawnTraffic(p, l)) break;
     let n = [...parked.values()].filter((b) => alive(b.e) && flat(b.e.location, p.location) < 60).length;
-    for (const b of bays(l).sort((a, c) => a.d - c.d)) { if (n >= S) break; if (taken.has(b.id) || stolen.has(b.id) || b.d < 9) continue; attempt(() => { if (!clearBay(dim, b)) return stolen.add(b.id); const e = dim.spawnEntity("hh:vehicle_" + b.k, at(b.x, FEET, b.z), { initialRotation: b.yaw }); parked.set(e.id, { e, bay: b.id }); taken.add(b.id); n++; }); if (n % 3 === 0) break; }
+    for (const b of bays(l).sort((a, c) => a.d - c.d)) { if (n >= S) break; if (taken.has(b.id) || stolen.has(b.id) || b.d < 9) continue; attempt(() => { if (!clearBay(dim, b)) return stolen.add(b.id); const e = dim.spawnEntity("hh:vehicle_" + b.k, at(b.x, FEET, b.z), { initialRotation: b.yaw }); e.addTag("hh_auto"); parked.set(e.id, { e, bay: b.id }); taken.add(b.id); n++; }); if (n % 3 === 0) break; }
   }
 }
 const stolen = new Set();                                     // bays whose car a player took, or that something else fills
 
 // ---- a player at the wheel ---------------------------------------------------------------------------------------------
+const leaves = []; export const onLeave = (fn) => leaves.push(fn);
 export const riding = (p) => { const e = attempt(() => p.getComponent("minecraft:riding")?.entityRidingOn); return isCar(e) ? e : undefined; };
 function takeOver(p, e) {
-  const c = cars.get(e.id), b = parked.get(e.id); if (c) { cars.delete(e.id); prop(e, "npc", false); attempt(() => { const s = add(e.location, norm(v3(-c.leg.s, 0, 1)), 2.4), d = e.dimension.spawnEntity("hh:citizen", s), r = rec(d); r.s = "flee"; r.fear = e.location; r.until = now() + 300; act(d, "flee"); }); }
-  if (b) { stolen.add(b.bay); parked.delete(e.id); } attempt(() => e.setDynamicProperty("hh:own", now() + 1)); const mine = e.dimension.getEntities({ families: ["vehicle"] }).filter((q) => q.getDynamicProperty("hh:own")); if (mine.length > 8) attempt(() => mine.filter((q) => q.id !== e.id && !q.getComponent("minecraft:rideable")?.getRiders().length).sort((q, w) => Number(q.getDynamicProperty("hh:own")) - Number(w.getDynamicProperty("hh:own")))[0]?.remove());
+  const c = cars.get(e.id), b = parked.get(e.id); if (c) { cars.delete(e.id); prop(e, "npc", false); attempt(() => { const s = add(e.location, norm(v3(-c.leg.s, 0, 1)), 2.4), d = person(e.dimension, s, { "hh:vehicle_police": 2, "hh:vehicle_ambulance": 0, "hh:vehicle_engine": 1, "hh:vehicle_van": 5 }[e.typeId]), r = rec(d); r.s = "flee"; r.fear = e.location; r.until = now() + 300; act(d, "flee"); }); }
+  if (b) { stolen.add(b.bay); parked.delete(e.id); } e.removeTag("hh_auto"); attempt(() => e.setDynamicProperty("hh:own", now() + 1)); const mine = e.dimension.getEntities({ families: ["vehicle"] }).filter((q) => q.getDynamicProperty("hh:own")); if (mine.length > 8) attempt(() => mine.filter((q) => q.id !== e.id && !q.getComponent("minecraft:rideable")?.getRiders().length).sort((q, w) => Number(q.getDynamicProperty("hh:own")) - Number(w.getDynamicProperty("hh:own")))[0]?.remove());
   sound(e.dimension, "car.door", e.location); later(6, () => sound(e.dimension, "car.start", e.location));
 }
 function wheel(p, e) {
   let d = drivers.get(p.id); if (!d || d.e.id !== e.id) { d = { e, v: 0.06, t: 0, last: e.location, yaw: e.getRotation().y, big: 0 }; drivers.set(p.id, d); takeOver(p, e); }
-  const K = CARS[kind(e)], m = p.inputInfo.getMovementVector(), gas = Math.max(Math.abs(m.y), Math.abs(m.x) * 0.6), top = d.siren ? K[1] * 1.15 : K[1]; d.t++;
+  const K = CARS[kind(e)], m = p.inputInfo.getMovementVector(), top = d.siren ? K[1] * 1.15 : K[1]; let gas = Math.max(Math.abs(m.y), Math.abs(m.x) * 0.6); d.t++;
+  if (gas <= 0.1 && d.was > 0.06 && d.was > d.v * 1.2) gas = 1;        // moving under power although no stick value was reported
   d.v = gas > 0.1 ? Math.min(top, d.v + (top - d.v) * 0.035 + 0.0015) : Math.max(0.06, d.v * 0.9); if (Math.abs(d.v - (d.sent ?? 0)) > 0.008) { d.sent = d.v; attempt(() => e.getComponent("minecraft:movement").setCurrentValue(d.v)); }
   const l = e.location, mx = l.x - d.last.x, mz = l.z - d.last.z, r = e.getRotation().y, f = { x: -Math.sin((r * Math.PI) / 180), z: Math.cos((r * Math.PI) / 180) }, along = mx * f.x + mz * f.z, dy = ((r - d.yaw + 540) % 360) - 180; d.last = l; d.yaw = r;
   const v = Math.abs(along) < 3 ? along : 0; show(e, d, v, clamp(-dy * 5, -34, 34));
@@ -131,7 +134,7 @@ function tick() {
   if (!anchor()) return; const dim = overworld(), bodies = [];
   for (const [id, c] of cars) { if (!alive(c.e)) { cars.delete(id); continue; } const l = local(c.e.location); bodies.push({ id, x: l.x, z: l.z, half: c.half, car: true }); }
   for (const b of parked.values()) if (alive(b.e) && cars.size) { const l = local(b.e.location); bodies.push({ id: b.e.id, x: l.x, z: l.z, half: 2.6, car: true }); }
-  for (const p of world.getAllPlayers()) { const e = riding(p); if (e) { const first = e.getComponent("minecraft:rideable").getRiders()[0]; if (first?.id === p.id) attempt(() => wheel(p, e)); const l = local(e.location); bodies.push({ id: e.id, x: l.x, z: l.z, half: 2.6, car: true, player: true }); } else { const d = drivers.get(p.id); if (d) { drivers.delete(p.id); if (alive(d.e)) { show(d.e, d, 0, 0); attempt(() => d.e.getComponent("minecraft:movement").setCurrentValue(0.12)); sound(d.e.dimension, "car.door", d.e.location); } } if (p.dimension.id === dim.id) { const l = local(p.location); bodies.push({ id: p.id, x: l.x, z: l.z, half: 0.3, player: true }); } } }
+  for (const p of world.getAllPlayers()) { const e = riding(p); if (e) { const first = e.getComponent("minecraft:rideable").getRiders()[0]; if (first?.id === p.id) attempt(() => wheel(p, e)); const l = local(e.location); bodies.push({ id: e.id, x: l.x, z: l.z, half: 2.6, car: true, player: true }); } else { const d = drivers.get(p.id); if (d) { drivers.delete(p.id); if (alive(d.e)) { show(d.e, d, 0, 0); attempt(() => d.e.getComponent("minecraft:movement").setCurrentValue(0.12)); sound(d.e.dimension, "car.door", d.e.location); for (const f of leaves) attempt(() => f(p, d.e)); } } if (p.dimension.id === dim.id) { const l = local(p.location); bodies.push({ id: p.id, x: l.x, z: l.z, half: 0.3, player: true }); } } }
   if (cars.size) for (const e of dim.getEntities({ families: ["citizen"] })) { const l = local(e.location), u = ((l.x % TW) + TW) % TW, w = ((l.z % TD) + TD) % TD; if ((u > 3 && u < 21) || (w > 3 && w < 13)) bodies.push({ id: e.id, x: l.x, z: l.z, half: 0.3 }); }
   for (const c of [...cars.values()]) attempt(() => { drive(c, bodies); if (c.siren && now() % 80 === 0) sound(dim, "city.siren", c.e.location, 1, 0.6); });
 }

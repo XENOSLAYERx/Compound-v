@@ -11,8 +11,10 @@ export const JOBS = ["Paramedic", "Firefighter", "Police officer", "Reporter", "
 export const HELD = new Set(["out", "drag", "table", "change", "ride"]);
 export const act = (e, a) => attempt(() => e.setProperty("hh:act", a));
 export const jobOf = (e) => Number(attempt(() => e.getProperty("hh:job"), 0) ?? 0);
+/** Every citizen is made here, so the job sticks. Ones from a spawn egg get theirs when they are first noticed. */
+export function person(dim, l, job = Math.floor(Math.random() * 8)) { const e = dim.spawnEntity("hh:citizen", l); e.setProperty("hh:job", job); e.addTag("hh_job"); return e; }
 export const rec = (e) => { let r = folk.get(e.id); if (!r) { r = { e, s: "walk", t: 0, daze: 0 }; folk.set(e.id, r); } return r; };
-export function set(e, s, ticks = 0) { const r = rec(e); r.s = s; r.until = ticks ? now() + ticks : 0; r.leg = undefined; attempt(() => e.setDynamicProperty("hh:held", HELD.has(s) || s === "captive" ? s : undefined)); return r; }
+export function set(e, s, ticks = 0) { const r = rec(e); r.s = s; r.until = ticks ? now() + ticks : 0; r.leg = undefined; const low = HELD.has(s) && s !== "ride"; if (r.low !== low) { r.low = low; attempt(() => e.triggerEvent(low ? "hh:lie" : "hh:rise")); } attempt(() => e.setDynamicProperty("hh:held", HELD.has(s) || s === "captive" ? s : undefined)); return r; }
 
 // ---- pavement grid: two lines beside every avenue and every street ------------------------------------------------
 const X = (n) => (n >> 1) * 120 + (n & 1 ? 22.5 : 1.5), Z = (n) => (n >> 1) * 76 + (n & 1 ? 14.5 : 1.5);
@@ -81,6 +83,7 @@ function populate() {
   if (!anchor()) return; const dim = overworld(), players = dim.getPlayers(); if (!players.length) return;
   const all = dim.getEntities({ type: "hh:citizen" });
   for (const e of all) {
+    if (!e.hasTag("hh_job")) { e.addTag("hh_job"); if (!jobOf(e)) e.setProperty("hh:job", Math.floor(Math.random() * 8)); }
     const r = folk.get(e.id); if (!r) { const h = e.getDynamicProperty("hh:held"); if (h) { const q = set(e, h === "captive" ? "captive" : h === "table" ? "table" : "out", h === "captive" || h === "table" ? 0 : 900); act(e, q.s === "captive" ? "cower" : q.s); } else rec(e); continue; }
     if (HELD.has(r.s) || r.s === "captive") continue; let d = 1e9; for (const p of players) d = Math.min(d, dist(p.location, e.location)); if (d > (r.s === "keep" ? 44 : 60)) remove(e);
   }
@@ -95,7 +98,7 @@ function spawnWalker(p, l) {
   const a = Math.random() * Math.PI * 2, d = 20 + Math.random() * 24; let x = l.x + Math.cos(a) * d, z = l.z + Math.sin(a) * d; const nx = nearest(X, x, 120), nz = nearest(Z, z, 76);
   if (Math.abs(X(nx) - x) < Math.abs(Z(nz) - z)) x = X(nx); else z = Z(nz); if (!builtAt(x, z)) return;
   const w = at(x, FEET, z), v = p.getViewDirection(), to = norm(sub(w, p.location)); if (d < 32 && dot(v, to) > 0.55 && clear(p.dimension, p.getHeadLocation(), add(w, v3(0, 1, 0)))) return;   // nobody appears in plain view
-  attempt(() => { const b = p.dimension.getBlock(w); if (!b?.isAir) return; const e = p.dimension.spawnEntity("hh:citizen", w); rec(e).s = "walk"; });
+  attempt(() => { const b = p.dimension.getBlock(w); if (!b?.isAir) return; const e = person(p.dimension, w); rec(e).s = "walk"; });
 }
 function shopkeepers(p, l) {
   const [ti, tj] = tileAt(l.x, l.z);
@@ -103,7 +106,7 @@ function shopkeepers(p, l) {
     if (!isBuilt(i, j)) continue; const T = plan(i, j), list = T.kind === "core" ? (i === ti && j === tj ? CITY.core.keep : []) : T.keep;
     for (const [job, x, y, z, d] of list) {
       const wx = T.kind === "core" ? x : x + i * 120, wz = T.kind === "core" ? z : z + j * 76, k = `${wx},${wz}`; if (Math.hypot(wx - l.x, wz - l.z) > 26) continue; const e = keepers.get(k); if (e && alive(e)) continue; const q = keepers.get(k + "t") ?? 0; if (q > now()) continue; keepers.set(k + "t", now() + 1200);
-      attempt(() => { const n = p.dimension.spawnEntity("hh:citizen", at(wx, y, wz)); n.setProperty("hh:job", job); const r = rec(n); r.s = "keep"; r.yaw = { n: 180, s: 0, e: -90, w: 90 }[d] ?? 0; n.setRotation({ x: 0, y: r.yaw }); act(n, "work"); keepers.set(k, n); });
+      attempt(() => { const n = person(p.dimension, at(wx, y, wz), job); const r = rec(n); r.s = "keep"; r.yaw = { n: 180, s: 0, e: -90, w: 90 }[d] ?? 0; n.setRotation({ x: 0, y: r.yaw }); act(n, "work"); keepers.set(k, n); });
     }
   }
 }

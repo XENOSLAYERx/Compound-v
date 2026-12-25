@@ -1,10 +1,10 @@
 // Knock out, grab, drag, load into a car, strap to a table, experiment, let go.
 import { system, world } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { add, alive, attempt, clamp, ding, dist, flat, fx, later, mid, norm, now, pose, prefs, shake, sound, sub, take, title, v3, yawTo } from "./lib.js";
+import { add, alive, attempt, clamp, ding, dist, dot, flat, fx, holding, later, mid, norm, now, pose, prefs, shake, sound, sub, take, title, v3, yawTo } from "./lib.js";
 import { HELD, JOBS, act, alarm, jobOf, onCaught, onKnockout, rec, set, wake } from "./people.js";
-import { inLab } from "./world.js";
-import { isCar, riding } from "./traffic.js";
+import { inLab, labs } from "./world.js";
+import { isCar, onLeave, riding } from "./traffic.js";
 import { SAPS, SUBJECT, experiment } from "./subjects.js";
 
 const drags = new Map();                                      // player id -> {p, e}
@@ -23,7 +23,7 @@ export function release(p, quiet) {
 function pull(d) {
   const { p, e } = d; d.t++;
   if (!alive(p) || !alive(e) || p.dimension.id !== e.dimension.id) { drags.delete(p?.id); if (alive(p)) free(p); return; }
-  if (riding(p)) return release(p);
+  const car = riding(p); if (car) return load(p, car);          // got in with somebody in tow: they come along
   if (p.isSneaking && d.t > 12) return release(p);
   // The body trails like something on a short rope, and swings round behind whoever walks.
   const a = p.location, b = e.location, v = p.getVelocity(), go = Math.hypot(v.x, v.z), yaw = (p.getRotation().y * Math.PI) / 180, back = { x: Math.sin(yaw), z: -Math.cos(yaw) }; let x = b.x - a.x, z = b.z - a.z, l = Math.hypot(x, z) || 1; x /= l; z /= l;
@@ -32,7 +32,7 @@ function pull(d) {
   if (far > 3 || Math.abs(a.y - b.y) > 1.6) attempt(() => e.teleport(v3(tx, a.y + 0.05, tz))); else { const s = Math.min(1, 0.6 / (far || 1)); e.applyImpulse(v3(dx * s - w.x, a.y - b.y > 0.4 ? 0.3 - w.y : 0, dz * s - w.z)); }
   attempt(() => e.setRotation({ x: 0, y: (Math.atan2(-x, z) * 180) / Math.PI }));
   if (d.t % 10 === 0) { p.addEffect("slowness", 30, { amplifier: 1, showParticles: false }); if (go > 0.03) { sound(p.dimension, "captive.drag", b, 0.9 + Math.random() * 0.2, 0.5); fx(p.dimension, "exhaust", add(b, v3(x, 0.1, z), 0.8), { dx: x, dy: 0.2, dz: z }, true); } }
-  if (d.t % 40 === 20) { if (d.t < 200) pose(p, "player.drag", { blendOutTime: 0.1 }); if (!inLab(a)) alarm(b, p, 11); }
+  if (d.t % 40 === 20) { if (d.t < 200) pose(p, "player.drag", { blendOutTime: 0.1 }); if (!inLab(a)) alarm(b, p, 17); }
 }
 
 // ---- table ----------------------------------------------------------------------------------------------------------
@@ -60,7 +60,7 @@ export function inject(p, e, sap) {
 const cargo = (car) => attempt(() => car.getComponent("minecraft:rideable").getRiders().filter((e) => e.typeId === "hh:citizen"), []) ?? [];
 function load(p, car) {
   const e = release(p, true); if (!e) return; const ride = car.getComponent("minecraft:rideable"); set(e, "ride"); act(e, "ride");
-  if (ride.seatCount - ride.getRiders().length < 2 || !ride.addRider(e)) { set(e, "out", 900); act(e, "out"); return say(p, "§eNo room in this one"); } attempt(() => car.setDynamicProperty("hh:own", now())); sound(p.dimension, "car.door", car.location); say(p, "§6In the car. §7Drive to a laboratory. Sneak and tap the car to pull them out.");
+  if (ride.seatCount - ride.getRiders().length < (riding(p) ? 1 : 2) || !ride.addRider(e)) { set(e, "out", 900); act(e, "out"); return say(p, "§eNo room in this one"); } attempt(() => car.setDynamicProperty("hh:own", now())); sound(p.dimension, "car.door", car.location); say(p, "§6In the car. §7Drive to a laboratory. Sneak and tap the car to pull them out.");
 }
 function unload(p, car) { const e = cargo(car)[0]; if (!e) return false; car.getComponent("minecraft:rideable").ejectRider(e); sound(p.dimension, "car.door", car.location); later(2, () => { if (!alive(e)) return; attempt(() => e.teleport(add(p.location, v3(0, 0.1, 0)))); rec(e).s = "ride"; grab(p, e); }); return true; }
 
@@ -70,14 +70,25 @@ export function station(p, block) {
 }
 let supplies; export const onSupplies = (fn) => { supplies = fn; };
 
+const sapIn = (p) => { const k = holding(p)?.replace("hh:", ""); return k && k in SAPS ? k : undefined; }, touched = new Map();
+function touch(p, e) {
+  if (now() - (touched.get(p.id) ?? -9) < 6) return; touched.set(p.id, now()); const s = rec(e).s, sap = sapIn(p);
+  if (drags.get(p.id)?.e.id === e.id) return void release(p); if (sap && (s === "table" || s === "out" || s === "captive")) return useSap(p, sap, e); if (s === "table") return void menu(p, e); grab(p, e);
+}
 export function initCaptive() {
   onKnockout((e, by) => { if (by?.typeId === "minecraft:player") say(by, "§6Out cold. §7Tap them to grab and drag"); });
   onCaught((cop, p) => { const e = release(p, true); if (e) { set(e, "out", 60); say(p, "§cThe police pulled them away from you"); } attempt(() => p.addEffect("slowness", 40, { amplifier: 2, showParticles: false })); });
+  // Getting out beside a laboratory brings the passenger along, so nobody has to hunt for a button.
+  onLeave((p, car) => { if (!cargo(car).length) return; const l = car.location, home = labs().some((b) => Math.hypot(b.door[0] - l.x, b.door[2] - l.z) < 22); if (home) later(6, () => unload(p, car)); else say(p, "§7Somebody is still in the car. Sneak and tap it to pull them out."); });
+  // Two ways in: the interact event, and the entity's own touch event behind the on-screen button. Whichever comes first counts.
+  world.afterEvents.dataDrivenEntityTrigger.subscribe(({ entity: e, eventId }) => {
+    if (eventId !== "hh:touch") return; let best, s = 0.3; for (const p of e.dimension.getPlayers({ location: e.location, maxDistance: 7 })) { const h = p.getHeadLocation(), k = dot(norm(sub(mid(e, 0.5), h)), p.getViewDirection()); if (k > s || drags.get(p.id)?.e.id === e.id) { best = p; s = k; } } if (best) attempt(() => touch(best, e));
+  }, { entityTypes: ["hh:citizen"], eventTypes: ["hh:touch"] });
   world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
     const { player: p, target: e, itemStack: i } = ev, held = drags.get(p.id), sap = i?.typeId?.startsWith("hh:") && i.typeId.slice(3) in SAPS ? i.typeId.slice(3) : undefined;
     if (isCar(e)) { if (held) { ev.cancel = true; system.run(() => attempt(() => load(p, e))); } else if (p.isSneaking && cargo(e).length) { ev.cancel = true; system.run(() => attempt(() => unload(p, e))); } return; }
     if (e.typeId !== "hh:citizen") { if (sap) { ev.cancel = true; system.run(() => useSap(p, sap, e)); } return; }
-    ev.cancel = true; system.run(() => attempt(() => { if (held?.e.id === e.id) return release(p); const s = rec(e).s; if (sap && (s === "table" || s === "out" || s === "captive")) return useSap(p, sap, e); if (s === "table") return void menu(p, e); grab(p, e); }));
+    ev.cancel = true; system.run(() => attempt(() => touch(p, e)));
   });
   world.afterEvents.playerPlaceBlock.subscribe(({ block, player }) => { if (block.typeId !== "hh:table_foot") return; const d = block.permutation.getState("minecraft:cardinal_direction"), [x, z] = HEADWARD[d], h = attempt(() => block.offset(v3(x, 0, z))); if (h?.isAir) h.setPermutation(attempt(() => blockPerm("hh:table_head", d))); else say(player, "§7The table needs a second free block for the head end"); });
   world.afterEvents.playerLeave.subscribe(({ playerId }) => drags.delete(playerId));

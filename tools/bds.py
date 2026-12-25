@@ -26,6 +26,7 @@ def install():
     (W / "behavior_packs").mkdir(parents=True, exist_ok=True); (W / "resource_packs").mkdir(exist_ok=True); b, r = [], []
     for src, dst, lst in [(core.BP, "behavior_packs/hh", b), (core.RP, "resource_packs/hh", r)] + ([(core.ROOT / "tools/test_pack", "behavior_packs/hhtest", b)] if TEST else []):
         shutil.rmtree(W / dst, ignore_errors=True); shutil.copytree(src, W / dst); h = json.loads((src / "manifest.json").read_text())["header"]; lst.append({"pack_id": h["uuid"], "version": h["version"]})
+    if TEST: (W / "behavior_packs/hhtest/scripts/group.js").write_text(f'export const GROUP = "{opt("--test", "all")}";\n')
     (W / "world_behavior_packs.json").write_text(json.dumps(b)); (W / "world_resource_packs.json").write_text(json.dumps(r))
 def water(v):
     """The ready-made world: endless shallow water that the city is built on, one tile at a time."""
@@ -37,8 +38,14 @@ def fresh():
     v["SpawnX"], v["SpawnY"], v["SpawnZ"] = 0, -60, 0
     if "--water" in A: water(v)
     b = nbt.dump(v); d.write_bytes(raw[:4] + len(b).to_bytes(4, "little") + b)
+def copied(src):
+    """Starts from a finished world, so a test does not have to build the city first."""
+    shutil.rmtree(W, ignore_errors=True); shutil.copytree(SRV / "worlds" / src, W); d = W / "level.dat"; raw = d.read_bytes(); v = nbt.load(raw[8:]); B = nbt.Byte; v["commandsEnabled"] = B(1)
+    if TEST: v["experiments"] = {"gametest": B(1), "experiments_ever_used": B(1), "saved_with_toggled_experiments": B(1)}
+    b = nbt.dump(v); d.write_bytes(raw[:4] + len(b).to_bytes(4, "little") + b)
 props()
-if not (KEEP and W.exists()): fresh()
+if "--from" in A: copied(opt("--from", ""))
+elif not (KEEP and W.exists()): fresh()
 install(); lines = run(SECS, [A[i + 1] for i, a in enumerate(A) if a == "--cmd"], opt("--until", "HHTEST DONE" if TEST else None))
 skip = re.compile(r"NO LOG FILE|Version:|Session ID|Build ID|Branch|Commit ID|Configuration|Level Name|Game mode|Difficulty|IPv|Pack Stack|opening worlds|Telemetry|^=+|^\s*$|server-?port|IPv[46]|signaling|Accepting clients|#{3,}|properties file", re.I)
 out = [l for l in lines if not skip.search(l)] if "--all" not in A else lines

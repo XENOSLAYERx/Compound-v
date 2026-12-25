@@ -1,7 +1,7 @@
 // Laboratory subjects: zombies, wolves, skeletons and people. Each sap takes each of them somewhere different.
 import { system, world } from "@minecraft/server";
 import { add, alive, around, attempt, clamp, dist, fx, hurt, later, line, mid, mul, norm, now, pick, pose, push, shake, sound, sub, v3, clear, isAir } from "./lib.js";
-import { act, rec, set } from "./people.js";
+import { act, person, rec, set } from "./people.js";
 
 const KIND = { "minecraft:zombie": "zombie", "minecraft:husk": "zombie", "minecraft:drowned": "zombie", "minecraft:zombie_villager_v2": "zombie", "minecraft:wolf": "wolf", "minecraft:skeleton": "skeleton", "minecraft:stray": "skeleton", "minecraft:bogged": "skeleton", "hh:citizen": "human" };
 export const SAPS = { perennial: "Perennial", wildtype: "Wildtype", daylily: "Daylily" };
@@ -41,7 +41,7 @@ export function experiment(p, target, sap) {
 export function sedate(e, on) { attempt(() => { e.setProperty("hh:calm", on); e.triggerEvent(on ? "hh:sedate" : "hh:rouse"); }); fx(e.dimension, "treat", mid(e, 1)); }
 
 /** When a Daylily wears off, the person underneath is still there. */
-function burnOut(e) { const dim = e.dimension, at = e.location, job = Number(e.getProperty("hh:job")), c = dim.spawnEntity("hh:citizen", at); c.setProperty("hh:job", job); c.setRotation(e.getRotation()); set(c, "out", 700); act(c, "out"); e.remove(); }
+function burnOut(e) { const dim = e.dimension, at = e.location, job = Number(e.getProperty("hh:job")), c = person(dim, at, job); c.setRotation(e.getRotation()); set(c, "out", 700); act(c, "out"); e.remove(); }
 
 /** What each outcome does beyond walking and biting. */
 const TRAIT = {

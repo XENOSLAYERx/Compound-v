@@ -209,6 +209,21 @@
   "component_groups": {
    "hh:gone": {
     "minecraft:instant_despawn": {}
+   },
+   "hh:lying": {
+    "minecraft:custom_hit_test": {
+     "hitboxes": [
+      {
+       "width": 1.9,
+       "height": 0.9,
+       "pivot": [
+        0,
+        0.45,
+        0
+       ]
+      }
+     ]
+    }
    }
   },
   "events": {
@@ -220,57 +235,19 @@
     }
    },
    "hh:touch": {},
-   "minecraft:entity_spawned": {
-    "randomize": [
-     {
-      "weight": 1,
-      "set_property": {
-       "hh:job": 0
-      }
-     },
-     {
-      "weight": 1,
-      "set_property": {
-       "hh:job": 1
-      }
-     },
-     {
-      "weight": 1,
-      "set_property": {
-       "hh:job": 2
-      }
-     },
-     {
-      "weight": 1,
-      "set_property": {
-       "hh:job": 3
-      }
-     },
-     {
-      "weight": 1,
-      "set_property": {
-       "hh:job": 4
-      }
-     },
-     {
-      "weight": 1,
-      "set_property": {
-       "hh:job": 5
-      }
-     },
-     {
-      "weight": 1,
-      "set_property": {
-       "hh:job": 6
-      }
-     },
-     {
-      "weight": 1,
-      "set_property": {
-       "hh:job": 7
-      }
-     }
-    ]
+   "hh:lie": {
+    "add": {
+     "component_groups": [
+      "hh:lying"
+     ]
+    }
+   },
+   "hh:rise": {
+    "remove": {
+     "component_groups": [
+      "hh:lying"
+     ]
+    }
    }
   }
  }

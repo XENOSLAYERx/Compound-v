@@ -86,7 +86,9 @@ function addLab(o, P, box) {
 const cellsAt = (x, z) => [0, 1, 2, 3].map((i) => [x, FEET, z + i * 6]);
 /** Three animals to start on, one in each of the first three cells. The fourth is for a guest. */
 export function stock(lab) {
+  if (!overworld().getBlock(v3(...lab.cells[0]))) return false;
   ["zombie", "wolf", "skeleton"].forEach((k, i) => attempt(() => { const [x, y, z] = lab.cells[i], e = overworld().spawnEntity("minecraft:" + k, v3(x, y, z)); e.nameTag = { zombie: "Specimen: Zombie", wolf: "Specimen: Wolf", skeleton: "Specimen: Skeleton" }[k]; e.addTag("hh_specimen"); }));
+  return true;
 }
 /** The laboratory kit: clears a 44 x 34 plot in front of the player and sets the building on it, door towards them. */
 export function unrollLab(p) {
@@ -96,7 +98,7 @@ export function unrollLab(p) {
     for (let y = FEET; y < FEET + 16; y += 8) dim.fillBlocks(new BlockVolume(v3(o.x, o.y + y, o.z), v3(o.x + w - 1, o.y + y + 7, o.z + d - 1)), "minecraft:air", { ignoreChunkBoundErrors: true });
     dim.fillBlocks(new BlockVolume(v3(o.x, o.y + G - 3, o.z), v3(o.x + w - 1, o.y + G - 1, o.z + d - 1)), "minecraft:stone", { ignoreChunkBoundErrors: true });
     for (const [n, a, b, c] of K.parts) world.structureManager.place("hh:p_" + n, dim, v3(o.x + a, o.y + b, o.z + c), { includeEntities: false });
-    const lab = addLab(o, { ...K, cells: cellsAt(7.5, 9.5) }, [2, FEET, 2, 41, FEET + 9, 31]); system.runTimeout(() => stock(lab), 10); ding(p, "ui.title"); title(p, "§6Your laboratory", "Knock someone out, drag them in, and pick a sap", 80); attempt(() => world.tickingAreaManager.removeTickingArea(T));
+    addLab(o, { ...K, cells: cellsAt(7.5, 9.5) }, [2, FEET, 2, 41, FEET + 9, 31]); ding(p, "ui.title"); title(p, "§6Your laboratory", "Knock someone out, drag them in, and pick a sap", 80); attempt(() => world.tickingAreaManager.removeTickingArea(T));
   };
   world.tickingAreaManager.createTickingArea(T, { dimension: dim, from: o, to: v3(o.x + w, o.y + 1, o.z + d) }).then(() => { try { go(); } catch (e) { p.sendMessage("§cThe laboratory did not fit here. Try flatter ground."); console.warn("HOTHOUSE lab: " + e); give(p, "labkit"); } }, () => { p.sendMessage("§cThe game is still loading this area. Try again."); give(p, "labkit"); });
 }
@@ -110,6 +112,8 @@ export const cityName = (p) => { const l = local(p.location), [i, j] = tileAt(l.
 
 export function initWorld() {
   A = attempt(() => JSON.parse(String(world.getDynamicProperty("hh:anchor") ?? "null")), null) ?? undefined;
-  onTile((i, j) => { if (i !== 2 || j !== 3 || labs().some((l) => l.home)) return; const P = CITY.core.places, lab = addLab(A, { spawn: P.lab_spawn, door: P.lab0, cells: P.lab_cells }, [P.lab_box[0], FEET, P.lab_box[1], P.lab_box[2], FEET + 9, P.lab_box[3]]), L = labs(); L[L.length - 1].home = true; saveLabs(L); system.runTimeout(() => stock(lab), 10); });
+  onTile((i, j) => { if (i !== 2 || j !== 3 || labs().some((l) => l.home)) return; const P = CITY.core.places; addLab(A, { spawn: P.lab_spawn, door: P.lab0, cells: P.lab_cells }, [P.lab_box[0], FEET, P.lab_box[1], P.lab_box[2], FEET + 9, P.lab_box[3]]); const L = labs(); L[L.length - 1].home = true; saveLabs(L); });
   system.runInterval(step, 1);
+  // the first animals arrive when somebody first comes near a laboratory
+  system.runInterval(() => attempt(() => { const L = labs(), near = L.find((l) => !l.stocked && overworld().getPlayers({ location: v3(...l.spawn), maxDistance: 40 }).length); if (near && stock(near)) { near.stocked = true; saveLabs(L); } }), 20);
 }
