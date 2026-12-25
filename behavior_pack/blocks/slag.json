@@ -1,0 +1,61 @@
+{
+ "format_version": "1.21.80",
+ "minecraft:block": {
+  "description": {
+   "identifier": "hh:slag",
+   "menu_category": {
+    "category": "construction"
+   },
+   "states": {
+    "hh:cool": [
+     false,
+     true
+    ]
+   }
+  },
+  "components": {
+   "minecraft:geometry": "geometry.hh.block.slag",
+   "minecraft:material_instances": {
+    "*": {
+     "texture": "hh_slag_hot",
+     "render_method": "opaque"
+    }
+   },
+   "minecraft:destructible_by_mining": {
+    "seconds_to_destroy": 0.4
+   },
+   "minecraft:destructible_by_explosion": {
+    "explosion_resistance": 6
+   },
+   "minecraft:collision_box": false,
+   "minecraft:selection_box": {
+    "origin": [
+     -7,
+     0,
+     -7
+    ],
+    "size": [
+     14,
+     1,
+     14
+    ]
+   },
+   "minecraft:light_dampening": 0,
+   "minecraft:light_emission": 9
+  },
+  "permutations": [
+   {
+    "condition": "query.block_state('hh:cool')",
+    "components": {
+     "minecraft:light_emission": 0,
+     "minecraft:material_instances": {
+      "*": {
+       "texture": "hh_slag_cool",
+       "render_method": "opaque"
+      }
+     }
+    }
+   }
+  ]
+ }
+}

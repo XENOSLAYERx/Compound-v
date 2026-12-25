@@ -1,0 +1,6 @@
+const shot=require('./shot.cjs'),fs=require('fs'),path=require('path'),out=process.argv[2];
+const page=async({names,tiles,w,h})=>{const {r,s}=stage(w,h);const c=new THREE.OrthographicCamera(0,w/7,0,-h/7,.1,2000);c.position.z=600;c.updateProjectionMatrix();const cw=30;
+ for(let i=0;i<names.length;i++){const g=await J(`/resource_pack/models/blocks/block_${names[i]}.geo.json`),t=await loadTex(`/resource_pack/textures/hh/blocks/${names[i]}.png`),m=build(g,t),q=new THREE.Group();q.add(m.root);q.rotation.y=Math.PI+.6;const o=new THREE.Group();o.rotation.x=.45;o.add(q);o.position.set((i%7+.5)*cw,-(Math.floor(i/7)+1)*34+4,0);s.add(o)}
+ for(let i=0;i<tiles.length;i++){const t=await loadTex(`/resource_pack/textures/hh/blocks/${tiles[i]}.png`);const M=new THREE.MeshBasicMaterial({map:t});t.flipY=true;t.needsUpdate=true;const p=new THREE.Mesh(new THREE.PlaneGeometry(19,19),M);p.position.set((i%10+.5)*21,-80-(Math.floor(i/10)+.5)*21,0);s.add(p)}r.render(s,c)};
+const T=fs.readdirSync(path.join(__dirname,'../../resource_pack/models/blocks')).map(f=>f.slice(6,-9)).filter(n=>!/^(mark|slag)$/.test(n));const tiles=fs.readdirSync(path.join(__dirname,'../../resource_pack/textures/hh/blocks')).map(f=>f.slice(0,-4)).filter(n=>!T.includes(n)&&n!=='mark');
+shot([{w:1480,h:1150,fn:page,arg:{names:T,tiles,w:1480,h:1150},out:out+'/blocks.png'}]);

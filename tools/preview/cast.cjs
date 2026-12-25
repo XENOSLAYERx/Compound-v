@@ -1,0 +1,6 @@
+const shot=require('./shot.cjs'),out=process.argv[2];
+const row=async({names,w,h,yaw,cols})=>{const {r,s,c}=stage(w,h);const rows=Math.ceil(names.length/cols),cw=46,ch=48;c.left=0;c.right=cw*cols;c.top=0;c.bottom=-ch*rows;c.position.set(0,0,500);c.updateProjectionMatrix();
+ for(let i=0;i<names.length;i++){const f=names[i].replace(/\./g,'_');const g=await J(`/resource_pack/models/entity/${f}.geo.json`),t=await loadTex(`/resource_pack/textures/hh/entity/${f}.png`);const m=build(g,t),h=new THREE.Group();h.add(m.root);h.rotation.y=Math.PI+yaw;const k=new THREE.Group();k.rotation.x=.16;k.add(h);k.position.set((i%cols+.5)*cw,-(Math.floor(i/cols)+1)*ch+5,0);s.add(k)}r.render(s,c)};
+const cit=['paramedic','firefighter','police','reporter','cook','courier','builder','clerk'].map(n=>'citizen.'+n).concat('runner','halyard','tungsten','dummy');
+const sub=['zombie','wolf','skeleton'].flatMap(a=>['perennial','wildtype','daylily'].map(b=>`subject.${a}_${b}`));
+shot([{w:1380,h:720,fn:row,arg:{names:cit,w:1380,h:720,yaw:.5,cols:6},out:out+'/cast_front.png'},{w:1380,h:720,fn:row,arg:{names:cit,w:1380,h:720,yaw:2.7,cols:6},out:out+'/cast_back.png'},{w:1150,h:1200,fn:row,arg:{names:sub,w:1150,h:1200,yaw:.55,cols:3},out:out+'/subjects.png'}]);

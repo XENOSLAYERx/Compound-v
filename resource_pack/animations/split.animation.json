@@ -1,0 +1,233 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.hh.split.idle": {
+   "bones": {
+    "body": {
+     "rotation": [
+      "math.random(-1, 1)",
+      8,
+      "-7 + math.sin(query.anim_time * 225 + 0) * 3"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "6 + math.sin(query.anim_time * 225 + 0) * 5",
+      0,
+      8
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "-30 + math.random(-6, 6)",
+      0,
+      -14
+     ]
+    },
+    "leftForearm": {
+     "rotation": [
+      -60,
+      0,
+      0
+     ]
+    },
+    "head": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 450 + 0) * 3",
+      "0 + math.sin(query.anim_time * 225 + 0) * 16",
+      "math.random(-3, 3)"
+     ]
+    },
+    "bud": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 337 + 0) * 9",
+      "0 + math.sin(query.anim_time * 225 + 0) * -24",
+      "0 + math.sin(query.anim_time * 450 + 0) * 6"
+     ]
+    }
+   },
+   "animation_length": 1.6,
+   "loop": true
+  },
+  "animation.hh.split.walk": {
+   "bones": {
+    "body": {
+     "rotation": [
+      10,
+      "0 + math.cos(query.modified_distance_moved * 38.17 + 90) * 14 * math.clamp(query.modified_move_speed, 0, 1)",
+      "-9 + math.cos(query.modified_distance_moved * 38.17 + 0) * 9 * math.clamp(query.modified_move_speed, 0, 1)"
+     ]
+    },
+    "rightArm": {
+     "rotation": [
+      "24 + math.cos(query.modified_distance_moved * 38.17 + 180) * 12 * math.clamp(query.modified_move_speed, 0, 1)",
+      0,
+      8
+     ]
+    },
+    "rightForearm": {
+     "rotation": [
+      -14,
+      0,
+      0
+     ]
+    },
+    "leftArm": {
+     "rotation": [
+      "0 + math.cos(query.modified_distance_moved * 38.17 + 0) * 50 * math.clamp(query.modified_move_speed, 0, 1)",
+      0,
+      -10
+     ]
+    },
+    "leftForearm": {
+     "rotation": [
+      -50,
+      0,
+      0
+     ]
+    },
+    "rightLeg": {
+     "rotation": [
+      "0 + math.cos(query.modified_distance_moved * 38.17 + 0) * 18 * math.clamp(query.modified_move_speed, 0, 1)",
+      0,
+      0
+     ]
+    },
+    "leftLeg": {
+     "rotation": [
+      "0 + math.cos(query.modified_distance_moved * 38.17 + 180) * 46 * math.clamp(query.modified_move_speed, 0, 1)",
+      0,
+      0
+     ]
+    },
+    "leftShin": {
+     "rotation": [
+      "26 + math.cos(query.modified_distance_moved * 38.17 + 250) * -26 * math.clamp(query.modified_move_speed, 0, 1)",
+      0,
+      0
+     ]
+    },
+    "hips": {
+     "position": [
+      0,
+      "0 + math.cos(query.modified_distance_moved * 38.17 + 0) * 1.2 * math.clamp(query.modified_move_speed, 0, 1)",
+      0
+     ]
+    },
+    "bud": {
+     "rotation": [
+      "0 + math.sin(query.anim_time * 500 + 0) * 10",
+      "0 + math.sin(query.anim_time * 300 + 0) * 20",
+      0
+     ]
+    }
+   },
+   "loop": true
+  },
+  "animation.hh.split.attack": {
+   "bones": {
+    "rightArm": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        0,
+        0,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.3": {
+       "post": [
+        70,
+        0,
+        40
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.44": {
+       "post": [
+        -120,
+        -46,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.8": {
+       "post": [
+        0,
+        0,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      }
+     }
+    },
+    "body": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        0,
+        0,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.3": {
+       "post": [
+        10,
+        58,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.44": {
+       "post": [
+        10,
+        -62,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.8": {
+       "post": [
+        0,
+        0,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      }
+     }
+    },
+    "bud": {
+     "scale": {
+      "0.0": {
+       "post": [
+        1,
+        1,
+        1
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.44": {
+       "post": [
+        1.35,
+        1.35,
+        1.35
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.8": {
+       "post": [
+        1,
+        1,
+        1
+       ],
+       "lerp_mode": "catmullrom"
+      }
+     }
+    }
+   },
+   "animation_length": 0.8
+  }
+ }
+}

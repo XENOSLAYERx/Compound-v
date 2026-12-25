@@ -1,0 +1,318 @@
+{
+ "format_version": "1.10.0",
+ "animation_controllers": {
+  "controller.animation.hh.citizen": {
+   "initial_state": "move",
+   "states": {
+    "move": {
+     "animations": [
+      "idle",
+      {
+       "walk": "query.modified_move_speed > 0.05 && query.modified_move_speed <= 0.75"
+      },
+      {
+       "run": "query.modified_move_speed > 0.75"
+      }
+     ],
+     "transitions": [
+      {
+       "work": "query.property('hh:act') == 'work'"
+      },
+      {
+       "talk": "query.property('hh:act') == 'talk'"
+      },
+      {
+       "cower": "query.property('hh:act') == 'cower'"
+      },
+      {
+       "flee": "query.property('hh:act') == 'flee'"
+      },
+      {
+       "down": "query.property('hh:act') == 'down'"
+      },
+      {
+       "treat": "query.property('hh:act') == 'treat'"
+      },
+      {
+       "arrest": "query.property('hh:act') == 'arrest'"
+      },
+      {
+       "cheer": "query.property('hh:act') == 'cheer'"
+      },
+      {
+       "surrender": "query.property('hh:act') == 'surrender'"
+      }
+     ],
+     "blend_transition": 0.2
+    },
+    "work": {
+     "animations": [
+      {
+       "work0": "query.property('hh:job') == 0"
+      },
+      {
+       "work1": "query.property('hh:job') == 1"
+      },
+      {
+       "work2": "query.property('hh:job') == 2"
+      },
+      {
+       "work3": "query.property('hh:job') == 3"
+      },
+      {
+       "work4": "query.property('hh:job') == 4"
+      },
+      {
+       "work5": "query.property('hh:job') == 5"
+      },
+      {
+       "work6": "query.property('hh:job') == 6"
+      },
+      {
+       "work7": "query.property('hh:job') == 7"
+      }
+     ],
+     "transitions": [
+      {
+       "move": "query.property('hh:act') != 'work'"
+      }
+     ],
+     "blend_transition": 0.22
+    },
+    "talk": {
+     "animations": [
+      "talk"
+     ],
+     "transitions": [
+      {
+       "move": "query.property('hh:act') != 'talk'"
+      }
+     ],
+     "blend_transition": 0.22
+    },
+    "cower": {
+     "animations": [
+      "cower"
+     ],
+     "transitions": [
+      {
+       "move": "query.property('hh:act') != 'cower'"
+      }
+     ],
+     "blend_transition": 0.22
+    },
+    "down": {
+     "animations": [
+      "down"
+     ],
+     "transitions": [
+      {
+       "move": "query.property('hh:act') != 'down'"
+      }
+     ],
+     "blend_transition": 0.22
+    },
+    "treat": {
+     "animations": [
+      "treat"
+     ],
+     "transitions": [
+      {
+       "move": "query.property('hh:act') != 'treat'"
+      }
+     ],
+     "blend_transition": 0.22
+    },
+    "arrest": {
+     "animations": [
+      "arrest"
+     ],
+     "transitions": [
+      {
+       "move": "query.property('hh:act') != 'arrest'"
+      }
+     ],
+     "blend_transition": 0.22
+    },
+    "cheer": {
+     "animations": [
+      "cheer"
+     ],
+     "transitions": [
+      {
+       "move": "query.property('hh:act') != 'cheer'"
+      }
+     ],
+     "blend_transition": 0.22
+    },
+    "surrender": {
+     "animations": [
+      "surrender"
+     ],
+     "transitions": [
+      {
+       "move": "query.property('hh:act') != 'surrender'"
+      }
+     ],
+     "blend_transition": 0.22
+    },
+    "flee": {
+     "animations": [
+      {
+       "flee": "query.modified_move_speed > 0.05"
+      },
+      {
+       "cower": "query.modified_move_speed <= 0.05"
+      }
+     ],
+     "transitions": [
+      {
+       "move": "query.property('hh:act') != 'flee'"
+      }
+     ],
+     "blend_transition": 0.15
+    }
+   }
+  },
+  "controller.animation.hh.hurt": {
+   "initial_state": "ok",
+   "states": {
+    "ok": {
+     "transitions": [
+      {
+       "hit": "query.hurt_time > 0"
+      }
+     ]
+    },
+    "hit": {
+     "animations": [
+      "hurt"
+     ],
+     "transitions": [
+      {
+       "ok": "query.all_animations_finished"
+      }
+     ],
+     "blend_transition": 0.08
+    }
+   }
+  },
+  "controller.animation.hh.strike": {
+   "initial_state": "ready",
+   "states": {
+    "ready": {
+     "transitions": [
+      {
+       "hit": "variable.attack_time > 0"
+      }
+     ]
+    },
+    "hit": {
+     "animations": [
+      "attack"
+     ],
+     "transitions": [
+      {
+       "ready": "query.all_animations_finished"
+      }
+     ],
+     "blend_transition": 0.08
+    }
+   }
+  },
+  "controller.animation.hh.gait": {
+   "initial_state": "idle",
+   "states": {
+    "idle": {
+     "animations": [
+      "idle"
+     ],
+     "transitions": [
+      {
+       "walk": "query.modified_move_speed > 0.05"
+      }
+     ],
+     "blend_transition": 0.2
+    },
+    "walk": {
+     "animations": [
+      "walk"
+     ],
+     "transitions": [
+      {
+       "idle": "query.modified_move_speed <= 0.05"
+      }
+     ],
+     "blend_transition": 0.2
+    }
+   }
+  },
+  "controller.animation.hh.adjuster": {
+   "initial_state": "idle",
+   "states": {
+    "idle": {
+     "animations": [
+      "idle"
+     ],
+     "transitions": [
+      {
+       "air": "query.property('hh:act') == 'air'"
+      },
+      {
+       "walk": "query.modified_move_speed > 0.05"
+      }
+     ],
+     "blend_transition": 0.25
+    },
+    "walk": {
+     "animations": [
+      "walk"
+     ],
+     "transitions": [
+      {
+       "air": "query.property('hh:act') == 'air'"
+      },
+      {
+       "idle": "query.modified_move_speed <= 0.05"
+      }
+     ],
+     "blend_transition": 0.2
+    },
+    "air": {
+     "animations": [
+      "air"
+     ],
+     "transitions": [
+      {
+       "idle": "query.property('hh:act') != 'air'"
+      }
+     ],
+     "blend_transition": 0.3
+    }
+   }
+  },
+  "controller.animation.hh.aim": {
+   "initial_state": "idle",
+   "states": {
+    "idle": {
+     "transitions": [
+      {
+       "aim": "query.has_target"
+      }
+     ]
+    },
+    "aim": {
+     "animations": [
+      "aim"
+     ],
+     "transitions": [
+      {
+       "idle": "!query.has_target"
+      }
+     ],
+     "blend_transition": 0.2
+    }
+   }
+  }
+ }
+}

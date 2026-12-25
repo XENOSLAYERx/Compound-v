@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#8fa3ad}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const D=Math.PI/180, tl=new THREE.TextureLoader();
+export const loadTex=u=>new Promise((r,j)=>tl.load(u,t=>{t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.premultiplyAlpha=false;r(t)},0,j));
+// Molang subset -> JS
+export function molang(e){ if(typeof e==='number')return()=>e; let s=String(e).toLowerCase().replace(/\bmath\.(\w+)/g,(m,f)=>'M.'+f).replace(/\b(query|q)\.(\w+)/g,"Q.$2").replace(/\b(variable|v)\.(\w+)/g,"V.$2").replace(/\b(temp|t)\.(\w+)/g,"T.$2");
+ const ret=s.includes(';')?s.replace(/return/g,'return '):'return ('+s+')'; return new Function('Q','V','M','T',ret); }
+export const M={sin:a=>Math.sin(a*D),cos:a=>Math.cos(a*D),abs:Math.abs,min:Math.min,max:Math.max,floor:Math.floor,ceil:Math.ceil,round:Math.round,sqrt:Math.sqrt,pow:Math.pow,exp:Math.exp,ln:Math.log,mod:(a,b)=>a%b,clamp:(a,b,c)=>Math.max(b,Math.min(c,a)),lerp:(a,b,t)=>a+(b-a)*t,random:(a=0,b=1)=>a+Math.random()*(b-a),pi:Math.PI,atan2:(a,b)=>Math.atan2(a,b)/D,hermite_blend:t=>3*t*t-2*t*t*t};
+export function build(geo,tex){ // file space -> three space: x is negated
+ const g=geo['minecraft:geometry'][0],W=g.description.texture_width,H=g.description.texture_height,bones={},root=new THREE.Group();
+ const lit=new THREE.ShaderMaterial({uniforms:{t:{value:tex}},transparent:true,side:THREE.DoubleSide,vertexShader:'varying vec2 u;varying vec3 n;void main(){u=uv;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform sampler2D t;varying vec2 u;varying vec3 n;void main(){vec4 c=texture2D(t,u);if(c.a<.01)discard;float l=.66+.34*max(0.,dot(normalize(n),normalize(vec3(.35,.8,.55))));bool e=c.a<.2;gl_FragColor=vec4(e?c.rgb:c.rgb*l,e?1.:c.a);
+#include <colorspace_fragment>
+}`});
+ for(const b of g.bones){const o=new THREE.Group();o.rotation.order='ZYX';o.userData={p:b.pivot||[0,0,0],r:b.rotation||[0,0,0]};bones[b.name]=o;}
+ for(const b of g.bones){const o=bones[b.name],p=o.userData.p,pp=b.parent?bones[b.parent].userData.p:[0,0,0];o.userData.base=[-(p[0]-pp[0]),p[1]-pp[1],p[2]-pp[2]];(b.parent?bones[b.parent]:root).add(o);
+  for(const c of b.cubes||[]){const i=c.inflate||0,s=c.size.map(v=>v+2*i),o0=c.origin,cx=-(o0[0]+c.size[0]/2),cy=o0[1]+c.size[1]/2,cz=o0[2]+c.size[2]/2;const pos=[],uv=[],nm=[],ix=[];const [x,y,z]=s.map(v=>v/2);
+   const F={north:[[x,y,-z],[-x,y,-z],[x,-y,-z],[-x,-y,-z],[0,0,-1]],south:[[-x,y,z],[x,y,z],[-x,-y,z],[x,-y,z],[0,0,1]],east:[[x,y,z],[x,y,-z],[x,-y,z],[x,-y,-z],[1,0,0]],west:[[-x,y,-z],[-x,y,z],[-x,-y,-z],[-x,-y,z],[-1,0,0]],up:[[x,y,z],[-x,y,z],[x,y,-z],[-x,y,-z],[0,1,0]],down:[[x,-y,-z],[-x,-y,-z],[x,-y,z],[-x,-y,z],[0,-1,0]]};
+   for(const f in c.uv){const q=F[f],a=c.uv[f],k=pos.length/3;for(let j=0;j<4;j++){pos.push(...q[j]);nm.push(...q[4])}const u0=a.uv[0]/W,v0=a.uv[1]/H,u1=u0+a.uv_size[0]/W,v1=v0+a.uv_size[1]/H;uv.push(u0,v0,u1,v0,u0,v1,u1,v1);ix.push(k,k+1,k+2,k+1,k+3,k+2)}
+   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));bg.setAttribute('normal',new THREE.Float32BufferAttribute(nm,3));bg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));bg.setIndex(ix);const me=new THREE.Mesh(bg,lit);
+   if(c.rotation){const pv=c.pivot||[0,0,0],h=new THREE.Group();h.rotation.order='ZYX';h.rotation.set(-c.rotation[0]*D,-c.rotation[1]*D,c.rotation[2]*D);h.position.set(-(pv[0]-p[0]),pv[1]-p[1],pv[2]-p[2]);me.position.set(cx+pv[0],cy-pv[1],cz-pv[2]);h.add(me);o.add(h)}else{me.position.set(cx+p[0],cy-p[1],cz-p[2]);o.add(me)}}}
+ const pose=(ch={})=>{for(const n in bones){const o=bones[n],a=ch[n]||{},b=o.userData.base,r=o.userData.r,q=a.rotation||[0,0,0],t=a.position||[0,0,0],s=a.scale||[1,1,1];o.position.set(b[0]-t[0],b[1]+t[1],b[2]+t[2]);o.rotation.set(-(r[0]+q[0])*D,-(r[1]+q[1])*D,(r[2]+q[2])*D);o.scale.set(...s)}};pose();
+ return {root,bones,pose,material:lit};}
+export function sample(an,t,Q={},V={}){ const L=an.animation_length||0,time=an.loop===true&&L?t%L:Math.min(t,L||t);const q=new Proxy({anim_time:time,life_time:t,modified_distance_moved:t*4.3,modified_move_speed:1,ground_speed:4.3,target_x_rotation:0,target_y_rotation:0,...Q},{get:(o,k)=>k in o?o[k]:()=>0});const T={};
+ const ev=x=>typeof x==='string'?+molang(x)(q,V,M,T):x, vec=v=>Array.isArray(v)?v.map(ev):[ev(v),ev(v),ev(v)],out={};
+ for(const b in an.bones||{}){out[b]={};for(const c of['rotation','position','scale']){const k=an.bones[b][c];if(k===undefined)continue;if(typeof k!=='object'||Array.isArray(k)){out[b][c]=vec(k);continue}
+  const ts=Object.keys(k).map(Number).sort((a,b)=>a-b),raw=x=>k[Object.keys(k).find(y=>+y===x)],val=(x,pre)=>{const r=raw(x);return vec(Array.isArray(r)||typeof r!=='object'?r:(pre?(r.pre||r.post):r.post)||r.post)};let i=ts.findIndex(x=>x>time);if(i<0){out[b][c]=val(ts.at(-1));continue}if(i===0){out[b][c]=val(ts[0],1);continue}
+  const a0=ts[i-1],b0=ts[i],u=(time-a0)/(b0-a0),p1=val(a0),p2=val(b0,1),cm=[raw(a0),raw(b0)].some(r=>r?.lerp_mode==='catmullrom');if(cm){const p0=i>1?val(ts[i-2]):p1,p3=i<ts.length-1?val(ts[i+1],1):p2;out[b][c]=p1.map((_,j)=>.5*((2*p1[j])+(-p0[j]+p2[j])*u+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*u*u+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*u*u*u))}else out[b][c]=p1.map((a,j)=>a+(p2[j]-a)*u)}}
+ return out;}
+export function stage(w,h,bg='#7aa5d8'){const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(w,h);document.body.appendChild(r.domElement);const s=new THREE.Scene();s.background=new THREE.Color(bg);const c=new THREE.OrthographicCamera(-1,1,1,-1,.1,4000);return{r,s,c}}
+Object.assign(window,{THREE,loadTex,build,sample,stage,molang,M,J:u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.json()})});window.ready=true;
+</script>

@@ -1,0 +1,468 @@
+{
+ "format_version": "1.14.0",
+ "sound_definitions": {
+  "hh.sap.uncork": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/sap_uncork",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.sap.inject": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/sap_inject",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.sap.heartbeat": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/sap_heartbeat",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.sap.awaken": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/sap_awaken",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.sap.perennial": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/sap_perennial",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.sap.wildtype": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/sap_wildtype",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.sap.daylily": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/sap_daylily",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.sap.wilt": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/sap_wilt",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.kiln.charge": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/kiln_charge",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.kiln.pour": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/kiln_pour",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.kiln.light": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/kiln_light",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.kiln.vent": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/kiln_vent",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.kiln.crack": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/kiln_crack",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.express.set": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/express_set",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.express.go": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/express_go",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.express.hit": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/express_hit",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.express.brake": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/express_brake",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.mooring.catch": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/mooring_catch",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.mooring.hold": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/mooring_hold",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.mooring.throw": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/mooring_throw",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.mooring.slam": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/mooring_slam",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.circuit.tag": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/circuit_tag",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.circuit.charge": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/circuit_charge",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.circuit.close": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/circuit_close",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.circuit.zap": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/circuit_zap",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.pile.jab": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/pile_jab",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.pile.hook": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/pile_hook",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.pile.press": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/pile_press",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.pile.leap": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/pile_leap",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.pile.slam": {
+   "category": "player",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/pile_slam",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.subject.rootbound": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/subject_rootbound",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.subject.split": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/subject_split",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.subject.bloomed": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/subject_bloomed",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.city.ambience": {
+   "category": "ambient",
+   "max_distance": 24,
+   "sounds": [
+    {
+     "name": "sounds/hh/city_ambience",
+     "volume": 0.5,
+     "stream": true
+    }
+   ]
+  },
+  "hh.city.siren": {
+   "category": "neutral",
+   "max_distance": 64,
+   "sounds": [
+    {
+     "name": "sounds/hh/city_siren",
+     "volume": 0.8,
+     "stream": true
+    }
+   ]
+  },
+  "hh.city.alarm": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/city_alarm",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.city.radio": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/city_radio",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.city.register": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/city_register",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.city.shutter": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/city_shutter",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.city.hammer": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/city_hammer",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.city.dummy": {
+   "category": "neutral",
+   "max_distance": 32,
+   "sounds": [
+    {
+     "name": "sounds/hh/city_dummy",
+     "volume": 1.0
+    }
+   ]
+  },
+  "hh.lab.hum": {
+   "category": "ambient",
+   "max_distance": 12,
+   "sounds": [
+    {
+     "name": "sounds/hh/lab_hum",
+     "volume": 0.5,
+     "stream": true
+    }
+   ]
+  },
+  "hh.ui.select": {
+   "category": "ui",
+   "max_distance": 8,
+   "sounds": [
+    {
+     "name": "sounds/hh/ui_select",
+     "volume": 0.8
+    }
+   ]
+  },
+  "hh.ui.deny": {
+   "category": "ui",
+   "max_distance": 8,
+   "sounds": [
+    {
+     "name": "sounds/hh/ui_deny",
+     "volume": 0.8
+    }
+   ]
+  },
+  "hh.ui.ready": {
+   "category": "ui",
+   "max_distance": 8,
+   "sounds": [
+    {
+     "name": "sounds/hh/ui_ready",
+     "volume": 0.8
+    }
+   ]
+  },
+  "hh.ui.title": {
+   "category": "ui",
+   "max_distance": 8,
+   "sounds": [
+    {
+     "name": "sounds/hh/ui_title",
+     "volume": 0.8
+    }
+   ]
+  }
+ }
+}

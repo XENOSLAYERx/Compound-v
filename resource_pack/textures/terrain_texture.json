@@ -1,0 +1,149 @@
+{
+ "resource_pack_name": "hothouse",
+ "texture_name": "atlas.terrain",
+ "padding": 8,
+ "num_mip_levels": 4,
+ "texture_data": {
+  "hh_asphalt": {
+   "textures": "textures/hh/blocks/asphalt"
+  },
+  "hh_lane": {
+   "textures": "textures/hh/blocks/lane"
+  },
+  "hh_crossing": {
+   "textures": "textures/hh/blocks/crossing"
+  },
+  "hh_sidewalk": {
+   "textures": "textures/hh/blocks/sidewalk"
+  },
+  "hh_curb": {
+   "textures": "textures/hh/blocks/curb"
+  },
+  "hh_brownstone": {
+   "textures": "textures/hh/blocks/brownstone"
+  },
+  "hh_brownstone_trim": {
+   "textures": "textures/hh/blocks/brownstone_trim"
+  },
+  "hh_brick_red": {
+   "textures": "textures/hh/blocks/brick_red"
+  },
+  "hh_brick_cream": {
+   "textures": "textures/hh/blocks/brick_cream"
+  },
+  "hh_brick_soot": {
+   "textures": "textures/hh/blocks/brick_soot"
+  },
+  "hh_halcyon_tile": {
+   "textures": "textures/hh/blocks/halcyon_tile"
+  },
+  "hh_halcyon_brass": {
+   "textures": "textures/hh/blocks/halcyon_brass"
+  },
+  "hh_clinic_tile": {
+   "textures": "textures/hh/blocks/clinic_tile"
+  },
+  "hh_lichen": {
+   "textures": "textures/hh/blocks/lichen"
+  },
+  "hh_tar": {
+   "textures": "textures/hh/blocks/tar"
+  },
+  "hh_deli_shelf": {
+   "textures": "textures/hh/blocks/deli_shelf"
+  },
+  "hh_deli_fridge": {
+   "textures": "textures/hh/blocks/deli_fridge"
+  },
+  "hh_washer": {
+   "textures": "textures/hh/blocks/washer"
+  },
+  "hh_awning_deli": {
+   "textures": "textures/hh/blocks/awning_deli"
+  },
+  "hh_awning_suds": {
+   "textures": "textures/hh/blocks/awning_suds"
+  },
+  "hh_sign_halcyon": {
+   "textures": "textures/hh/blocks/sign_halcyon"
+  },
+  "hh_sign_engine": {
+   "textures": "textures/hh/blocks/sign_engine"
+  },
+  "hh_sign_deli_l": {
+   "textures": "textures/hh/blocks/sign_deli_l"
+  },
+  "hh_sign_deli_r": {
+   "textures": "textures/hh/blocks/sign_deli_r"
+  },
+  "hh_sign_suds_l": {
+   "textures": "textures/hh/blocks/sign_suds_l"
+  },
+  "hh_sign_suds_r": {
+   "textures": "textures/hh/blocks/sign_suds_r"
+  },
+  "hh_sign_subway_l": {
+   "textures": "textures/hh/blocks/sign_subway_l"
+  },
+  "hh_sign_subway_r": {
+   "textures": "textures/hh/blocks/sign_subway_r"
+  },
+  "hh_boards": {
+   "textures": "textures/hh/blocks/boards"
+  },
+  "hh_yard_floor": {
+   "textures": "textures/hh/blocks/yard_floor"
+  },
+  "hh_yard_ring": {
+   "textures": "textures/hh/blocks/yard_ring"
+  },
+  "hh_mark": {
+   "textures": "textures/hh/blocks/mark"
+  },
+  "hh_slag_hot": {
+   "textures": "textures/hh/blocks/slag_hot"
+  },
+  "hh_slag_cool": {
+   "textures": "textures/hh/blocks/slag_cool"
+  },
+  "hh_lamp_post": {
+   "textures": "textures/hh/blocks/lamp_post"
+  },
+  "hh_lamp_base": {
+   "textures": "textures/hh/blocks/lamp_base"
+  },
+  "hh_lamp_head": {
+   "textures": "textures/hh/blocks/lamp_head"
+  },
+  "hh_signal": {
+   "textures": "textures/hh/blocks/signal"
+  },
+  "hh_hydrant": {
+   "textures": "textures/hh/blocks/hydrant"
+  },
+  "hh_trash": {
+   "textures": "textures/hh/blocks/trash"
+  },
+  "hh_newsbox": {
+   "textures": "textures/hh/blocks/newsbox"
+  },
+  "hh_cart": {
+   "textures": "textures/hh/blocks/cart"
+  },
+  "hh_umbrella": {
+   "textures": "textures/hh/blocks/umbrella"
+  },
+  "hh_centrifuge": {
+   "textures": "textures/hh/blocks/centrifuge"
+  },
+  "hh_rack": {
+   "textures": "textures/hh/blocks/rack"
+  },
+  "hh_planter": {
+   "textures": "textures/hh/blocks/planter"
+  },
+  "hh_bench": {
+   "textures": "textures/hh/blocks/bench"
+  }
+ }
+}

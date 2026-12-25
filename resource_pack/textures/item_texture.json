@@ -1,0 +1,36 @@
+{
+ "resource_pack_name": "hothouse",
+ "texture_name": "atlas.items",
+ "texture_data": {
+  "hh_perennial": {
+   "textures": "textures/hh/items/perennial"
+  },
+  "hh_wildtype": {
+   "textures": "textures/hh/items/wildtype"
+  },
+  "hh_daylily": {
+   "textures": "textures/hh/items/daylily"
+  },
+  "hh_kiln": {
+   "textures": "textures/hh/items/kiln"
+  },
+  "hh_express": {
+   "textures": "textures/hh/items/express"
+  },
+  "hh_mooring": {
+   "textures": "textures/hh/items/mooring"
+  },
+  "hh_circuit": {
+   "textures": "textures/hh/items/circuit"
+  },
+  "hh_piledriver": {
+   "textures": "textures/hh/items/piledriver"
+  },
+  "hh_permit": {
+   "textures": "textures/hh/items/permit"
+  },
+  "hh_casebook": {
+   "textures": "textures/hh/items/casebook"
+  }
+ }
+}

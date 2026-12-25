@@ -1,0 +1,141 @@
+{
+ "format_version": "1.21.40",
+ "hh:asphalt": {
+  "sound": "stone"
+ },
+ "hh:lane": {
+  "sound": "stone"
+ },
+ "hh:crossing": {
+  "sound": "stone"
+ },
+ "hh:sidewalk": {
+  "sound": "stone"
+ },
+ "hh:curb": {
+  "sound": "stone"
+ },
+ "hh:brownstone": {
+  "sound": "stone"
+ },
+ "hh:brownstone_trim": {
+  "sound": "stone"
+ },
+ "hh:brick_red": {
+  "sound": "stone"
+ },
+ "hh:brick_cream": {
+  "sound": "stone"
+ },
+ "hh:brick_soot": {
+  "sound": "stone"
+ },
+ "hh:halcyon_tile": {
+  "sound": "stone"
+ },
+ "hh:halcyon_brass": {
+  "sound": "stone"
+ },
+ "hh:clinic_tile": {
+  "sound": "stone"
+ },
+ "hh:lichen": {
+  "sound": "stone"
+ },
+ "hh:tar": {
+  "sound": "stone"
+ },
+ "hh:deli_shelf": {
+  "sound": "stone"
+ },
+ "hh:deli_fridge": {
+  "sound": "stone"
+ },
+ "hh:washer": {
+  "sound": "stone"
+ },
+ "hh:awning_deli": {
+  "sound": "stone"
+ },
+ "hh:awning_suds": {
+  "sound": "stone"
+ },
+ "hh:sign_halcyon": {
+  "sound": "stone"
+ },
+ "hh:sign_engine": {
+  "sound": "stone"
+ },
+ "hh:sign_deli_l": {
+  "sound": "stone"
+ },
+ "hh:sign_deli_r": {
+  "sound": "stone"
+ },
+ "hh:sign_suds_l": {
+  "sound": "stone"
+ },
+ "hh:sign_suds_r": {
+  "sound": "stone"
+ },
+ "hh:sign_subway_l": {
+  "sound": "stone"
+ },
+ "hh:sign_subway_r": {
+  "sound": "stone"
+ },
+ "hh:boards": {
+  "sound": "wood"
+ },
+ "hh:yard_floor": {
+  "sound": "stone"
+ },
+ "hh:yard_ring": {
+  "sound": "stone"
+ },
+ "hh:mark": {
+  "sound": "stone"
+ },
+ "hh:lamp_post": {
+  "sound": "metal"
+ },
+ "hh:lamp_base": {
+  "sound": "metal"
+ },
+ "hh:lamp_head": {
+  "sound": "metal"
+ },
+ "hh:signal": {
+  "sound": "metal"
+ },
+ "hh:hydrant": {
+  "sound": "metal"
+ },
+ "hh:trash": {
+  "sound": "metal"
+ },
+ "hh:newsbox": {
+  "sound": "metal"
+ },
+ "hh:cart": {
+  "sound": "metal"
+ },
+ "hh:umbrella": {
+  "sound": "metal"
+ },
+ "hh:centrifuge": {
+  "sound": "metal"
+ },
+ "hh:rack": {
+  "sound": "metal"
+ },
+ "hh:planter": {
+  "sound": "metal"
+ },
+ "hh:bench": {
+  "sound": "metal"
+ },
+ "hh:slag": {
+  "sound": "stone"
+ }
+}
