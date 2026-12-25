@@ -27,8 +27,8 @@
     "max": 60
    },
    "minecraft:collision_box": {
-    "width": 0.73,
-    "height": 2.05
+    "width": 0.9,
+    "height": 2.1
    },
    "minecraft:movement": {
     "value": 0.24
@@ -58,7 +58,7 @@
     "damage": 7
    },
    "minecraft:scale": {
-    "value": 1.05
+    "value": 1.0
    },
    "minecraft:jump.static": {},
    "minecraft:can_climb": {},

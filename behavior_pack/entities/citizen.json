@@ -19,7 +19,12 @@
       "arrest",
       "cheer",
       "surrender",
-      "air"
+      "air",
+      "out",
+      "drag",
+      "table",
+      "change",
+      "ride"
      ],
      "default": "move",
      "client_sync": true
@@ -103,13 +108,102 @@
      }
     ]
    },
+   "minecraft:interact": {
+    "interactions": [
+     {
+      "on_interact": {
+       "filters": {
+        "all_of": [
+         {
+          "test": "is_family",
+          "subject": "other",
+          "value": "player"
+         },
+         {
+          "test": "enum_property",
+          "subject": "self",
+          "domain": "hh:act",
+          "value": "out"
+         }
+        ]
+       },
+       "event": "hh:touch",
+       "target": "self"
+      },
+      "interact_text": "action.hh.grab"
+     },
+     {
+      "on_interact": {
+       "filters": {
+        "all_of": [
+         {
+          "test": "is_family",
+          "subject": "other",
+          "value": "player"
+         },
+         {
+          "test": "enum_property",
+          "subject": "self",
+          "domain": "hh:act",
+          "value": "drag"
+         }
+        ]
+       },
+       "event": "hh:touch",
+       "target": "self"
+      },
+      "interact_text": "action.hh.drop"
+     },
+     {
+      "on_interact": {
+       "filters": {
+        "all_of": [
+         {
+          "test": "is_family",
+          "subject": "other",
+          "value": "player"
+         },
+         {
+          "test": "enum_property",
+          "subject": "self",
+          "domain": "hh:act",
+          "value": "table"
+         }
+        ]
+       },
+       "event": "hh:touch",
+       "target": "self"
+      },
+      "interact_text": "action.hh.examine"
+     },
+     {
+      "on_interact": {
+       "filters": {
+        "all_of": [
+         {
+          "test": "is_family",
+          "subject": "other",
+          "value": "player"
+         },
+         {
+          "test": "enum_property",
+          "subject": "self",
+          "domain": "hh:act",
+          "value": "cower"
+         }
+        ]
+       },
+       "event": "hh:touch",
+       "target": "self"
+      },
+      "interact_text": "action.hh.grab"
+     }
+    ]
+   },
    "minecraft:behavior.look_at_player": {
     "priority": 8,
     "look_distance": 7,
     "probability": 0.05
-   },
-   "minecraft:behavior.random_look_around": {
-    "priority": 9
    }
   },
   "component_groups": {
@@ -125,6 +219,7 @@
      ]
     }
    },
+   "hh:touch": {},
    "minecraft:entity_spawned": {
     "randomize": [
      {

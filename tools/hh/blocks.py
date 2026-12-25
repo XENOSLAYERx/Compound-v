@@ -116,12 +116,12 @@ def defs():
     for n, m, col, light in kit.models():
         geo, img = m.build(); write_json(RP / "models" / "blocks" / f"block_{n}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [geo]}); save_png(RP / f"textures/{NS}/blocks/{n}.png", img); tt[f"{NS}_{n}"] = {"textures": f"textures/{NS}/blocks/{n}"}
         box = {"origin": col[0], "size": col[1]} if col else False; sel = box or {"origin": [-6, 0, -6], "size": [12, 14, 12]}
-        reg(n, {"minecraft:collision_box": box, "minecraft:selection_box": sel, "minecraft:light_dampening": 0}, geo=f"geometry.{NS}.block.{n}", light=light, desc=facing, perms=rots, sound="metal", method="alpha_test")
+        reg(n, {"minecraft:collision_box": box, "minecraft:selection_box": sel, "minecraft:light_dampening": 0, **({"minecraft:custom_components": ["hh:station"]} if n in ("table_foot", "table_head", "bench", "screens", "centrifuge") else {})}, geo=f"geometry.{NS}.block.{n}", light=light, desc=facing, perms=rots, sound="metal", method="alpha_test")
     for n, m in models():
         geo, img = m.build(); write_json(RP / "models" / "blocks" / f"block_{n}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [geo]}); save_png(RP / f"textures/{NS}/blocks/{n}.png", img); tt[f"{NS}_{n}"] = {"textures": f"textures/{NS}/blocks/{n}"}
         box = dict(lamp_post=[3, 16], lamp_base=[8, 16], lamp_head=[8, 16], signal=[6, 16], umbrella=None).get(n, [16, 14 if n in ("cart", "bench") else 16])
         col = {"minecraft:collision_box": {"origin": [-box[0] / 2, 0, -box[0] / 2], "size": [box[0], box[1], box[0]]} if box else False, "minecraft:light_dampening": 0}
-        if n == "bench": col[f"{NS}:bench"] = {}
+        if n in ("bench", "centrifuge"): col["minecraft:custom_components"] = ["hh:station"]
         reg(n, col, geo=f"geometry.{NS}.block.{n}", light=L.get(n, 0), desc=facing, perms=rots, sound="metal", method="alpha_test")
     hot = {"minecraft:collision_box": False, "minecraft:selection_box": {"origin": [-7, 0, -7], "size": [14, 1, 14]}, "minecraft:light_dampening": 0, "minecraft:tick": None}; hot.pop("minecraft:tick")
     reg("slag", hot, {"*": {"texture": f"{NS}_slag_hot", "render_method": "opaque"}}, geo=f"geometry.{NS}.block.slag", light=9, hard=.4, name="Slag Crust", desc={"states": {f"{NS}:cool": [False, True]}},

@@ -152,6 +152,39 @@
      1.2
     ],
     "volume": 0.7
+   },
+   "hh:subject_human_perennial": {
+    "events": {
+     "hurt": "game.player.hurt",
+     "death": "game.player.die"
+    },
+    "pitch": [
+     0.85,
+     1.15
+    ],
+    "volume": 0.8
+   },
+   "hh:subject_human_wildtype": {
+    "events": {
+     "hurt": "game.player.hurt",
+     "death": "game.player.die"
+    },
+    "pitch": [
+     0.85,
+     1.15
+    ],
+    "volume": 0.8
+   },
+   "hh:subject_human_daylily": {
+    "events": {
+     "hurt": "game.player.hurt",
+     "death": "game.player.die"
+    },
+    "pitch": [
+     0.85,
+     1.15
+    ],
+    "volume": 0.8
    }
   }
  }

@@ -88,6 +88,13 @@ def bank():
     B["city.shutter"] = mixd(.18, (0, filt(N(.03, 96), 2000) * env(.03, .0005, .015)), (.07, filt(N(.05, 97), 1200) * env(.05, .0005, .02) * .8))
     B["city.hammer"] = mixd(.25, (0, osc(1320, .2, fm=2, fmr=1.41) * env(.2, .0005, .07) * .6), (0, filt(N(.04, 98), 800) * env(.04, .0005, .02)))
     B["city.dummy"] = mixd(.7, (0, thud(150, .2) * .7), *[(.04, osc(f, .6) * env(.6, .001, .3) * .18) for f in (523, 791, 1210)])
+    # vehicles and captives
+    eng = lambda d, f, k: sat(sum(osc(f * m, d, "saw", fm=.8, fmr=.5) * a for m, a in ((1, .5), (2, .28), (3.01, .14))) * (1 + .3 * osc(f / 2, d)) + filt(N(d, k), 60, 700) * .5, 1.6)
+    B["car.engine"] = filt(loop(eng(1.12, 58, 120)), 40, 1800); B["car.start"] = room(mixd(1.1, (0, filt(eng(.5, 26, 121), 60, 2400) * env(.5, .02, .5, .3) * .8), (.42, filt(osc(glide(40, 105, 6), .65, "saw", fm=1) * env(.65, .02, .4, .1), 50, 2200))), .15)
+    B["car.door"] = mixd(.4, (0, filt(N(.05, 122), 900, 4000) * env(.05, .001, .02) * .5), (.08, thud(120, .25)), (.08, filt(N(.12, 123), 200, 2400) * env(.12, .001, .05) * .7)); B["car.horn"] = filt(sum(osc(f, .7, "saw") for f in (349, 440)) * env(.7, .015, .25, .4) * .5, 250, 3800)
+    B["car.skid"] = filt(osc(lambda t: 1250 + 180 * np.sin(t * 31) - 300 * t, .7, "tri", fm=1.4, fmr=.7) * env(.7, .02, .3, .2) * .5 + filt(N(.7, 124), 900, 4200) * env(.7, .01, .3, .2) * .4, 500, 6000); B["car.crash"] = room(sat(mixd(1, (0, thud(90, .5)), (0, filt(N(.4, 125), 400, 7000) * env(.4, .001, .13)), *[(.05 + i * .06, osc(f, .3, fm=2, fmr=1.41) * env(.3, .001, .09) * .25) for i, f in enumerate((1410, 990, 1720, 760))]), 1.8), .25)
+    B["captive.punch"] = mixd(.3, (0, thud(170, .2)), (0, filt(N(.06, 126), 700, 5000) * env(.06, .0008, .025))); B["captive.out"] = room(mixd(1.3, (0, thud(110, .4)), *[(.18 + i * .1, osc(f, .5, "sin") * env(.5, .004, .2) * .22) for i, f in enumerate((1568, 1319, 1760, 1175, 1480))]), .3, .5)
+    B["captive.drag"] = filt(N(.5, 127), 180, 1500) * env(.5, .12, .25) * .5; B["captive.strap"] = mixd(.6, (0, filt(N(.25, 128), 700, 4500) * env(.25, .06, .1) * .5), (.24, osc(1900, .1, fm=2, fmr=1.41) * env(.1, .0005, .03) * .5), (.27, thud(240, .1) * .5))
     B["lab.hum"] = loop(osc(110, 4.4) * .3 + osc(165.3, 4.4) * .16 + filt(N(4.4, 99), 60, 260) * .5 + osc(880, 4.4) * .02 * (1 + osc(.5, 4.4)))
     B["ui.select"] = mixd(.14, (0, osc(660, .1, "tri") * env(.1, .002, .05)), (.04, osc(990, .1, "tri") * env(.1, .002, .05)))
     B["ui.deny"] = mixd(.22, (0, osc(196, .1, "sq") * env(.1, .002, .08) * .4), (.09, osc(165, .12, "sq") * env(.12, .002, .09) * .4))

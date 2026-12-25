@@ -26,8 +26,8 @@
     "max": 24
    },
    "minecraft:collision_box": {
-    "width": 0.6,
-    "height": 1.95
+    "width": 0.7,
+    "height": 2.1
    },
    "minecraft:movement": {
     "value": 0.28

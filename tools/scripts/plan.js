@@ -3,7 +3,7 @@
 import { CITY } from "./data/city.js";
 
 export const G = CITY.ground, FEET = G + 1;
-export const [TW, TD] = CITY.tile;
+export const TW = CITY.tile[0], TD = CITY.tile[1];
 const CW = 8, CD = 10, OI = 2, OJ = 3;                       // a city is 7 x 9 blocks with a river on its east and south side
 const mod = (a, n) => ((a % n) + n) % n;
 export function hash(i, j, k = 0) { let h = (i * 374761393 + j * 668265263 + k * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h = Math.imul(h ^ (h >>> 16), 2246822519); return ((h ^ (h >>> 14)) >>> 0) / 4294967296; }

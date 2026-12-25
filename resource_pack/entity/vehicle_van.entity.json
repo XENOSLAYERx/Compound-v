@@ -1,0 +1,42 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "hh:vehicle_van",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/hh/entity/vehicle_van"
+   },
+   "geometry": {
+    "default": "geometry.hh.vehicle.van"
+   },
+   "animations": {
+    "drive": "animation.hh.vehicle.drive"
+   },
+   "scripts": {
+    "animate": [
+     "drive"
+    ],
+    "pre_animation": [
+     "variable.roll = variable.roll + query.property('hh:speed') * 153 * 20 * query.delta_time;",
+     "variable.surge = math.lerp(variable.surge, (query.property('hh:speed') - variable.pv) * 14, 0.12);",
+     "variable.pv = math.lerp(variable.pv, query.property('hh:speed'), 0.07);"
+    ],
+    "initialize": [
+     "variable.roll = 0;",
+     "variable.surge = 0;",
+     "variable.pv = 0;"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.hh.vehicle"
+   ],
+   "spawn_egg": {
+    "base_color": "#D8D2C4",
+    "overlay_color": "#2C6A54"
+   }
+  }
+ }
+}

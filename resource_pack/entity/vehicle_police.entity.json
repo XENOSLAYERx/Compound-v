@@ -1,0 +1,46 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "hh:vehicle_police",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "default": "textures/hh/entity/vehicle_police"
+   },
+   "geometry": {
+    "default": "geometry.hh.vehicle.police"
+   },
+   "animations": {
+    "drive": "animation.hh.vehicle.drive",
+    "siren": "animation.hh.vehicle.siren"
+   },
+   "scripts": {
+    "animate": [
+     "drive",
+     {
+      "siren": "query.property('hh:siren')"
+     }
+    ],
+    "pre_animation": [
+     "variable.roll = variable.roll + query.property('hh:speed') * 153 * 20 * query.delta_time;",
+     "variable.surge = math.lerp(variable.surge, (query.property('hh:speed') - variable.pv) * 14, 0.12);",
+     "variable.pv = math.lerp(variable.pv, query.property('hh:speed'), 0.07);"
+    ],
+    "initialize": [
+     "variable.roll = 0;",
+     "variable.surge = 0;",
+     "variable.pv = 0;"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.hh.vehicle"
+   ],
+   "spawn_egg": {
+    "base_color": "#ECEFF2",
+    "overlay_color": "#2A56B0"
+   }
+  }
+ }
+}

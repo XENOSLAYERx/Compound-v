@@ -31,6 +31,9 @@
   },
   "hh_casebook": {
    "textures": "textures/hh/items/casebook"
+  },
+  "hh_labkit": {
+   "textures": "textures/hh/items/labkit"
   }
  }
 }

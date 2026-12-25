@@ -134,10 +134,13 @@ def all_models():
 SPEC = {n: dict(half=h, h=hh, seats=s, speed=sp, hp=hp) for n, h, hh, s, sp, hp in (
     ("taxi", 2.5, 1.95, [[.42, .32, -.15], [-.42, .32, -.15], [.42, .32, 1.1], [-.42, .32, 1.1]], .62, 60), ("sedan", 2.5, 1.95, [[.42, .32, -.15], [-.42, .32, -.15], [.42, .32, 1.1], [-.42, .32, 1.1]], .66, 60), ("police", 2.5, 1.95, [[.42, .32, -.15], [-.42, .32, -.15], [.42, .32, 1.1], [-.42, .32, 1.1]], .78, 80), ("suv", 2.45, 2.2, [[.42, .45, -.2], [-.42, .45, -.2], [.42, .45, 1.3], [-.42, .45, 1.3]], .6, 80),
     ("van", 3.25, 3.1, [[.48, .7, -1.35], [-.48, .7, -1.35]], .5, 100), ("ambulance", 3, 2.9, [[.48, .7, -1.05], [-.48, .7, -1.05]], .66, 100), ("engine", 4.7, 3, [[.56, .8, -3.4], [-.56, .8, -3.4], [.56, .8, -1.85], [-.56, .8, -1.85]], .56, 160), ("bus", 5.5, 3, [[.69, 1, -4.55], [.8, 1.1, -2.4], [-.8, 1.1, -2.4], [.8, 1.1, -.7], [.8, 1.1, .2], [-.8, 1.1, .2], [.8, 1.1, 1.9], [-.8, 1.1, 1.9]], .46, 160))}
+def driver(n, m):
+    x, _, z = SPEC[n]["seats"][0]; x, z = x * 16, z * 16; y = SPEC[n]["seats"][0][1] * 16 + 9; coat, skin, hat = {"taxi": ("#7a5a34", "#c58a5e", "#4a4a52"), "police": ("#24386a", "#8a5a3c", "#1a2a52"), "ambulance": ("#e9e6da", "#d8a078", "#c5302a"), "engine": ("#c9a13a", "#b87a50", "#a82a22"), "bus": ("#2c4a7a", "#7a4c34", "#2c4a7a"), "van": ("#8a5a34", "#d8a078", "#5a7a3a")}.get(n, ("#5a4a6a", "#c58a5e", "#3a2a22"))
+    m.bone("driver", (x, y, z), "body"); m.box("driver", x, y, z, 7, 9, 4, Mat(coat)); m.box("driver", x, y + 9, z - .4, 6, 6, 6, Mat(skin, on("north", lambda c, o: (px(o, 1, 2, "#ffffff"), px(o, 4, 2, "#ffffff"), px(o, 2, 2, "#20202a"), px(o, 3, 2, "#20202a"), px(o, 1, 4, "#7a3a2a", 4, 1))))); m.box("driver", x, y + 13, z - .4, 6.6, 2.6, 6.8, Mat(hat)); [m.box("driver", x + s * 4.4, y + 4, z - 3.4, 2.4, 2.6, 8, Mat(coat), rot=(14, 0, 0)) for s in (-1, 1)]
 def emit():
-    M = all_models()
+    M = all_models(); [driver(n, m) for n, m in M.items()]
     for n, m in M.items():
         m.emit()
         if n == "sedan":
-            for k, c in SEDANS.items(): q = car("sedan", c); _, t = q.build(); save_png(RP / f"textures/{NS}/entity/vehicle_sedan_{k}.png", t)
+            for k, c in SEDANS.items(): q = car("sedan", c); driver("sedan", q); _, t = q.build(); save_png(RP / f"textures/{NS}/entity/vehicle_sedan_{k}.png", t)
     return M

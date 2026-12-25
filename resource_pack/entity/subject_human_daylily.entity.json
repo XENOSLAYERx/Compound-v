@@ -1,0 +1,58 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "hh:subject_human_daylily",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "paramedic": "textures/hh/entity/citizen_paramedic",
+    "firefighter": "textures/hh/entity/citizen_firefighter",
+    "police": "textures/hh/entity/citizen_police",
+    "reporter": "textures/hh/entity/citizen_reporter",
+    "cook": "textures/hh/entity/citizen_cook",
+    "courier": "textures/hh/entity/citizen_courier",
+    "builder": "textures/hh/entity/citizen_builder",
+    "clerk": "textures/hh/entity/citizen_clerk",
+    "graft": "textures/hh/entity/graft_daylily"
+   },
+   "geometry": {
+    "paramedic": "geometry.hh.citizen.paramedic",
+    "firefighter": "geometry.hh.citizen.firefighter",
+    "police": "geometry.hh.citizen.police",
+    "reporter": "geometry.hh.citizen.reporter",
+    "cook": "geometry.hh.citizen.cook",
+    "courier": "geometry.hh.citizen.courier",
+    "builder": "geometry.hh.citizen.builder",
+    "clerk": "geometry.hh.citizen.clerk",
+    "graft": "geometry.hh.graft.daylily"
+   },
+   "animations": {
+    "idle": "animation.hh.candle.idle",
+    "walk": "animation.hh.candle.run",
+    "attack": "animation.hh.candle.strike",
+    "look": "animation.hh.npc.look",
+    "c_gait": "controller.animation.hh.gait",
+    "c_strike": "controller.animation.hh.strike",
+    "more": "animation.hh.candle.fire"
+   },
+   "scripts": {
+    "animate": [
+     "look",
+     "c_gait",
+     "c_strike",
+     "more"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.hh.citizen",
+    "controller.render.hh.graft"
+   ],
+   "spawn_egg": {
+    "base_color": "#3A2A2C",
+    "overlay_color": "#FF7F2A"
+   }
+  }
+ }
+}

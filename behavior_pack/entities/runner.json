@@ -19,7 +19,12 @@
       "arrest",
       "cheer",
       "surrender",
-      "air"
+      "air",
+      "out",
+      "drag",
+      "table",
+      "change",
+      "ride"
      ],
      "default": "move",
      "client_sync": true
@@ -99,7 +104,8 @@
       "hh:gone"
      ]
     }
-   }
+   },
+   "hh:touch": {}
   }
  }
 }

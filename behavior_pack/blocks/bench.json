@@ -42,7 +42,9 @@
     ]
    },
    "minecraft:light_dampening": 0,
-   "hh:bench": {},
+   "minecraft:custom_components": [
+    "hh:station"
+   ],
    "minecraft:light_emission": 4
   },
   "permutations": [

@@ -1,0 +1,23 @@
+{
+ "format_version": "1.21.80",
+ "minecraft:item": {
+  "description": {
+   "identifier": "hh:labkit",
+   "menu_category": {
+    "category": "equipment"
+   }
+  },
+  "components": {
+   "minecraft:icon": "hh_labkit",
+   "minecraft:display_name": {
+    "value": "item.hh:labkit.name"
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:tags": {
+    "tags": [
+     "hh:tool"
+    ]
+   }
+  }
+ }
+}

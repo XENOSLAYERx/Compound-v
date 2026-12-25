@@ -54,6 +54,9 @@
     ]
    },
    "minecraft:light_dampening": 0,
+   "minecraft:custom_components": [
+    "hh:station"
+   ],
    "minecraft:light_emission": 9
   },
   "permutations": [

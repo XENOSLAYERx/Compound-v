@@ -108,6 +108,8 @@ def _(f): return lay(1 - rr * (.8 + .35 * np.cos(th * 6)), (.05, "#ffffff", 80),
 @cell("bill", 2)
 def _(f): return lay(np.where((np.abs(cx + f * cy * .3) < 11) & (np.abs(cy) < 6), .5 + .4 * (np.hypot(cx, cy) < 3), 0), (.2, "#5f8a5a", 255), (.6, "#c9e2ae", 255))
 
+@cell("star")
+def _(f): return lay(1.12 - rr / (.36 + .5 * np.abs(np.cos((th + np.pi / 2) * 2.5)) ** 1.6), (0, "#b8741c", 255), (.16, "#ffd23f", 255), (.5, "#fff6c4", 255))
 def sheet():
     img = np.zeros((C * COLS, C * COLS, 4)); i = 0
     for n, fr, fn in ORDER:
@@ -214,6 +216,10 @@ def define():
     P("lab_spore", "spore", 8, "math.random(2, 3.6)", f".05 * math.sin({age} * 180)", "steady", 5, 1.6, {"minecraft:emitter_shape_box": {"half_dimensions": [1.6, .8, 1.6], "direction": [0, 1, 0]}}, .12, acc=["math.sin(variable.particle_age * 90) * .1", 0, 0], add=True)
     P("cart_steam", "steam", 3, "math.random(1, 1.6)", f"math.lerp(.08, .32, {age})", shape=sphere(.08), speed=.2, acc=[0, .55, 0], drag=.4, flip=4, tint=[1, 1, 1, .6])
     P("beacon", "beacon", 1, .28, f"variable.size * math.sin({age} * 180)", tint=["variable.r", "variable.g", "variable.b", 1], add=True)
+    P("daze", "star", 5, 1.2, f".15 * (1 - {age} * .3)", shape=custom(["math.cos(variable.particle_random_1 * 72 + variable.emitter_random_1 * 360) * .45", 0, "math.sin(variable.particle_random_1 * 360) * .45"], ["-math.sin(variable.particle_random_1 * 360)", .1, "math.cos(variable.particle_random_1 * 360)"]), speed=.7, spin=160, tint=fade(1, 1, 1, hold=.7))
+    P("knock", "star", 9, "math.random(.4, .8)", f".22 * (1 - {age} * .6)", shape=sphere(.25), speed="math.random(3, 6)", drag=3, acc=[0, -4, 0], rot=f"{R(1)} * 360", spin=300)
+    P("exhaust", "smoke", 1, "math.random(.5, .9)", f"math.lerp(.08, .3, {age})", shape=cone(.2), speed=.6, acc=[0, .5, 0], drag=1, flip=4, tint=[.85, .85, .9, .55])
+    P("skid", "smoke", 4, "math.random(.4, .8)", f"math.lerp(.15, .6, {age})", shape=sphere(.3), speed=.6, acc=[0, .4, 0], drag=2, flip=4, tint=[1, 1, 1, .7])
     P("treat", "cross", 3, "math.random(.7, 1.1)", f".13 * (1 - {age} * .5)", shape=sphere(.5), speed=.1, acc=[0, .9, 0], tint=fade(1, 1, 1, hold=.7))
     P("alarm", "bang", 1, .8, f".2 + .12 * math.exp(-{age} * 9)", speed=.5, shape={"minecraft:emitter_shape_point": {"direction": [0, 1, 0]}}, tint=fade(1, 1, 1, hold=.7))
     P("shutter", "shutter", 1, .12, f"math.lerp(.7, .15, {age})", add=True)

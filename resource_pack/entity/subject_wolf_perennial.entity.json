@@ -31,8 +31,8 @@
     "controller.render.hh.basic"
    ],
    "spawn_egg": {
-    "base_color": "#A8895E",
-    "overlay_color": "#FFA62E"
+    "base_color": "#7A5A3C",
+    "overlay_color": "#FF9A1F"
    }
   }
  }

@@ -35,6 +35,7 @@ def icons():
     O["piledriver"] = i.line()
     i = Icon(); i.fill(box(xx, yy, 6, 3, 26, 29), "#efe6d0", .2); [i.flat(box(xx, yy, 9, y0, 23 - (y0 % 3), y0 + 1), "#8d8a80") for y0 in (7, 10, 13, 16)]; r = R(20, 23); i.fill(r < 5.5, "#3f8475"); i.flat(box(xx, yy, 18, 20, 19.2, 26) | box(xx, yy, 21, 20, 22.2, 26) | box(xx, yy, 18, 22.5, 22, 23.6), "#ffd98a"); O["permit"] = i.line()
     i = Icon(); i.fill(box(xx, yy, 6, 3, 26, 29), "#24544a"); i.fill(box(xx, yy, 24, 4, 27, 28), "#efe6d0"); i.fill(box(xx, yy, 6, 3, 9, 29), "#b98a38"); i.fill(R(17, 14) < 5, "#d6a549"); i.flat(R(17, 14) < 2, "#9ff0c8"); O["casebook"] = i.line()
+    i = Icon(); i.fill(box(xx, yy, 3, 10, 29, 28), "#2f8f7a"); i.fill(box(xx, yy, 3, 10, 29, 13), "#d6a549"); i.fill(box(xx, yy, 11, 5, 21, 10) & ~box(xx, yy, 13, 7, 19, 10), "#b98a38"); [i.flat(box(xx, yy, a, 10, a + 2, 28), "#b98a38") for a in (6, 24)]; i.fill(box(xx, yy, 13, 15, 19, 26), "#ff9d2e"); i.flat(box(xx, yy, 14, 17, 15.4, 24), "#fff0c0"); i.fill(box(xx, yy, 14.4, 12.5, 17.6, 15), "#e8ecf0"); O["labkit"] = i.line()
     return {k: v.o for k, v in O.items()}
 BARS = ["#ff8a22", "#47d0ff", "#ffb64a", "#8f9dff", "#d9c08a", "#ff7f66"]    # five powers, then Daylily timer
 def glyphs(ic):
@@ -62,5 +63,5 @@ def defs():
     def item(n, comp, cat="equipment"): write_json(BP / "items" / f"{n}.json", {"format_version": "1.21.80", "minecraft:item": {"description": {"identifier": f"{NS}:{n}", "menu_category": {"category": cat}}, "components": {"minecraft:icon": f"{NS}_{n}", "minecraft:display_name": {"value": f"item.{NS}:{n}.name"}, **comp}}})
     for n in ("perennial", "wildtype", "daylily"): item(n, {"minecraft:max_stack_size": 4, "minecraft:use_modifiers": {"use_duration": 1.6, "movement_modifier": .4}, "minecraft:use_animation": "none", "minecraft:glint": False, "minecraft:hand_equipped": True, "minecraft:cooldown": {"category": "hh_sap", "duration": 1.0}, "minecraft:tags": {"tags": ["hh:sap"]}})
     for n in ("kiln", "express", "mooring", "circuit", "piledriver"): item(n, {"minecraft:max_stack_size": 1, "minecraft:use_modifiers": {"use_duration": 3600, "movement_modifier": 1.0 if n == "express" else .75}, "minecraft:use_animation": "none", "minecraft:hand_equipped": True, "minecraft:tags": {"tags": ["hh:power"]}, "minecraft:can_destroy_in_creative": False})
-    for n in ("permit", "casebook"): item(n, {"minecraft:max_stack_size": 1, "minecraft:tags": {"tags": ["hh:tool"]}})
+    for n in ("permit", "casebook", "labkit"): item(n, {"minecraft:max_stack_size": 1, "minecraft:tags": {"tags": ["hh:tool"]}})
     return len(ic)

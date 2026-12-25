@@ -468,6 +468,7 @@ def works(g, x, z):
             if 9.4 < d < 10.6 or d < 1.4: g.set(A + a, G, z + b, "hh:yard_ring")
     [g.fill(A + 6 + i * 6, G + 1, z + 48, A + 8 + i * 6, G + 2 + i, z + 50, "stone_bricks") for i in range(6)]; [(g.set(A + a, G + 1, z + b, H("lamp_base", "n")), g.set(A + a, G + 2, z + b, H("lamp_post", "n")), g.set(A + a, G + 3, z + b, H("lamp_head", "n"))) for a, b in ((3, 3), (44, 3), (3, 56), (44, 56), (12, 18), (36, 18))]
     PLACES["yard"] = (A + 4, G + 1, z + 30); PLACES["yard_centre"] = (A + 24, G + 1, z + 30); NODES["yard_door"] = (A + 24, G + 1, z - 1); NODES["site_door"] = (x + 22, G + 1, z + 60)
+def cell_door(fr, h, q): return f"copper_door[door_hinge_bit={str(q == 1).lower()},minecraft:cardinal_direction={CARD[fr.dir['right']]},open_bit=false,upper_block_bit={str(h == 1).lower()}]"
 def unit9(g, x0, z0, x1, z1):
     """Your laboratory: a brick garage with a roof light. The door is wide enough to back a van up to and drag someone through."""
     PLACES["lab_spawn"] = ((x0 + x1) // 2, G + 1, z0 + 21)
@@ -486,7 +487,7 @@ def unit9(g, x0, z0, x1, z1):
     for u in range(1, 5): S(u, 0, 1, fr.H("rack")); S(u, 1, 1, fr.H("rack"))
     for u in range(fr.U - 14, fr.U - 9): S(u, 0, 1, "barrel[facing_direction=1,open_bit=false]"); u % 2 and S(u, 1, 1, "barrel[facing_direction=3,open_bit=false]")
     cells = []                                                               # holding cells along the east wall
-    for i in range(4): v = 4 + i * 6; fr.fill(31, y, v, 37, y + 3, v, "iron_bars"); fr.fill(31, y, v, 31, y + 3, v + 6, "iron_bars"); fr.fill(31, y, v + 2, 31, y + 1, v + 3, AIR); fr.fill(32, G, v + 1, 37, G, v + 5, "hh:yard_floor"); fr.fill(32, y + 4, v, 37, y + 4, v + 6, "hh:grating"); S(37, 0, v + 2, "white_wool"); x, z = fr.at(34, v + 3); cells.append([x + .5, y, z + .5])
+    for i in range(4): v = 4 + i * 6; fr.fill(31, y, v, 37, y + 3, v, "iron_bars"); fr.fill(31, y, v, 31, y + 3, v + 6, "iron_bars"); [S(31, h, v + 2 + q, cell_door(fr, h, q)) for h in (0, 1) for q in (0, 1)]; fr.fill(32, G, v + 1, 37, G, v + 5, "hh:yard_floor"); fr.fill(32, y + 4, v, 37, y + 4, v + 6, "hh:steel"); S(37, 0, v + 2, "white_wool"); x, z = fr.at(34, v + 3); cells.append([x + .5, y, z + .5])
     fr.fill(31, y, 28, 37, y + 3, 28, "iron_bars"); PLACES["lab0"] = pt(fr, m, 3); PLACES["lab_tables"], PLACES["lab_cells"] = tables, cells; NODES["lab_door"] = pt(fr, m, -2)
     c = fr.at(m, fr.V // 2); PLACES["lab_box"] = [x0, z0, x1, z1]
 # ---- routes ---------------------------------------------------------------------------------------------------------

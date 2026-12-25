@@ -27,15 +27,20 @@ def install():
     for src, dst, lst in [(core.BP, "behavior_packs/hh", b), (core.RP, "resource_packs/hh", r)] + ([(core.ROOT / "tools/test_pack", "behavior_packs/hhtest", b)] if TEST else []):
         shutil.rmtree(W / dst, ignore_errors=True); shutil.copytree(src, W / dst); h = json.loads((src / "manifest.json").read_text())["header"]; lst.append({"pack_id": h["uuid"], "version": h["version"]})
     (W / "world_behavior_packs.json").write_text(json.dumps(b)); (W / "world_resource_packs.json").write_text(json.dumps(r))
+def water(v):
+    """The ready-made world: endless shallow water that the city is built on, one tile at a time."""
+    L = [("bedrock", 1), ("stone", 3), ("sand", 2), ("water", 9)]; v["FlatWorldLayers"] = json.dumps({"biome_id": 1, "block_layers": [{"block_name": f"minecraft:{n}", "count": c} for n, c in L], "encoding_version": 6, "structure_options": None, "world_version": "version.post_1_18"}, separators=(",", ":")) + "\n"
+    v["SpawnX"], v["SpawnY"], v["SpawnZ"] = 0, -47, 0; B = nbt.Byte; v.update(LevelName="HOTHOUSE", domobspawning=B(0), dofiretick=B(0), keepinventory=B(1), doinsomnia=B(0), naturalregeneration=B(1), showcoordinates=B(0), spawnradius=1, GameType=0, Difficulty=2, Time=1000, bonusChestEnabled=B(0), startWithMapEnabled=B(0))
 def fresh():
     shutil.rmtree(W, ignore_errors=True); run(1); d = W / "level.dat"; raw = d.read_bytes(); v = nbt.load(raw[8:]); shutil.rmtree(W / "db"); v["Generator"] = 2; v["commandsEnabled"] = nbt.Byte(1)
     v["experiments"] = {**{k: x for k, x in v.get("experiments", {}).items()}, **({"gametest": nbt.Byte(1), "experiments_ever_used": nbt.Byte(1), "saved_with_toggled_experiments": nbt.Byte(1)} if TEST else {})}
     v["SpawnX"], v["SpawnY"], v["SpawnZ"] = 0, -60, 0
+    if "--water" in A: water(v)
     b = nbt.dump(v); d.write_bytes(raw[:4] + len(b).to_bytes(4, "little") + b)
 props()
 if not (KEEP and W.exists()): fresh()
 install(); lines = run(SECS, [A[i + 1] for i, a in enumerate(A) if a == "--cmd"], opt("--until", "HHTEST DONE" if TEST else None))
-skip = re.compile(r"NO LOG FILE|Version:|Session ID|Build ID|Branch|Commit ID|Configuration|Level Name|Game mode|Difficulty|IPv|Pack Stack|opening worlds|Telemetry|^=+|^\s*$|port", re.I)
+skip = re.compile(r"NO LOG FILE|Version:|Session ID|Build ID|Branch|Commit ID|Configuration|Level Name|Game mode|Difficulty|IPv|Pack Stack|opening worlds|Telemetry|^=+|^\s*$|server-?port|IPv[46]|signaling|Accepting clients|#{3,}|properties file", re.I)
 out = [l for l in lines if not skip.search(l)] if "--all" not in A else lines
 print("\n".join(out)); (SRV / "last.log").write_text("\n".join(lines)); bad = [l for l in lines if re.search(r"ERROR|HHTEST FAIL", l)]
 print(f"\n{len(bad)} error lines"); sys.exit(1 if bad else 0)

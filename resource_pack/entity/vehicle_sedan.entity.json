@@ -1,0 +1,47 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "hh:vehicle_sedan",
+   "materials": {
+    "default": "entity_emissive_alpha"
+   },
+   "textures": {
+    "p0": "textures/hh/entity/vehicle_sedan_black",
+    "p1": "textures/hh/entity/vehicle_sedan_white",
+    "p2": "textures/hh/entity/vehicle_sedan_silver",
+    "p3": "textures/hh/entity/vehicle_sedan_red",
+    "p4": "textures/hh/entity/vehicle_sedan_blue",
+    "p5": "textures/hh/entity/vehicle_sedan_green"
+   },
+   "geometry": {
+    "default": "geometry.hh.vehicle.sedan"
+   },
+   "animations": {
+    "drive": "animation.hh.vehicle.drive"
+   },
+   "scripts": {
+    "animate": [
+     "drive"
+    ],
+    "pre_animation": [
+     "variable.roll = variable.roll + query.property('hh:speed') * 153 * 20 * query.delta_time;",
+     "variable.surge = math.lerp(variable.surge, (query.property('hh:speed') - variable.pv) * 14, 0.12);",
+     "variable.pv = math.lerp(variable.pv, query.property('hh:speed'), 0.07);"
+    ],
+    "initialize": [
+     "variable.roll = 0;",
+     "variable.surge = 0;",
+     "variable.pv = 0;"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.hh.sedan"
+   ],
+   "spawn_egg": {
+    "base_color": "#274D8A",
+    "overlay_color": "#CFD4D8"
+   }
+  }
+ }
+}

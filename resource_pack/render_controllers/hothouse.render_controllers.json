@@ -24,6 +24,67 @@
    ],
    "ignore_lighting": true
   },
+  "controller.render.hh.graft": {
+   "geometry": "Geometry.graft",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.graft"
+   ]
+  },
+  "controller.render.hh.vehicle": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ],
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "driver": "query.property('hh:npc')"
+    }
+   ]
+  },
+  "controller.render.hh.sedan": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.p[query.property('hh:paint')]"
+   ],
+   "arrays": {
+    "textures": {
+     "Array.p": [
+      "Texture.p0",
+      "Texture.p1",
+      "Texture.p2",
+      "Texture.p3",
+      "Texture.p4",
+      "Texture.p5"
+     ]
+    }
+   },
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "driver": "query.property('hh:npc')"
+    }
+   ]
+  },
   "controller.render.hh.citizen": {
    "arrays": {
     "geometries": {

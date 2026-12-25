@@ -1045,8 +1045,8 @@
      ],
      "position": [
       0,
-      2,
-      12
+      4.6,
+      -17
      ]
     },
     "body": {
@@ -1181,16 +1181,24 @@
       "0.42": {
        "post": [
         0,
-        2,
-        10
+        4,
+        -15
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.52": {
+       "post": [
+        0,
+        6.5,
+        -17
        ],
        "lerp_mode": "catmullrom"
       },
       "0.7": {
        "post": [
         0,
-        2,
-        12
+        4.6,
+        -17
        ],
        "lerp_mode": "catmullrom"
       }
@@ -1387,14 +1395,14 @@
    "bones": {
     "root": {
      "rotation": [
-      -76,
+      -62,
       "0 + math.sin(query.modified_distance_moved * 140 + 0) * 3",
       0
      ],
      "position": [
       0,
-      3,
-      8
+      -1.4,
+      -15
      ]
     },
     "body": {
@@ -1406,49 +1414,59 @@
     },
     "head": {
      "rotation": [
-      "20 + math.sin(query.modified_distance_moved * 140 + 0) * 4",
+      "-34 + math.sin(query.modified_distance_moved * 140 + 0) * 4",
       0,
       "0 + math.sin(query.modified_distance_moved * 140 + 60) * 12"
      ]
     },
     "rightArm": {
      "rotation": [
-      -168,
+      -196,
       0,
-      12
+      10
+     ],
+     "position": [
+      0,
+      2,
+      0
      ]
     },
     "leftArm": {
      "rotation": [
-      -168,
+      -196,
       0,
-      -12
+      -10
+     ],
+     "position": [
+      0,
+      2,
+      0
      ]
     },
     "rightForearm": {
      "rotation": [
-      -8,
+      -6,
       0,
       -6
      ]
     },
     "leftForearm": {
      "rotation": [
-      -8,
+      -6,
       0,
       6
      ]
     },
     "rightLeg": {
      "rotation": [
-      "-10 + math.sin(query.modified_distance_moved * 140 + 0) * 4",
+      "-26 + math.sin(query.modified_distance_moved * 140 + 0) * 4",
       0,
       "9 + math.sin(query.modified_distance_moved * 140 + 0) * 4"
      ]
     },
     "leftLeg": {
      "rotation": [
-      "-14 + math.sin(query.modified_distance_moved * 140 + 120) * 4",
+      "-30 + math.sin(query.modified_distance_moved * 140 + 120) * 4",
       0,
       "-5 + math.sin(query.modified_distance_moved * 140 + 50) * 4"
      ]
@@ -1480,8 +1498,8 @@
      ],
      "position": [
       0,
-      2,
-      16
+      4.8,
+      -17
      ]
     },
     "body": {
@@ -1563,32 +1581,32 @@
       "0.0": {
        "post": [
         0,
-        2,
-        16
+        4.8,
+        -17
        ],
        "lerp_mode": "catmullrom"
       },
       "0.5": {
        "post": [
         0,
-        5,
-        16
+        8,
+        -17
        ],
        "lerp_mode": "catmullrom"
       },
       "1.0": {
        "post": [
         0,
-        9,
-        16
+        13,
+        -17
        ],
        "lerp_mode": "catmullrom"
       },
       "1.5": {
        "post": [
         0,
-        12,
-        16
+        17,
+        -17
        ],
        "lerp_mode": "catmullrom"
       }
